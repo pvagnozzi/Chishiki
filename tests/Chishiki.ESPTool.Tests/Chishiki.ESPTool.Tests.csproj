@@ -8,8 +8,8 @@
  </PropertyGroup>
 
  <ItemGroup>
- <PackageReference Include="Microsoft.NET.Test.Sdk"/>
- <PackageReference Include="NUnit"/>
+ <PackageReference Include="Microsoft.NET.Test.Sdk" />
+ <PackageReference Include="NUnit" />
  <PackageReference Include="NUnit3TestAdapter">
  <PrivateAssets>all</PrivateAssets>
  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -22,7 +22,6 @@
 
  <ItemGroup>
  <ProjectReference Include="..\..\src\shared\iot\Chishiki.ESPTool\Chishiki.ESPTool.csproj" />
- <ProjectReference Include="..\..\src\shared\core\Chishiki.Serial.Abstractions\Chishiki.Serial.Abstractions.csproj" />
  </ItemGroup>
 
 </Project>

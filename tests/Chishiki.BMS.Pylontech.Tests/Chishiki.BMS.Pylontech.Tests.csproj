@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit3TestAdapter">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="NSubstitute" />
+    <PackageReference Include="coverlet.collector">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\shared\bms\Chishiki.BMS.Abstractions\Chishiki.BMS.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\shared\bms\Chishiki.BMS.Protocol\Chishiki.BMS.Protocol.csproj" />
+    <ProjectReference Include="..\..\src\shared\bms\Chishiki.BMS.Common\Chishiki.BMS.Common.csproj" />
+    <ProjectReference Include="..\..\src\shared\bms\Chishiki.BMS.Pylontech\Chishiki.BMS.Pylontech.csproj" />
+    <ProjectReference Include="..\..\src\shared\serial\Chishiki.Serial.Abstractions\Chishiki.Serial.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

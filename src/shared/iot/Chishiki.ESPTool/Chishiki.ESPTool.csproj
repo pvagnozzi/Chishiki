@@ -8,7 +8,7 @@
 
  <ItemGroup>
  <ProjectReference Include="..\..\core\Chishiki.Core\Chishiki.Core.csproj" />
- <ProjectReference Include="..\..\core\Chishiki.Serial.Abstractions\Chishiki.Serial.Abstractions.csproj" />
+ <ProjectReference Include="..\..\serial\Chishiki.Serial.Abstractions\Chishiki.Serial.Abstractions.csproj" />
  </ItemGroup>
 
  <ItemGroup>

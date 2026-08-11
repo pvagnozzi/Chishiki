@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Covers Aspire AppHost resource registration with and without the optional security profile.
 // Created:     2026-06-10
-// Modified:    2026-06-10
+// Modified:    2026-08-10
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -24,6 +24,9 @@ public sealed class AppHostTests
     private static readonly string[] DefaultResourceNames =
     [
         "chishiki-mcp",
+        "chishiki-mcp-rebuilder",
+        "chishiki-ui",
+        "chishiki-ui-rebuilder",
         "grafana",
         "keycloak",
         "ollama",

@@ -9,9 +9,9 @@
  </PropertyGroup>
 
  <ItemGroup>
- <PackageReference Include="Microsoft.AspNetCore.OpenApi"/>
- <PackageReference Include="ModelContextProtocol.AspNetCore" VersionOverride="*-*"/>
- <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets"/>
+ <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+ <PackageReference Include="ModelContextProtocol.AspNetCore" VersionOverride="2.1.0" />
+ <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" />
  </ItemGroup>
 
  <ItemGroup>

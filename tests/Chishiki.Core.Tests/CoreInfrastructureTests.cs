@@ -418,6 +418,7 @@ public sealed class CoreInfrastructureTests
                 case ConsoleColor.Blue:
                     break;
                 case ConsoleColor.Cyan:
+                    text.ColoredWriteLine(color);
                     break;
                 case ConsoleColor.Magenta:
                     break;

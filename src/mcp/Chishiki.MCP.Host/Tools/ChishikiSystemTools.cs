@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        ChishikiSystemTools.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: MCP tools exposing system-level metadata and capability information for the Chishiki MCP server.
@@ -10,7 +10,6 @@
 // -----------------------------------------------------------------------------
 using System.ComponentModel;
 using System.Reflection;
-using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Server;
 
 namespace Chishiki.MCP.Host.Tools;

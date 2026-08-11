@@ -41,12 +41,12 @@
   <Folder Name="/src/agents/">
     <Project Path="src/agents/Chishiki.Agent.Abstractions/Chishiki.Agent.Abstractions.csproj" Id="a1000001-0000-0000-0000-000000000001" />
     <Project Path="src/agents/Chishiki.Agent.Core/Chishiki.Agent.Core.csproj" Id="a1000002-0000-0000-0000-000000000002" />
-    <Project Path="src/agents/Chishiki.Agent.Providers/Chishiki.Agent.Providers.csproj" Id="a1000003-0000-0000-0000-000000000003" />
-    <Project Path="src/agents/Chishiki.Agent.Plugins.Sdk/Chishiki.Agent.Plugins.Sdk.csproj" Id="a1000004-0000-0000-0000-000000000004" />
-    <Project Path="src/agents/Chishiki.Agent.Plugins.CodeAnalysis/Chishiki.Agent.Plugins.CodeAnalysis.csproj" Id="a1000005-0000-0000-0000-000000000005" />
-    <Project Path="src/agents/Chishiki.Agent.WebApi/Chishiki.Agent.WebApi.csproj" Id="a1000006-0000-0000-0000-000000000006" />
-    <Project Path="src/agents/Chishiki.Agent.Tui/Chishiki.Agent.Tui.csproj" Id="a1000007-0000-0000-0000-000000000007" />
     <Project Path="src/agents/Chishiki.Agent.Host/Chishiki.Agent.Host.csproj" Id="a1000008-0000-0000-0000-000000000008" />
+    <Project Path="src/agents/Chishiki.Agent.Plugins.CodeAnalysis/Chishiki.Agent.Plugins.CodeAnalysis.csproj" Id="a1000005-0000-0000-0000-000000000005" />
+    <Project Path="src/agents/Chishiki.Agent.Plugins.Sdk/Chishiki.Agent.Plugins.Sdk.csproj" Id="a1000004-0000-0000-0000-000000000004" />
+    <Project Path="src/agents/Chishiki.Agent.Providers/Chishiki.Agent.Providers.csproj" Id="a1000003-0000-0000-0000-000000000003" />
+    <Project Path="src/agents/Chishiki.Agent.Tui/Chishiki.Agent.Tui.csproj" Id="a1000007-0000-0000-0000-000000000007" />
+    <Project Path="src/agents/Chishiki.Agent.WebApi/Chishiki.Agent.WebApi.csproj" Id="a1000006-0000-0000-0000-000000000006" />
   </Folder>
   <Folder Name="/src/cluster/" />
 
@@ -69,8 +69,6 @@
     <Project Path="src/shared/core/Chishiki.Data/Chishiki.Data.csproj" Id="50d94f6a-16fb-4cab-a1ca-e78305be1052" />
     <Project Path="src/shared/core/Chishiki.Mapping/Chishiki.Mapping.csproj" Id="19db25c1-89e9-4354-b4cd-236688e100a1" />
     <Project Path="src/shared/core/Chishiki.Messaging/Chishiki.Messaging.csproj" Id="a3155434-8cf7-4f5f-87c6-6d384c4cb58b" />
-    <Project Path="src/shared/core/Chishiki.Serial.Abstractions/Chishiki.Serial.Abstractions.csproj" Id="b3c9417e-e53b-4450-b83e-05ab8d2c55f2" />
-    <Project Path="src/shared/core/Chishiki.Serial.Common/Chishiki.Serial.Common.csproj" Id="fe6ba3cd-d203-4111-a526-2d4030919df6" />
     <Project Path="src/shared/core/Chishiki.Web.Client/Chishiki.Web.Client.csproj" Id="56342f06-435e-41c4-881f-5eb9641fb78b" />
   </Folder>
   <Folder Name="/src/shared/iot/">
@@ -79,11 +77,40 @@
   <Folder Name="/src/shared/orleans/">
     <Project Path="src/shared/orleans/Chishiki.Orleans.Silo/Chishiki.Orleans.Silo.csproj" Id="eaf53b03-befa-4374-bc27-f360dacf14c8" />
   </Folder>
+  <Folder Name="/src/shared/serial/">
+    <Project Path="src/shared/serial/Chishiki.Serial.Abstractions/Chishiki.Serial.Abstractions.csproj" />
+    <Project Path="src/shared/serial/Chishiki.Serial.Common/Chishiki.Serial.Common.csproj" />
+    <Project Path="src/shared/serial/Chishiki.Serial.Windows/Chishiki.Serial.Windows.csproj" />
+    <Project Path="src/shared/serial/Chishiki.Serial.Linux/Chishiki.Serial.Linux.csproj" />
+    <Project Path="src/shared/serial/Chishiki.Serial.MacOs/Chishiki.Serial.MacOs.csproj" />
+    <Project Path="src/shared/serial/Chishiki.Serial.Ios/Chishiki.Serial.Ios.csproj" />
+    <Project Path="src/shared/serial/Chishiki.Serial.Android/Chishiki.Serial.Android.csproj" />
+  </Folder>
+  <Folder Name="/src/shared/modbus/">
+    <Project Path="src/shared/modbus/Chishiki.Modbus.Abstractions/Chishiki.Modbus.Abstractions.csproj" />
+    <Project Path="src/shared/modbus/Chishiki.Modbus.Protocol/Chishiki.Modbus.Protocol.csproj" />
+    <Project Path="src/shared/modbus/Chishiki.Modbus.Common/Chishiki.Modbus.Common.csproj" />
+    <Project Path="src/shared/modbus/Chishiki.Modbus.Serial/Chishiki.Modbus.Serial.csproj" />
+    <Project Path="src/shared/modbus/Chishiki.Modbus.Tcp/Chishiki.Modbus.Tcp.csproj" />
+  </Folder>
+  <Folder Name="/src/shared/bms/">
+    <Project Path="src/shared/bms/Chishiki.BMS.Abstractions/Chishiki.BMS.Abstractions.csproj" />
+    <Project Path="src/shared/bms/Chishiki.BMS.Protocol/Chishiki.BMS.Protocol.csproj" />
+    <Project Path="src/shared/bms/Chishiki.BMS.Common/Chishiki.BMS.Common.csproj" />
+    <Project Path="src/shared/bms/Chishiki.BMS.Daly/Chishiki.BMS.Daly.csproj" />
+    <Project Path="src/shared/bms/Chishiki.BMS.JK/Chishiki.BMS.JK.csproj" />
+    <Project Path="src/shared/bms/Chishiki.BMS.Pylontech/Chishiki.BMS.Pylontech.csproj" />
+    <Project Path="src/shared/bms/Chishiki.BMS.Seplos/Chishiki.BMS.Seplos.csproj" />
+  </Folder>
   <Folder Name="/src/shared/training/" />
   <Folder Name="/src/shared/vision/">
     <Project Path="src/shared/vision/Chishiki.Vision.Abstraction/Chishiki.Vision.Abstraction.csproj" Id="829c151a-5761-486c-8c04-f9fde6ec8ea2" />
     <Project Path="src/shared/vision/Chishiki.Vision.Common/Chishiki.Vision.Common.csproj" Id="845e4b43-cf57-4764-92b8-8d5d0e46d193" />
     <Project Path="src/shared/vision/Chishiki.Vision.OpenCV/Chishiki.Vision.OpenCV.csproj" Id="9b57dc50-7d0c-4d63-9fd0-39f372d37164" />
+  </Folder>
+  <Folder Name="/src/UI/">
+    <Project Path="src/Chishiki.UI/Chishiki.UI.Client/Chishiki.UI.Client.csproj" />
+    <Project Path="src/Chishiki.UI/Chishiki.UI/Chishiki.UI.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Chishiki.AI.LLM.Abstractions.Tests/Chishiki.AI.LLM.Abstractions.Tests.csproj" />
@@ -99,6 +126,18 @@
     <Project Path="tests/Chishiki.Messaging.Tests/Chishiki.Messaging.Tests.csproj" />
     <Project Path="tests/Chishiki.Serial.Abstractions.Tests/Chishiki.Serial.Abstractions.Tests.csproj" />
     <Project Path="tests/Chishiki.Serial.Common.Tests/Chishiki.Serial.Common.Tests.csproj" />
+    <Project Path="tests/Chishiki.Serial.Windows.Tests/Chishiki.Serial.Windows.Tests.csproj" />
+    <Project Path="tests/Chishiki.Serial.Linux.Tests/Chishiki.Serial.Linux.Tests.csproj" />
+    <Project Path="tests/Chishiki.Serial.MacOs.Tests/Chishiki.Serial.MacOs.Tests.csproj" />
+    <!-- Chishiki.Serial.Android.Tests excluded from solution: requires Android device/emulator to run. Build with: dotnet build tests/Chishiki.Serial.Android.Tests/ -->
+    <Project Path="tests/Chishiki.Modbus.Abstractions.Tests/Chishiki.Modbus.Abstractions.Tests.csproj" />
+    <Project Path="tests/Chishiki.Modbus.Protocol.Tests/Chishiki.Modbus.Protocol.Tests.csproj" />
+    <Project Path="tests/Chishiki.Modbus.Serial.Tests/Chishiki.Modbus.Serial.Tests.csproj" />
+    <Project Path="tests/Chishiki.Modbus.Tcp.Tests/Chishiki.Modbus.Tcp.Tests.csproj" />
+    <Project Path="tests/Chishiki.BMS.Abstractions.Tests/Chishiki.BMS.Abstractions.Tests.csproj" />
+    <Project Path="tests/Chishiki.BMS.Protocol.Tests/Chishiki.BMS.Protocol.Tests.csproj" />
+    <Project Path="tests/Chishiki.BMS.Daly.Tests/Chishiki.BMS.Daly.Tests.csproj" />
+    <Project Path="tests/Chishiki.BMS.Pylontech.Tests/Chishiki.BMS.Pylontech.Tests.csproj" />
     <Project Path="tests/Chishiki.Vision.Abstraction.Tests/Chishiki.Vision.Abstraction.Tests.csproj" />
     <Project Path="tests/Chishiki.Vision.Common.Tests/Chishiki.Vision.Common.Tests.csproj" />
     <Project Path="tests/Chishiki.Vision.OpenCV.Tests/Chishiki.Vision.OpenCV.Tests.csproj" />

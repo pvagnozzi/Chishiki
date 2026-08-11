@@ -48,6 +48,7 @@ _ = builder.AddContainer("keycloak", "quay.io/keycloak/keycloak", "26.2")
     .WithArgs("start-dev")
     .WaitFor(postgres);
 
+
 // ── Prometheus ───────────────────────────────────────────────────────────────
 var prometheus = builder.AddContainer("prometheus", "prom/prometheus", "v3.4.1")
     .WithHttpEndpoint(port: 9090, targetPort: 9090, name: "http")
@@ -148,7 +149,8 @@ if (builder.Configuration["CHISHIKI_SECURITY_PROFILE"] == "true")
            .WithVolume("scan-ffuf-output", "/output");
 }
 
-// ── Chishiki MCP Host ────────────────────────────────────────────────────────
-_ = builder.AddProject<Projects.Chishiki_MCP_Host>("chishiki-mcp");
 
+//_ = builder.AddProject<Projects.Chishiki_MCP_Host>("chishiki-mcp");
+
+builder.AddProject<Projects.Chishiki_UI>("chishiki-ui");
 builder.Build().Run();

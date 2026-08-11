@@ -9,10 +9,11 @@
  </PropertyGroup>
 
  <ItemGroup>
- <PackageReference Include="MessagePack"/>
+ <PackageReference Include="MessagePack" />
  </ItemGroup>
 
  <ItemGroup>
+ <ProjectReference Include="..\..\..\Chishiki.UI\Chishiki.UI\Chishiki.UI.csproj" />
  <ProjectReference Include="..\..\..\mcp\Chishiki.MCP.Host\Chishiki.MCP.Host.csproj" />
  </ItemGroup>
 
