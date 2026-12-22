@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Tests for ModbusRtuFrame — RTU framing and unframing.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -19,6 +19,7 @@ namespace Chishiki.Modbus.Protocol.Tests;
 [TestFixture]
 public sealed class ModbusRtuFrameTests
 {
+    /// <summary>Verifies the expected behavior for the “Build Produces Bytes Plus Crc” scenario.</summary>
     [Test]
     public void BuildProducesBytesPlusCrc()
     {
@@ -35,6 +36,7 @@ public sealed class ModbusRtuFrameTests
         Assert.That(frame[7], Is.EqualTo((byte)0xCD)); // CRC high
     }
 
+    /// <summary>Verifies the expected behavior for the “Unwrap Response Extracts Pdu And Validates Crc” scenario.</summary>
     [Test]
     public void UnwrapResponseExtractsPduAndValidatesCrc()
     {
@@ -46,6 +48,7 @@ public sealed class ModbusRtuFrameTests
         Assert.That(extracted, Is.EqualTo(pdu));
     }
 
+    /// <summary>Verifies the expected behavior for the “Unwrap Response Throws On Crc Mismatch” scenario.</summary>
     [Test]
     public void UnwrapResponseThrowsOnCrcMismatch()
     {
@@ -57,6 +60,7 @@ public sealed class ModbusRtuFrameTests
             Throws.TypeOf<ModbusException>().With.Message.Contains("CRC"));
     }
 
+    /// <summary>Verifies the expected behavior for the “Unwrap Response Throws On Address Mismatch” scenario.</summary>
     [Test]
     public void UnwrapResponseThrowsOnAddressMismatch()
     {
@@ -67,6 +71,7 @@ public sealed class ModbusRtuFrameTests
             Throws.TypeOf<ModbusException>().With.Message.Contains("0x01").Or.Message.Contains("0x02"));
     }
 
+    /// <summary>Verifies the expected behavior for the “Unwrap Response With Zero Expected Address Skips Address Check” scenario.</summary>
     [Test]
     public void UnwrapResponseWithZeroExpectedAddressSkipsAddressCheck()
     {
@@ -78,6 +83,7 @@ public sealed class ModbusRtuFrameTests
             Throws.Nothing);
     }
 
+    /// <summary>Verifies the expected behavior for the “Unwrap Response Throws For Frame Too Short” scenario.</summary>
     [Test]
     public void UnwrapResponseThrowsForFrameTooShort()
     {
@@ -88,6 +94,7 @@ public sealed class ModbusRtuFrameTests
             Throws.TypeOf<ModbusException>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Round Trip Build And Unwrap Preserves Pdu” scenario.</summary>
     [Test]
     public void RoundTripBuildAndUnwrapPreservesPdu()
     {

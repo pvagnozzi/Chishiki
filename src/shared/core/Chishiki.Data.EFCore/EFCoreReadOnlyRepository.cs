@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: EF Core implementation of a read-only repository using DbContext.
 // Created:     2026-05-04
-// Modified:    2026-05-04
+// Modified:    2026-12-19
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -21,16 +21,13 @@ namespace Chishiki.Data.EFCore;
 /// <typeparam name="TKey">The type of the entity primary key.</typeparam>
 /// <typeparam name="TEntity">The entity type.</typeparam>
 internal partial class EFCoreReadOnlyRepository<TKey, TEntity>(DbContext context, ILogger logger)
-    : IReadOnlyRepository<TKey, TEntity>
+    : Disposable(logger), IReadOnlyRepository<TKey, TEntity>
     where TEntity : class, IEntity<TKey>
 {
     #region Properties
 
     /// <summary>Gets the underlying <see cref="DbContext"/>.</summary>
     protected DbContext Context { get; } = context;
-
-    /// <summary>Gets the logger for this repository.</summary>
-    protected ILogger Logger { get; } = logger;
 
     #endregion
 
@@ -132,7 +129,7 @@ internal partial class EFCoreReadOnlyRepository<TKey, TEntity>(DbContext context
     }
 
     /// <inheritdoc/>
-    public void Dispose() =>
+    protected override void DisposeManaged() =>
         // The DbContext lifetime is managed by the Unit of Work; repositories must not dispose it.
         LogDisposed(Logger, typeof(TEntity));
 
@@ -140,21 +137,39 @@ internal partial class EFCoreReadOnlyRepository<TKey, TEntity>(DbContext context
 
     #region Log Messages
 
+    /// <summary>Records the structured log get by id diagnostic.</summary>
+    /// <param name="logger">The logger argument.</param>
+    /// <param name="entityType">The entity type argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "GetById for entity '{EntityType}'")]
     private static partial void LogGetById(ILogger logger, Type entityType);
 
+    /// <summary>Records the structured log first or default diagnostic.</summary>
+    /// <param name="logger">The logger argument.</param>
+    /// <param name="entityType">The entity type argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "FirstOrDefault for entity '{EntityType}'")]
     private static partial void LogFirstOrDefault(ILogger logger, Type entityType);
 
+    /// <summary>Records the structured log single or default diagnostic.</summary>
+    /// <param name="logger">The logger argument.</param>
+    /// <param name="entityType">The entity type argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "SingleOrDefault for entity '{EntityType}'")]
     private static partial void LogSingleOrDefault(ILogger logger, Type entityType);
 
+    /// <summary>Records the structured log list diagnostic.</summary>
+    /// <param name="logger">The logger argument.</param>
+    /// <param name="entityType">The entity type argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "List for entity '{EntityType}'")]
     private static partial void LogList(ILogger logger, Type entityType);
 
+    /// <summary>Records the structured log list paged diagnostic.</summary>
+    /// <param name="logger">The logger argument.</param>
+    /// <param name="entityType">The entity type argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "ListPaged for entity '{EntityType}'")]
     private static partial void LogListPaged(ILogger logger, Type entityType);
 
+    /// <summary>Records the structured log disposed diagnostic.</summary>
+    /// <param name="logger">The logger argument.</param>
+    /// <param name="entityType">The entity type argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "Disposed read-only repository for entity '{EntityType}'")]
     private static partial void LogDisposed(ILogger logger, Type entityType);
 

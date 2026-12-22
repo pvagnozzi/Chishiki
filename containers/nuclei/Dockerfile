@@ -1,0 +1,3 @@
+FROM projectdiscovery/nuclei@sha256:582d5546902e67052097cb2d07296c642d50a1afc5e44623cb038845df9a32eb AS upstream
+FROM upstream AS runtime
+LABEL org.opencontainers.image.title="chishiki-nuclei"

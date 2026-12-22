@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Provides access to embedded upstream esptool stub-loader artifacts.
 // Created:     2026-06-10
-// Modified:    2026-06-10
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -16,6 +16,7 @@ namespace Chishiki.ESPTool;
 /// <summary>Loads embedded upstream esptool stub-loader artifacts for supported chip targets.</summary>
 public static class EspToolEmbeddedStubCatalog
 {
+    /// <summary>Stores resource names for this type's operations.</summary>
     private static readonly IReadOnlyDictionary<EspChipTarget, string> ResourceNames = new Dictionary<EspChipTarget, string>
     {
         [EspChipTarget.Esp32] = "Chishiki.ESPTool.Resources.Stubs.esp32.json",

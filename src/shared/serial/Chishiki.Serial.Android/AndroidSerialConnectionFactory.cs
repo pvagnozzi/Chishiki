@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Android-specific ISerialConnectionFactory using USB Host API.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -24,6 +24,7 @@ namespace Chishiki.Serial.Android;
 [SupportedOSPlatform("android21.0")]
 public sealed class AndroidSerialConnectionFactory : SerialConnectionFactory
 {
+    /// <summary>Stores usb manager for this type's operations.</summary>
     private readonly UsbManager _usbManager;
 
     /// <summary>Initialises a new instance of <see cref="AndroidSerialConnectionFactory"/>.</summary>

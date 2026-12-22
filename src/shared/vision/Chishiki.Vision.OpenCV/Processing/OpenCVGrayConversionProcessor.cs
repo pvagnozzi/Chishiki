@@ -1,9 +1,9 @@
 // -----------------------------------------------------------------------------
-// File:        OpenGrayConversionProcessor.cs
+// File:        OpenCVGrayConversionProcessor.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: An image processor that converts the input image to grayscale using OpenCV. This processor takes a color image as input and produces a single-channel grayscale image as output, which can be useful for various computer vision tasks that require intensity information rather than color information.
 // Created:     2025-01-01
-// Modified:    2026-05-31
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.

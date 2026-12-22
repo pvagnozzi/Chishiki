@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Frame encoder/decoder for the Pylontech RS485 BMS protocol (v2.8).
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -108,7 +108,7 @@ public static class PylontechProtocol
     /// <exception cref="BmsException">Thrown on frame structure, RTN, or checksum errors.</exception>
     public static byte[] UnwrapResponse(ReadOnlySpan<byte> frame, byte expectedCid2)
     {
-        if (frame.Length < 8)
+        if (frame.Length < 10)
         {
             throw new BmsException(BmsProtocol.Pylontech,
                 $"Pylontech response too short ({frame.Length} bytes).");
@@ -133,10 +133,12 @@ public static class PylontechProtocol
         }
 
         // Verify checksum (covers VER .. INFO, not SOI and not CHKSUM+EOI)
-        var infoLen = ((frame[5] & 0x0F) | ((frame[5] >> 4 & 0x0F) << 4) | ((frame[5] >> 8 & 0x0F) << 8)) & 0x0FFF;
-        // Simpler: parse LENID from raw bytes
         var lenIdRaw = (ushort)((frame[5] << 8) | frame[6]);
-        infoLen = lenIdRaw & 0x0FFF;
+        var infoLen = lenIdRaw & 0x0FFF;
+        if (lenIdRaw != BmsChecksum.PylontechLenId(infoLen) || frame.Length != 10 + infoLen)
+        {
+            throw new BmsException(BmsProtocol.Pylontech, "Pylontech response length or length checksum invalid.");
+        }
 
         var chkInput = frame[1..(7 + infoLen)]; // VER through INFO
         var expectedChk = BmsChecksum.Pylontech(chkInput);

@@ -1,0 +1,3 @@
+FROM zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f AS upstream
+FROM upstream AS runtime
+LABEL org.opencontainers.image.title="chishiki-gitleaks"

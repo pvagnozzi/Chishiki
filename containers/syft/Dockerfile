@@ -1,0 +1,3 @@
+FROM anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a AS upstream
+FROM upstream AS runtime
+LABEL org.opencontainers.image.title="chishiki-syft"

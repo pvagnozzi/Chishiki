@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Seplos BMS slave — responds to an inverter using the Seplos RS485 protocol.
 // Created:     2026-07-14
-// Modified:    2026-08-10
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -32,29 +32,34 @@ public sealed class SeplosBmsSlave : BmsSlave
     /// <inheritdoc/>
     protected override async Task ProcessOneRequestAsync(CancellationToken cancellationToken)
     {
-        var req = await Transport.ExchangeAsync([], cancellationToken).ConfigureAwait(false);
-        if (req.Length < 7 || req[0] != SeplosProtocol.Soi) return;
-
-        var cid2    = req[4];
-        var payload = BuildPayload(cid2);
-        if (payload is null) return;
+        var req = await ReceiveRequestAsync(cancellationToken).ConfigureAwait(false);
+        var (address, cid2, info) = SeplosProtocol.UnwrapRequest(req);
+        if (info.Length != 1)
+            return;
+        var payload = BuildPayload(cid2, info[0]);
+        if (payload is null)
+            return;
 
         var response = SeplosProtocol.BuildRequest(
-            req[2],
+            address,
             SeplosProtocol.Cid1Read,
-            cid2,
-            [SeplosProtocol.RtnOk, .. payload]);
+            SeplosProtocol.RtnOk,
+            payload);
 
-        await Transport.ExchangeAsync(response, cancellationToken).ConfigureAwait(false);
+        await SendResponseAsync(response, cancellationToken).ConfigureAwait(false);
     }
 
-    private byte[]? BuildPayload(byte cid2)
+    /// <summary>Performs the build payload operation using the supplied arguments.</summary>
+    /// <param name="cid2">The cid2 argument.</param>
+    /// <param name="group">The group argument.</param>
+    /// <returns>The operation result as byte[]?.</returns>
+    private byte[]? BuildPayload(byte cid2, byte group)
     {
         var d = Data;
 
         if (cid2 == SeplosProtocol.Cid2GetTelemetry)
         {
-            var result = new List<byte>();
+            var result = new List<byte> { 0, group };
 
             var cells = d.CellVoltagesV;
             result.Add((byte)cells.Count);
@@ -69,21 +74,29 @@ public sealed class SeplosBmsSlave : BmsSlave
             result.Add((byte)temps.Count);
             foreach (var t in temps)
             {
-                var raw = (ushort)((t + 273.15f) * 10);
+                var raw = (ushort)((t * 10) + 2731);
                 result.Add((byte)(raw >> 8));
                 result.Add((byte)(raw & 0xFF));
             }
 
             var packRaw = (ushort)(d.PackVoltageV * 100);
-            var currRaw = (ushort)(d.PackCurrentA * 100 + 30000);
-            var socRaw  = (ushort)(d.StateOfCharge * 10000);
-            var remRaw  = (ushort)(d.RemainingCapacityAh * 100);
+            var currRaw = (short)(d.PackCurrentA * 100);
+            var socRaw = (ushort)(d.StateOfCharge * 1000);
+            var remRaw = (ushort)(d.RemainingCapacityAh * 100);
+            var totalRaw = (ushort)(d.TotalCapacityAh * 100);
+            var cycles = (ushort)d.CycleCount;
+            var sohRaw = (ushort)(d.StateOfHealth * 1000);
 
             result.AddRange([
-                (byte)(packRaw >> 8), (byte)(packRaw & 0xFF),
                 (byte)(currRaw >> 8), (byte)(currRaw & 0xFF),
-                (byte)(socRaw  >> 8), (byte)(socRaw  & 0xFF),
+                (byte)(packRaw >> 8), (byte)(packRaw & 0xFF),
                 (byte)(remRaw  >> 8), (byte)(remRaw  & 0xFF),
+                10, 0, 0,
+                (byte)(socRaw >> 8), (byte)(socRaw & 0xFF),
+                (byte)(totalRaw >> 8), (byte)(totalRaw & 0xFF),
+                (byte)(cycles >> 8), (byte)(cycles & 0xFF),
+                (byte)(sohRaw >> 8), (byte)(sohRaw & 0xFF),
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
             ]);
 
             return [.. result];
@@ -91,11 +104,58 @@ public sealed class SeplosBmsSlave : BmsSlave
 
         if (cid2 == SeplosProtocol.Cid2GetAlarmInfo)
         {
-            return [
-                d.Alarms.HasFlag(BmsAlarmFlags.CellOverVoltage)  ? (byte)0x01 : (byte)0x00,
-                d.Alarms.HasFlag(BmsAlarmFlags.CellUnderVoltage) ? (byte)0x02 : (byte)0x00,
-                0x00,
-            ];
+            var result = new List<byte> { 0, group, (byte)d.CellVoltagesV.Count };
+            result.AddRange(new byte[d.CellVoltagesV.Count]);
+            result.Add((byte)d.TemperaturesC.Count);
+            result.AddRange(new byte[d.TemperaturesC.Count]);
+            byte voltage = 0;
+            if (d.Alarms.HasFlag(BmsAlarmFlags.CellOverVoltage))
+                voltage |= 0x01;
+            if (d.Alarms.HasFlag(BmsAlarmFlags.CellUnderVoltage))
+                voltage |= 0x04;
+            if (d.Protections.HasFlag(BmsProtectionFlags.CellOverVoltageProtection))
+                voltage |= 0x02;
+            if (d.Protections.HasFlag(BmsProtectionFlags.CellUnderVoltageProtection))
+                voltage |= 0x08;
+            if (d.Alarms.HasFlag(BmsAlarmFlags.PackOverVoltage))
+                voltage |= 0x10;
+            if (d.Protections.HasFlag(BmsProtectionFlags.PackOverVoltageProtection))
+                voltage |= 0x20;
+            if (d.Alarms.HasFlag(BmsAlarmFlags.PackUnderVoltage))
+                voltage |= 0x40;
+            if (d.Protections.HasFlag(BmsProtectionFlags.PackUnderVoltageProtection))
+                voltage |= 0x80;
+            byte temperature = 0;
+            if (d.Alarms.HasFlag(BmsAlarmFlags.ChargingOverTemperature))
+                temperature |= 0x01;
+            if (d.Protections.HasFlag(BmsProtectionFlags.ChargingOverTemperatureProtection))
+                temperature |= 0x02;
+            if (d.Alarms.HasFlag(BmsAlarmFlags.ChargingUnderTemperature))
+                temperature |= 0x04;
+            if (d.Protections.HasFlag(BmsProtectionFlags.ChargingUnderTemperatureProtection))
+                temperature |= 0x08;
+            if (d.Alarms.HasFlag(BmsAlarmFlags.DischargingOverTemperature))
+                temperature |= 0x10;
+            if (d.Protections.HasFlag(BmsProtectionFlags.DischargingOverTemperatureProtection))
+                temperature |= 0x20;
+            if (d.Alarms.HasFlag(BmsAlarmFlags.DischargingUnderTemperature))
+                temperature |= 0x40;
+            if (d.Protections.HasFlag(BmsProtectionFlags.DischargingUnderTemperatureProtection))
+                temperature |= 0x80;
+            byte current = 0;
+            if (d.Alarms.HasFlag(BmsAlarmFlags.ChargeOverCurrent))
+                current |= 0x01;
+            if (d.Protections.HasFlag(BmsProtectionFlags.ChargeOverCurrentProtection))
+                current |= 0x02;
+            if (d.Alarms.HasFlag(BmsAlarmFlags.DischargeOverCurrent))
+                current |= 0x04;
+            if (d.Protections.HasFlag(BmsProtectionFlags.DischargeOverCurrentProtection))
+                current |= 0x08;
+            if (d.Protections.HasFlag(BmsProtectionFlags.ShortCircuitProtection))
+                current |= 0x20;
+            result.AddRange([0, 0, 20, 0, voltage, temperature, 0, current]);
+            result.AddRange(new byte[15]);
+            return [.. result];
         }
 
         return null;

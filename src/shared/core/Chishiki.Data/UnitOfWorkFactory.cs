@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        UnitOfWorkFactory.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Abstract factory for creating Unit of Work instances.
@@ -8,11 +8,10 @@
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-
 using Chishiki;
 using Chishiki.Data.Abstractions;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Chishiki.Data;
 
@@ -23,7 +22,7 @@ namespace Chishiki.Data;
 /// Initializes a new instance of the <see cref="UnitOfWorkFactory"/> class.
 /// </remarks>
 /// <param name="serviceProvider">The service provider.</param>
-public abstract class UnitOfWorkFactory(IServiceProvider serviceProvider) : Disposable(null, serviceProvider.GetRequiredService<ILoggerFactory>()), IUnitOfWorkFactory
+public abstract class UnitOfWorkFactory(IServiceProvider serviceProvider) : Disposable, IUnitOfWorkFactory
 {
     /// <summary>Gets the service provider. .</summary>
     /// <value>

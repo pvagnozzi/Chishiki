@@ -3,13 +3,12 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Abstract base factory for creating platform-specific ISerialConnection instances.
 // Created:     2026-04-26
-// Modified:    2026-07-14
+// Modified:    2026-10-18
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
-using Chishiki.Logging;
 using Chishiki.Serial.Abstractions;
 using Microsoft.Extensions.Logging;
 
@@ -19,8 +18,12 @@ namespace Chishiki.Serial.Common;
 /// Abstract base factory that validates arguments and delegates connection creation
 /// to platform-specific subclasses.
 /// </summary>
-public abstract class SerialConnectionFactory(ILoggerFactory loggerFactory) : Loggable(null, loggerFactory), ISerialConnectionFactory
+/// <param name="loggerFactory">Factory used to create loggers for new connections.</param>
+public abstract class SerialConnectionFactory(ILoggerFactory loggerFactory) : ISerialConnectionFactory
 {
+    /// <summary>Stores the logger factory used for newly created connections.</summary>
+    private readonly ILoggerFactory _loggerFactory = loggerFactory ?? throw new ArgumentNullException(nameof(loggerFactory));
+
     #region ISerialConnectionFactory
 
     /// <inheritdoc/>
@@ -28,7 +31,7 @@ public abstract class SerialConnectionFactory(ILoggerFactory loggerFactory) : Lo
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(portName);
         ArgumentNullException.ThrowIfNull(options);
-        return CreateConnectionCore(portName, options, CreateLogger<SerialConnection>());
+        return CreateConnectionCore(portName, options, _loggerFactory.CreateLogger<SerialConnection>());
     }
 
     /// <inheritdoc/>

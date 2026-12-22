@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        StringExtensions.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Extension methods for string manipulation including capitalization and GUID conversion.

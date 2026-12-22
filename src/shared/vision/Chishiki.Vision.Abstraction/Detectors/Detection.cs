@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Represents a rectangular region within a frame.
 // Created:     2025-01-01
-// Modified:    2026-05-31
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -32,9 +32,15 @@ public record Detection
     public float Score { get; init; }
 
     /// <summary>
+    /// Gets or sets the label associated with this detection, which can be used to categorize or identify the detected object or region.
+    /// </summary>
+    public string Label { get; init; } = string.Empty;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="Detection"/> record with the specified point and size.
     /// </summary>
     /// <param name="rect">The detection rectangle.</param>
+    /// <param name="score">The confidence score associated with the detection.</param>
     /// <param name="area">The area of the region. If not provided, it will be calculated as width multiplied by height.</param>
     // ReSharper disable once MemberCanBePrivate.Global
     // ReSharper disable once MemberCanBeProtected.Global
@@ -43,32 +49,5 @@ public record Detection
         Rect = rect;
         Score = score;
         Area = area >= 0 ? area : rect.Width * rect.Height;
-    }
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="Detection"/> record with the specified point and size.
-    /// </summary>
-    /// <param name="point">The top-left corner of the region.</param>
-    /// <param name="size">The size of the region.</param>
-    /// <param name="score">The confidence score associated with this detection.</param>
-    /// <param name="area">The area of the region. If not provided, it will be calculated as width multiplied by height.</param>
-    // ReSharper disable once MemberCanBePrivate.Global
-    // ReSharper disable once MemberCanBeProtected.Global
-    public Detection(Point point, Size size, float score, double area = -1) : this(new Rect(point, size), score, area)
-    {
-    }
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="Rect"/> record with the specified coordinates and dimensions.
-    /// </summary>
-    /// <param name="x">X-coordinate of the top-left corner of the region.</param>
-    /// <param name="y">Y-coordinate of the top-left corner of the region.</param>
-    /// <param name="width">Width of the region.</param>
-    /// <param name="height">Height of the region.</param>
-    /// <param name="score">The confidence score associated with this detection.</param>
-    /// <param name="area">The area of the region. If not provided, it will be calculated as width multiplied by height.</param>
-    // ReSharper disable once MemberCanBeProtected.Global
-    public Detection(int x, int y, int width, int height, float score, double area = -1) : this(new Point(x, y), new Size(width, height), score, area)
-    {
     }
 }

@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        ClaimsExtensions.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Extension methods for claims manipulation, merging, and conversion to dictionary.
@@ -57,7 +57,7 @@ public static class ClaimsExtensions
                 continue;
             }
             list.Add(claim);
-        }        
+        }
         return list;
     }
 }

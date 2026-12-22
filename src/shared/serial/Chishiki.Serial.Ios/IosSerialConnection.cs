@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: iOS serial connection implementation using the External Accessory framework.
 // Created:     2026-07-14
-// Modified:    2026-07-15
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -52,10 +52,15 @@ internal sealed class IosSerialConnection : SerialConnection
 {
     #region Fields
 
+    /// <summary>Stores accessory for this type's operations.</summary>
     private EAAccessory? _accessory;
+    /// <summary>Stores session for this type's operations.</summary>
     private EASession? _session;
+    /// <summary>Stores operation lock for this type's operations.</summary>
     private readonly SemaphoreSlim _operationLock = new(1, 1);
+    /// <summary>Stores receive buffer for this type's operations.</summary>
     private readonly List<byte> _receiveBuffer = [];
+    /// <summary>Stores is open for this type's operations.</summary>
     private bool _isOpen;
 
     #endregion
@@ -405,6 +410,7 @@ internal sealed class IosSerialConnection : SerialConnection
 
     #region Private Helpers
 
+    /// <summary>Performs the ensure open operation using the supplied arguments.</summary>
     private void EnsureOpen()
     {
         if (!_isOpen)
@@ -419,6 +425,10 @@ internal sealed class IosSerialConnection : SerialConnection
             .ConnectedAccessories
             .FirstOrDefault(a => a.ProtocolStrings.Contains(protocolString, StringComparer.Ordinal));
 
+    /// <summary>Performs the write to output stream operation using the supplied arguments.</summary>
+    /// <param name="buffer">The buffer argument.</param>
+    /// <param name="offset">The offset argument.</param>
+    /// <param name="count">The count argument.</param>
     private void WriteToOutputStream(byte[] buffer, int offset, int count)
     {
         if (_session?.OutputStream is not { } outputStream)
@@ -485,6 +495,9 @@ internal sealed class IosSerialConnection : SerialConnection
     /// <summary>Delegates input-stream events to the owning <see cref="IosSerialConnection"/>.</summary>
     private sealed class InputStreamDelegate(IosSerialConnection owner) : NSObject, INSStreamDelegate
     {
+        /// <summary>Performs the handle event operation using the supplied arguments.</summary>
+        /// <param name="theStream">The the stream argument.</param>
+        /// <param name="streamEvent">The stream event argument.</param>
         internal void HandleEvent(NSStream theStream, NSStreamEvent streamEvent)
         {
             if (streamEvent == NSStreamEvent.HasBytesAvailable && theStream is NSInputStream inputStream)

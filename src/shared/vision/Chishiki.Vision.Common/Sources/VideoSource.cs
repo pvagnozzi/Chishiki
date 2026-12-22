@@ -9,14 +9,16 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
+using Chishiki.Services;
 using Chishiki.Vision.Abstraction;
-using Chishiki.Vision.Abstraction.Sources;
 using Microsoft.Extensions.Logging;
 
 namespace Chishiki.Vision.Common.Sources;
 
-/// <summary>Video source that captures frames from a physical camera or a video file.</summary>
-public abstract class VideoSource(ILogger<VideoSource> logger) : Disposable(logger), IVideoSource
+/// <summary>
+/// Video source that captures frames from a physical camera or a video file.
+/// </summary>
+public abstract class VideoSource(ILogger<VideoSource> logger) : Service(logger)
 {
     /// <inheritdoc/>
     public abstract string VideoSourceId { get; }

@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Multi-client Modbus TCP slave network that listens for connections.
 // Created:     2026-07-14
-// Modified:    2026-08-10
+// Modified:    2026-12-19
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -22,16 +22,18 @@ namespace Chishiki.Modbus.Tcp;
 /// connections to registered <see cref="IModbusSlave"/> instances.
 /// Each accepted connection runs its own slave loop on a dedicated <see cref="Task"/>.
 /// </summary>
-public sealed class TcpModbusSlaveNetwork : IDisposable
+public sealed class TcpModbusSlaveNetwork : Disposable
 {
     #region Fields
 
+    /// <summary>The registered data stores indexed by unit identifier.</summary>
     private readonly Dictionary<byte, IModbusSlaveDataStore> _stores = [];
+    /// <summary>The TCP listener options.</summary>
     private readonly ModbusTcpOptions _options;
-    private readonly ILoggerFactory? _loggerFactory;
+    /// <summary>The logger used for network events.</summary>
     private readonly ILogger _logger;
+    /// <summary>The active TCP listener, if started.</summary>
     private TcpListener? _listener;
-    private bool _disposed;
 
     #endregion
 
@@ -45,7 +47,6 @@ public sealed class TcpModbusSlaveNetwork : IDisposable
         ILoggerFactory? loggerFactory = null)
     {
         _options = options ?? new ModbusTcpOptions();
-        _loggerFactory = loggerFactory;
         _logger = loggerFactory?.CreateLogger<TcpModbusSlaveNetwork>() ?? Microsoft.Extensions.Logging.Abstractions.NullLogger<TcpModbusSlaveNetwork>.Instance;
     }
 
@@ -99,14 +100,8 @@ public sealed class TcpModbusSlaveNetwork : IDisposable
     #region Dispose
 
     /// <inheritdoc/>
-    public void Dispose()
+    protected override void DisposeManaged()
     {
-        if (_disposed)
-        {
-            return;
-        }
-
-        _disposed = true;
         _listener?.Stop();
     }
 
@@ -114,6 +109,10 @@ public sealed class TcpModbusSlaveNetwork : IDisposable
 
     #region Private Helpers
 
+    /// <summary>Processes requests from one TCP client until it disconnects or cancellation is requested.</summary>
+    /// <param name="client">The accepted client connection.</param>
+    /// <param name="cancellationToken">Token to observe for cancellation.</param>
+    /// <returns>A task that represents the asynchronous operation.</returns>
     private async Task HandleClientAsync(TcpClient client, CancellationToken cancellationToken)
     {
         using var transport = new ModbusTcpTransport(client, _options);
@@ -126,28 +125,16 @@ public sealed class TcpModbusSlaveNetwork : IDisposable
                     .ReceiveRequestAsync(cancellationToken)
                     .ConfigureAwait(false);
 
-                if (!_stores.TryGetValue(unitId, out var store) && unitId != 0)
+                if (!_stores.TryGetValue(unitId, out var store))
                 {
-                    TcpModbusSlaveNetworkLogging.LogUnknownUnit(_logger, unitId);
+                    if (unitId != 0)
+                    {
+                        TcpModbusSlaveNetworkLogging.LogUnknownUnit(_logger, unitId);
+                    }
                     continue;
                 }
 
-                // Use a broadcast slave (if registered) or skip non-addressed requests.
-                if (store is null && unitId == 0)
-                {
-                    continue;
-                }
-
-                store ??= new ModbusSlaveDataStore();
-                var slave = new ModbusSlave(
-                    unitId,
-                    transport,
-                    store,
-                    _loggerFactory?.CreateLogger<ModbusSlave>());
-
-                // Process this single request directly (we already have the PDU).
-                _ = slave;
-                var responsePdu = BuildResponse(unitId, requestPdu, store);
+                var responsePdu = ModbusSlave.ProcessRequest(requestPdu, store);
                 await transport.SendResponseAsync(unitId, responsePdu.AsMemory(), cancellationToken).ConfigureAwait(false);
             }
         }
@@ -160,91 +147,6 @@ public sealed class TcpModbusSlaveNetwork : IDisposable
         {
             client.Dispose();
         }
-    }
-
-    // Inline PDU dispatcher (avoids instantiating a full ModbusSlave per request).
-    private static byte[] BuildResponse(byte unitId, byte[] requestPdu, IModbusSlaveDataStore store)
-    {
-        if (requestPdu.Length < 1)
-        {
-            return [(byte)(0 | 0x80), (byte)ModbusExceptionCode.IllegalFunction];
-        }
-
-        var fc = (ModbusFunctionCode)requestPdu[0];
-
-        try
-        {
-            return fc switch
-            {
-                ModbusFunctionCode.ReadHoldingRegisters => ReadRegisters(requestPdu, store.HoldingRegisters),
-                ModbusFunctionCode.ReadInputRegisters => ReadRegisters(requestPdu, store.InputRegisters),
-                ModbusFunctionCode.ReadCoils => ReadBits(requestPdu, store.Coils),
-                ModbusFunctionCode.ReadDiscreteInputs => ReadBits(requestPdu, store.DiscreteInputs),
-                ModbusFunctionCode.WriteSingleRegister => WriteSingleRegister(requestPdu, store),
-                ModbusFunctionCode.WriteMultipleRegisters => WriteMultipleRegisters(requestPdu, store),
-                ModbusFunctionCode.WriteSingleCoil => WriteSingleCoil(requestPdu, store),
-                ModbusFunctionCode.WriteMultipleCoils => WriteMultipleCoils(requestPdu, store),
-                _ => [(byte)(requestPdu[0] | 0x80), (byte)ModbusExceptionCode.IllegalFunction],
-            };
-        }
-        catch
-        {
-            return [(byte)(requestPdu[0] | 0x80), (byte)ModbusExceptionCode.SlaveDeviceFailure];
-        }
-    }
-
-    private static byte[] ReadRegisters(byte[] req, IModbusDataCollection<ushort> col)
-    {
-        var start = (ushort)((req[1] << 8) | req[2]);
-        var count = (ushort)((req[3] << 8) | req[4]);
-        var vals = col.GetValues(start, count);
-        var bc = (byte)(count * 2);
-        var r = new byte[2 + bc];
-        r[0] = req[0]; r[1] = bc;
-        for (var i = 0; i < count; i++) { r[2 + i * 2] = (byte)(vals[i] >> 8); r[3 + i * 2] = (byte)(vals[i] & 0xFF); }
-        return r;
-    }
-
-    private static byte[] ReadBits(byte[] req, IModbusDataCollection<bool> col)
-    {
-        var start = (ushort)((req[1] << 8) | req[2]);
-        var count = (ushort)((req[3] << 8) | req[4]);
-        var vals = col.GetValues(start, count);
-        var bc = (byte)((count + 7) / 8);
-        var r = new byte[2 + bc];
-        r[0] = req[0]; r[1] = bc;
-        for (var i = 0; i < count; i++) { if (vals[i]) r[2 + i / 8] |= (byte)(1 << (i % 8)); }
-        return r;
-    }
-
-    private static byte[] WriteSingleRegister(byte[] req, IModbusSlaveDataStore store)
-    {
-        var addr = (ushort)((req[1] << 8) | req[2]);
-        store.HoldingRegisters[addr] = (ushort)((req[3] << 8) | req[4]);
-        return req;
-    }
-
-    private static byte[] WriteMultipleRegisters(byte[] req, IModbusSlaveDataStore store)
-    {
-        var start = (ushort)((req[1] << 8) | req[2]);
-        var count = (ushort)((req[3] << 8) | req[4]);
-        for (var i = 0; i < count; i++) store.HoldingRegisters[(ushort)(start + i)] = (ushort)((req[6 + i * 2] << 8) | req[7 + i * 2]);
-        return [req[0], req[1], req[2], req[3], req[4]];
-    }
-
-    private static byte[] WriteSingleCoil(byte[] req, IModbusSlaveDataStore store)
-    {
-        var addr = (ushort)((req[1] << 8) | req[2]);
-        store.Coils[addr] = req[3] == 0xFF;
-        return req;
-    }
-
-    private static byte[] WriteMultipleCoils(byte[] req, IModbusSlaveDataStore store)
-    {
-        var start = (ushort)((req[1] << 8) | req[2]);
-        var count = (ushort)((req[3] << 8) | req[4]);
-        for (var i = 0; i < count; i++) store.Coils[(ushort)(start + i)] = (req[6 + i / 8] & (1 << (i % 8))) != 0;
-        return [req[0], req[1], req[2], req[3], req[4]];
     }
 
     #endregion

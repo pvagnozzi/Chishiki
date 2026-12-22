@@ -3,14 +3,15 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: OpenCV LBPH-based recognizer for face identity prediction.
 // Created:     2026-06-07
-// Modified:    2026-06-07
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
+using Chishiki.Services;
 using Chishiki.Vision.Abstraction;
-using Chishiki.Vision.Abstraction.Detectors.Faces;
+using Chishiki.Vision.Abstraction.Detectors;
 using Chishiki.Vision.Abstraction.Recognizers;
 using Microsoft.Extensions.Logging;
 using OpenCvSharp;
@@ -24,15 +25,18 @@ namespace Chishiki.Vision.OpenCV.Detectors.Faces;
 /// <param name="options">Recognizer configuration options.</param>
 /// <param name="logger">Logger used for diagnostics.</param>
 public partial class OpenCVLBPHFaceRecognizer(OpenCVLBPHFaceRecognizerOptions options, ILogger logger)
-    : Common.Detectors.Faces.FaceRecognizer(options, logger)
+    : Service(logger), IRecognizer
 {
+    /// <summary>
+    /// The LBPH face recognizer configured with the supplied options.
+    /// </summary>
     private readonly LBPHFaceRecognizer _recognizer = CreateRecognizer(options);
 
-    /// <summary>Gets the strongly typed recognizer options.</summary>
-    public new OpenCVLBPHFaceRecognizerOptions Options => (OpenCVLBPHFaceRecognizerOptions)base.Options;
+    /// <summary>Gets the recognizer options.</summary>
+    public OpenCVLBPHFaceRecognizerOptions Options { get; } = options;
 
     /// <inheritdoc/>
-    public override Task<RecognitionResult> RecognizeAsync(IImage image, CancellationToken cancellationToken = default)
+    public Task<Recognition> RecognizeAsync(IImage image, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         CheckDisposed();
@@ -40,11 +44,12 @@ public partial class OpenCVLBPHFaceRecognizer(OpenCVLBPHFaceRecognizerOptions op
 
         try
         {
-            using var grayscale = ToGrayscale(image.ToMat());
+            using var source = image.ToMat();
+            using var grayscale = ToGrayscale(source);
             if (grayscale.Empty())
             {
                 LogEmptyFaceCrop(Logger);
-                return Task.FromResult<RecognitionResult>(new FaceRecognitionResult());
+                return Task.FromResult(CreateRecognition(image, null, 0.0f, null));
             }
 
             using var normalized = NormalizeFace(grayscale);
@@ -52,19 +57,19 @@ public partial class OpenCVLBPHFaceRecognizer(OpenCVLBPHFaceRecognizerOptions op
             if (labelId < 0)
             {
                 LogNoPrediction(Logger);
-                return Task.FromResult<RecognitionResult>(new FaceRecognitionResult(distance: distance));
+                return Task.FromResult(CreateRecognition(image, null, 0.0f, distance));
             }
 
             if (Options.MaximumDistance > 0.0 && distance > Options.MaximumDistance)
             {
                 LogPredictionRejected(Logger, labelId, distance, Options.MaximumDistance);
-                return Task.FromResult<RecognitionResult>(new FaceRecognitionResult(distance: distance));
+                return Task.FromResult(CreateRecognition(image, null, 0.0f, distance));
             }
 
             var identity = _recognizer.GetLabelInfo(labelId);
             var normalizedScore = NormalizeScore(distance, Options.MaximumDistance);
             LogRecognitionCompleted(Logger, labelId, normalizedScore, distance);
-            return Task.FromResult<RecognitionResult>(new FaceRecognitionResult(identity: identity, labelId: labelId, score: normalizedScore, distance: distance));
+            return Task.FromResult(CreateRecognition(image, identity, normalizedScore, distance));
         }
         catch (OperationCanceledException)
         {
@@ -78,13 +83,17 @@ public partial class OpenCVLBPHFaceRecognizer(OpenCVLBPHFaceRecognizerOptions op
     }
 
     /// <inheritdoc/>
-    protected override void DisposeManaged()
+    protected override async ValueTask DisposeManagedAsync(CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         _recognizer.Dispose();
-        base.DisposeManaged();
+        await base.DisposeManagedAsync(cancellationToken);
     }
 
     #region Private Helpers
+    /// <summary>Performs the create recognizer operation using the supplied arguments.</summary>
+    /// <param name="options">The options argument.</param>
+    /// <returns>The operation result as LBPHFaceRecognizer.</returns>
     private static LBPHFaceRecognizer CreateRecognizer(OpenCVLBPHFaceRecognizerOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -101,6 +110,22 @@ public partial class OpenCVLBPHFaceRecognizer(OpenCVLBPHFaceRecognizerOptions op
         return recognizer;
     }
 
+    /// <summary>Performs the create recognition operation using the supplied arguments.</summary>
+    /// <param name="image">The image argument.</param>
+    /// <param name="labelId">The label id argument.</param>
+    /// <param name="score">The score argument.</param>
+    /// <param name="distance">The distance argument.</param>
+    /// <returns>The operation result as Recognition.</returns>
+    private static Recognition CreateRecognition(IImage image, string? labelId, float score, double? distance)
+    {
+        using var imageMat = image.ToMat();
+        var rect = new Chishiki.Vision.Abstraction.Models.Rect(0, 0, imageMat.Width, imageMat.Height);
+        return new Recognition(new Detection(rect), labelId, score, distance);
+    }
+
+    /// <summary>Performs the normalize face operation using the supplied arguments.</summary>
+    /// <param name="grayscale">The grayscale argument.</param>
+    /// <returns>The operation result as Mat.</returns>
     private Mat NormalizeFace(Mat grayscale)
     {
         var normalized = new Mat();
@@ -113,24 +138,15 @@ public partial class OpenCVLBPHFaceRecognizer(OpenCVLBPHFaceRecognizerOptions op
         return normalized;
     }
 
-    private static Mat ToGrayscale(Mat image)
-    {
-        if (image.Channels() == 1)
-        {
-            return image.Clone();
-        }
+    /// <summary>Creates an owned grayscale frame using the shared image conversion.</summary>
+    /// <param name="image">The source image, whose lifetime remains with the caller.</param>
+    /// <returns>A grayscale image owned by the caller.</returns>
+    private static Mat ToGrayscale(Mat image) => OpenCVImageExtensions.ToGrayscale(image);
 
-        var grayscale = new Mat();
-        var conversionCode = image.Channels() switch
-        {
-            4 => ColorConversionCodes.BGRA2GRAY,
-            _ => ColorConversionCodes.BGR2GRAY
-        };
-
-        Cv2.CvtColor(image, grayscale, conversionCode);
-        return grayscale;
-    }
-
+    /// <summary>Performs the normalize score operation using the supplied arguments.</summary>
+    /// <param name="distance">The distance argument.</param>
+    /// <param name="maximumDistance">The maximum distance argument.</param>
+    /// <returns>The operation result as float.</returns>
     private static float NormalizeScore(double distance, double maximumDistance)
     {
         if (maximumDistance > 0.0)

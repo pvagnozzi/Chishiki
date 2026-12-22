@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Factory for creating Seplos BMS master and slave instances.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -18,6 +18,7 @@ namespace Chishiki.BMS.Seplos;
 /// <summary>Factory that creates <see cref="SeplosBmsMaster"/> and <see cref="SeplosBmsSlave"/> instances.</summary>
 public sealed class SeplosBmsFactory : BmsFactory
 {
+    /// <summary>Stores lf for this type's operations.</summary>
     private readonly ILoggerFactory? _lf;
 
     /// <summary>Initialises a new <see cref="SeplosBmsFactory"/>.</summary>

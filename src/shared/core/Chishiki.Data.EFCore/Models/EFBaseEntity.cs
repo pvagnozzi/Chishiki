@@ -35,6 +35,7 @@ public abstract class EFBaseEntity<TKey> : IEntity<TKey>, IEquatable<IEntity<TKe
     /// <summary>Gets the date and time in UTC when this entity was last updated. .</summary>
     [Required]
     [DisplayName("Updated On")]
+    [ConcurrencyCheck]
     public DateTimeOffset UpdatedAt { get; protected internal set; } = DateTimeOffset.UtcNow;
 
     /// <summary>Determines whether the specified object is equal to the current entity by comparing primary keys. .</summary>

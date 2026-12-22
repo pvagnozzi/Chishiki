@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        IService.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Interface for services with structured logging and asynchronous disposal.
@@ -18,6 +18,4 @@ namespace Chishiki.Services;
 /// The <see cref="IAsyncDisposable"/> implementation allows services to perform asynchronous cleanup of resources when they are no longer needed,
 /// ensuring efficient resource management and preventing memory leaks.
 /// </remarks>
-public interface IService : ILoggable, IAsyncDisposable
-{
-}
+public interface IService : ILoggable, IAsyncDisposable;

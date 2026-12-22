@@ -1,11 +1,9 @@
 // -----------------------------------------------------------------------------
 // File:        UnixSerialPortConnection.cs
 // Author:      Piergiorgio Vagnozzi
-// Description: Intermediate SerialPortConnection for Unix (Linux, macOS) that adds
-//              a background signal-polling loop to compensate for PinChanged and
-//              ErrorReceived events not being raised by System.IO.Ports on non-Windows.
+// Description: Adds Unix modem-signal polling to a serial port connection.
 // Created:     2026-07-15
-// Modified:    2026-07-16
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -51,7 +49,9 @@ public abstract class UnixSerialPortConnection(
 
     #region Fields
 
+    /// <summary>Stores poll cts for this type's operations.</summary>
     private CancellationTokenSource? _pollCts;
+    /// <summary>Stores poll task for this type's operations.</summary>
     private Task? _pollTask;
 
     #endregion
@@ -101,12 +101,14 @@ public abstract class UnixSerialPortConnection(
 
     #region Signal Polling
 
+    /// <summary>Performs the start signal polling operation using the supplied arguments.</summary>
     private void StartSignalPolling()
     {
         _pollCts = new CancellationTokenSource();
         _pollTask = Task.Run(() => PollSignalsAsync(_pollCts.Token), _pollCts.Token);
     }
 
+    /// <summary>Performs the stop signal polling operation using the supplied arguments.</summary>
     private void StopSignalPolling()
     {
         _pollCts?.Cancel();
@@ -116,6 +118,9 @@ public abstract class UnixSerialPortConnection(
         _pollTask = null;
     }
 
+    /// <summary>Performs the poll signals async operation using the supplied arguments.</summary>
+    /// <param name="cancellationToken">Token observed to cancel the operation.</param>
+    /// <returns>The operation result as Task.</returns>
     private async Task PollSignalsAsync(CancellationToken cancellationToken)
     {
         bool? prevCts = null;

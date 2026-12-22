@@ -1,9 +1,9 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        Program.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Entry point for the Chishiki MCP Host — configures and starts the StreamableHTTP MCP server.
 // Created:     2026-04-26
-// Modified:    2026-06-11
+// Modified:    2026-12-19
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -12,6 +12,12 @@ var builder = WebApplication.CreateBuilder(args);
 
 // ── Aspire service defaults (OTel, health checks, service discovery) ─────────
 builder.AddServiceDefaults();
+
+if (builder.Configuration.GetValue("Ingestion:Enabled", false))
+{
+    Chishiki.Agent.Ingestion.Extensions.ServiceCollectionExtensions.AddMinioChishikiIngestion(
+        builder.Services, builder.Configuration);
+}
 
 // ── OpenAPI ──────────────────────────────────────────────────────────────────
 builder.Services.AddOpenApi();

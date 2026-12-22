@@ -1,20 +1,29 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.1.0">
+<Project Sdk="Microsoft.NET.Sdk">
 
  <PropertyGroup>
  <OutputType>Exe</OutputType>
- <TargetFramework>net10.0</TargetFramework>
+ <TargetFramework>net11.0</TargetFramework>
+ <AspireUseCliBundle>true</AspireUseCliBundle>
  <ImplicitUsings>enable</ImplicitUsings>
  <Nullable>enable</Nullable>
  <UserSecretsId>c965bc15-72cc-47a9-be0d-041684f80851</UserSecretsId>
  </PropertyGroup>
 
  <ItemGroup>
+ <PackageReference Include="Aspire.Hosting.AppHost" />
+ <PackageReference Include="Aspire.Hosting.Docker" />
+ <PackageReference Include="Aspire.Hosting.Kubernetes" />
+ <PackageReference Include="Aspire.Hosting.Dotnet" />
+ <PackageReference Include="Aspire.Hosting.PostgreSQL" />
+ <PackageReference Include="Aspire.Hosting.Redis" />
  <PackageReference Include="MessagePack" />
  </ItemGroup>
 
  <ItemGroup>
- <ProjectReference Include="..\..\..\Chishiki.UI\Chishiki.UI\Chishiki.UI.csproj" />
+ <ProjectReference Include="..\..\..\backend\Chishiki.Backend.WebApi\Chishiki.Backend.WebApi.csproj" />
  <ProjectReference Include="..\..\..\mcp\Chishiki.MCP.Host\Chishiki.MCP.Host.csproj" />
+ <ProjectReference Include="..\..\..\security\vulnerability\Chishiki.Security.Vulnerability.Host\Chishiki.Security.Vulnerability.Host.csproj" />
+ <ProjectReference Include="..\..\..\security\vulnerability\Chishiki.Security.Vulnerability.Normalization.Host\Chishiki.Security.Vulnerability.Normalization.Host.csproj" />
  </ItemGroup>
 
 </Project>

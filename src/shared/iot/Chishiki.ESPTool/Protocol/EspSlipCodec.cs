@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Encodes and decodes SLIP-framed ESP ROM bootloader packets.
 // Created:     2026-06-09
-// Modified:    2026-06-09
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -19,7 +19,9 @@ internal static class EspSlipCodec
     /// <summary>Gets the SLIP escape byte.</summary>
     public const byte Escape = 0xDB;
 
+    /// <summary>Stores escaped frame delimiter for this type's operations.</summary>
     private const byte EscapedFrameDelimiter = 0xDC;
+    /// <summary>Stores escaped escape for this type's operations.</summary>
     private const byte EscapedEscape = 0xDD;
 
     /// <summary>Encodes a raw payload into a SLIP frame.</summary>

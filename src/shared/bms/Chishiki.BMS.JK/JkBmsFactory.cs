@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Factory for JkBmsMaster and JkBmsSlave.
 // Created:     2026-07-14
-// Modified:    2026-08-10
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -18,6 +18,7 @@ namespace Chishiki.BMS.JK;
 /// <summary>Factory for <see cref="JkBmsMaster"/> and <see cref="JkBmsSlave"/>.</summary>
 public sealed class JkBmsFactory : BmsFactory
 {
+    /// <summary>Stores lf for this type's operations.</summary>
     private readonly ILoggerFactory? _lf;
     /// <summary>Initialises a new <see cref="JkBmsFactory"/>.</summary>
     /// <param name="loggerFactory">Optional logger factory for diagnostic output.</param>

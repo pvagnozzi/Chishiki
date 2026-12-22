@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: ILLMChatClient implementation backed by a Semantic Kernel IChatCompletionService.
 // Created:     2026-05-10
-// Modified:    2026-06-05
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -110,6 +110,9 @@ public sealed partial class SKChatClient(
     // Helpers
     // -------------------------------------------------------------------------
 
+    /// <summary>Performs the build history operation using the supplied arguments.</summary>
+    /// <param name="messages">The messages argument.</param>
+    /// <returns>The operation result as ChatHistory.</returns>
     internal static ChatHistory BuildHistory(IReadOnlyList<LLMChatMessage> messages)
     {
         var history = new ChatHistory();
@@ -134,6 +137,9 @@ public sealed partial class SKChatClient(
         return history;
     }
 
+    /// <summary>Performs the build settings operation using the supplied arguments.</summary>
+    /// <param name="options">The options argument.</param>
+    /// <returns>The operation result as PromptExecutionSettings?.</returns>
     internal static PromptExecutionSettings? BuildSettings(LLMChatOptions? options) =>
         options is null
             ? null
@@ -149,6 +155,9 @@ public sealed partial class SKChatClient(
                 }
             };
 
+    /// <summary>Performs the extract usage operation using the supplied arguments.</summary>
+    /// <param name="metadata">The metadata argument.</param>
+    /// <returns>The operation result as LLMTokenUsage?.</returns>
     private static LLMTokenUsage? ExtractUsage(IReadOnlyDictionary<string, object?>? metadata)
     {
         if (metadata is null)
@@ -162,27 +171,44 @@ public sealed partial class SKChatClient(
     }
 
     #region Log messages
+    /// <summary>Records the structured log chat started diagnostic.</summary>
+    /// <param name="messageCount">The message count argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "Starting chat completion with {MessageCount} messages")]
     private partial void LogChatStarted(int messageCount);
 
+    /// <summary>Records the structured log chat completed diagnostic.</summary>
+    /// <param name="contentLength">The content length argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "Chat completion finished, response length {ContentLength} chars")]
     private partial void LogChatCompleted(int contentLength);
 
+    /// <summary>Records the structured log chat failed diagnostic.</summary>
+    /// <param name="ex">The ex argument.</param>
     [LoggerMessage(Level = LogLevel.Error, Message = "Chat completion failed")]
     private partial void LogChatFailed(Exception ex);
 
+    /// <summary>Records the structured log streaming started diagnostic.</summary>
+    /// <param name="messageCount">The message count argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "Starting streaming chat with {MessageCount} messages")]
     private partial void LogStreamingStarted(int messageCount);
 
+    /// <summary>Records the structured log chunk received diagnostic.</summary>
+    /// <param name="chunkIndex">The chunk index argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "Streaming chunk {ChunkIndex} received")]
     private partial void LogChunkReceived(int chunkIndex);
 
+    /// <summary>Records the structured log streaming completed diagnostic.</summary>
+    /// <param name="totalChunks">The total chunks argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "Streaming chat completed after {TotalChunks} chunks")]
     private partial void LogStreamingCompleted(int totalChunks);
 
+    /// <summary>Records the structured log streaming canceled diagnostic.</summary>
+    /// <param name="chunkCount">The chunk count argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "Streaming chat canceled after {ChunkCount} chunks")]
     private partial void LogStreamingCanceled(int chunkCount);
 
+    /// <summary>Records the structured log streaming failed diagnostic.</summary>
+    /// <param name="chunkCount">The chunk count argument.</param>
+    /// <param name="ex">The ex argument.</param>
     [LoggerMessage(Level = LogLevel.Error, Message = "Streaming chat failed after {ChunkCount} chunks")]
     private partial void LogStreamingFailed(int chunkCount, Exception ex);
     #endregion

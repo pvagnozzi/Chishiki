@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: OpenCV-backed video source that captures frames from a camera index or file path.
 // Created:     2025-01-01
-// Modified:    2026-06-05
+// Modified:    2026-10-18
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -52,11 +52,19 @@ public partial class OpenCVVideoSource : VideoSource
     {
     }
 
+    /// <summary>Opens a video file at the specified <paramref name="url"/>.</summary>
+    /// <param name="url">The URI of the video stream.</param>
+    /// <param name="logger">Logger used for diagnostics.</param>
+    public OpenCVVideoSource(Uri url, ILogger<OpenCVVideoSource> logger)
+        : this(CreateVideoCapture(url, logger), logger)
+    {
+    }
+
     /// <inheritdoc/>
     public override Task<IImage> GetImageAsync(CancellationToken cancellationToken = default)
     {
-        var image = GetImage();
-        return Task.FromResult<IImage>(image);
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult<IImage>(GetImage());
     }
 
     /// <summary>Captures the next frame from the video source and returns it as an <see cref="OpenCVImage"/>.</summary>
@@ -97,14 +105,16 @@ public partial class OpenCVVideoSource : VideoSource
     }
 
     /// <inheritdoc/>
-    protected override void DisposeManaged()
+    protected override ValueTask DisposeManagedAsync(CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var videoSourceId = GetVideoSourceIdentifier();
         LogReleasingVideoCapture(Logger, videoSourceId);
 
         try
         {
             VideoCapture.Release();
+            VideoCapture.Dispose();
             LogVideoCaptureReleased(Logger, videoSourceId);
         }
         catch (Exception ex)
@@ -113,7 +123,7 @@ public partial class OpenCVVideoSource : VideoSource
             throw;
         }
 
-        base.DisposeManaged();
+        return base.DisposeManagedAsync(cancellationToken);
     }
 
     #region Private helpers
@@ -131,6 +141,13 @@ public partial class OpenCVVideoSource : VideoSource
     /// <returns>The created <see cref="VideoCapture"/> instance.</returns>
     private static VideoCapture CreateVideoCapture(string filePath, ILogger logger) =>
         CreateVideoCaptureCore(filePath, "File", () => new VideoCapture(filePath), logger);
+
+    /// <summary>Creates and opens a video capture for the specified uri stream.</summary>
+    /// <param name="url">The URI of the video stream.</param>
+    /// <param name="logger">Logger used for diagnostics.</param>
+    /// <returns>The created <see cref="VideoCapture"/> instance.</returns>
+    private static VideoCapture CreateVideoCapture(Uri url, ILogger logger) =>
+        CreateVideoCaptureCore(url.ToString(), "File", () => new VideoCapture(url.ToString()), logger);
 
     /// <summary>Creates a video capture instance and emits the appropriate open diagnostics.</summary>
     /// <param name="source">Human-readable source descriptor, such as a camera index or file path.</param>

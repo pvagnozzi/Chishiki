@@ -1,13 +1,13 @@
-# Vedere https://aka.ms/customizecontainer per informazioni su come personalizzare il contenitore di debug e su come Visual Studio usa questo Dockerfile per compilare le immagini per un debug più rapido.
+# See https://aka.ms/customizecontainer for information about customizing the debug container and how Visual Studio uses this Dockerfile.
 
-# Questa fase viene usata durante l'esecuzione da Visual Studio in modalità rapida (impostazione predefinita per la configurazione di debug)
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+# Visual Studio uses this stage for fast-mode debugging.
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
 USER $APP_UID
 WORKDIR /app
 
 
-# Questa fase viene usata per compilare il progetto di servizio
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+# Build the service project.
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["src/mcp/Chishiki.MCP.Host/Chishiki.MCP.Host.csproj", "src/mcp/Chishiki.MCP.Host/"]
@@ -16,12 +16,12 @@ COPY . .
 WORKDIR "/src/src/mcp/Chishiki.MCP.Host"
 RUN dotnet build "./Chishiki.MCP.Host.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
-# Questa fase viene usata per pubblicare il progetto di servizio da copiare nella fase finale
+# Publish the service project for the final image.
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
 RUN dotnet publish "./Chishiki.MCP.Host.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
-# Questa fase viene usata nell'ambiente di produzione o durante l'esecuzione da Visual Studio in modalità normale (impostazione predefinita quando non si usa la configurazione di debug)
+# Run the published service in production or Visual Studio regular mode.
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .

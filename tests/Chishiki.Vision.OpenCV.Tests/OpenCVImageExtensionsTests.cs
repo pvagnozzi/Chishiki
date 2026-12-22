@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Covers deterministic OpenCV image helper behaviors without external assets.
 // Created:     2026-06-10
-// Modified:    2026-06-10
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -18,6 +18,7 @@ namespace Chishiki.Vision.OpenCV.Tests;
 /// <summary>Provides focused tests for <see cref="OpenCVImageExtensions"/>.</summary>
 public sealed class OpenCVImageExtensionsTests
 {
+    /// <summary>Expands a rectangle within image bounds while preserving positive dimensions.</summary>
     [Test]
     public void ExpandRect_ClampsToImageBoundsAndKeepsPositiveSize()
     {
@@ -34,6 +35,7 @@ public sealed class OpenCVImageExtensionsTests
         });
     }
 
+    /// <summary>Compares detection scores for near-ideal and poorer candidates.</summary>
     [Test]
     public void CalculateDetectionScore_ReturnsHigherScoreForNearIdealCandidates()
     {
@@ -45,6 +47,7 @@ public sealed class OpenCVImageExtensionsTests
         Assert.That(poorScore, Is.InRange(0f, 1f));
     }
 
+    /// <summary>Returns a distinct grayscale image when the source is already grayscale.</summary>
     [Test]
     public void ToGrayscale_WhenSourceAlreadyGrayscale_ReturnsClone()
     {
@@ -60,6 +63,9 @@ public sealed class OpenCVImageExtensionsTests
         });
     }
 
+    /// <summary>Normalizes a kernel size to a positive odd value.</summary>
+    /// <param name="input">The kernel size to normalize.</param>
+    /// <param name="expected">The expected positive odd kernel size.</param>
     [TestCase(0, 1)]
     [TestCase(1, 1)]
     [TestCase(2, 3)]

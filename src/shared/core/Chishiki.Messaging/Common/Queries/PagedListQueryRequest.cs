@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        PagedListQueryRequest.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Paged list query request implementation for retrieving paginated results.
@@ -9,7 +9,6 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
-using Chishiki;
 using Chishiki.Messaging.Abstractions.Queries;
 
 namespace Chishiki.Messaging.Common.Queries;

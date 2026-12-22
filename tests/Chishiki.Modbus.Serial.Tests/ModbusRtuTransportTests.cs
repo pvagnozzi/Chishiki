@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Tests for ModbusRtuTransport using mock ISerialConnection.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -24,6 +24,7 @@ namespace Chishiki.Modbus.Serial.Tests;
 [TestFixture]
 public sealed class ModbusRtuTransportTests
 {
+    /// <summary>Verifies the expected behavior for the “Transport Mode Is Rtu” scenario.</summary>
     [Test]
     public void TransportModeIsRtu()
     {
@@ -33,6 +34,7 @@ public sealed class ModbusRtuTransportTests
         Assert.That(transport.Mode, Is.EqualTo(ModbusTransportMode.Rtu));
     }
 
+    /// <summary>Verifies the expected behavior for the “Is Connected Reflects Serial Is Open” scenario.</summary>
     [Test]
     public void IsConnectedReflectsSerialIsOpen()
     {
@@ -46,6 +48,8 @@ public sealed class ModbusRtuTransportTests
         Assert.That(t2.IsConnected, Is.True);
     }
 
+    /// <summary>Verifies the expected behavior for the “Connect Async Opens Serial When Closed” scenario.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
     public async Task ConnectAsyncOpensSerialWhenClosed()
     {
@@ -57,6 +61,8 @@ public sealed class ModbusRtuTransportTests
         await serial.Received(1).OpenAsync(Arg.Any<CancellationToken>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Connect Async Does Not Reopen When Already Open” scenario.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
     public async Task ConnectAsyncDoesNotReopenWhenAlreadyOpen()
     {
@@ -68,6 +74,8 @@ public sealed class ModbusRtuTransportTests
         await serial.DidNotReceive().OpenAsync(Arg.Any<CancellationToken>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Disconnect Async Closes Serial When Open” scenario.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
     public async Task DisconnectAsyncClosesSerialWhenOpen()
     {
@@ -79,12 +87,14 @@ public sealed class ModbusRtuTransportTests
         await serial.Received(1).CloseAsync(Arg.Any<CancellationToken>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Constructor With Null Serial Throws” scenario.</summary>
     [Test]
     public void ConstructorWithNullSerialThrows()
     {
         Assert.That(() => new ModbusRtuTransport(null!), Throws.TypeOf<ArgumentNullException>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Serial Modbus Factory Constructor Accepts Null Logger Factory” scenario.</summary>
     [Test]
     public void SerialModbusFactoryConstructorAcceptsNullLoggerFactory()
     {
@@ -92,6 +102,7 @@ public sealed class ModbusRtuTransportTests
         Assert.DoesNotThrow(() => _ = new SerialModbusFactory(null));
     }
 
+    /// <summary>Verifies the expected behavior for the “Serial Modbus Factory Create Rtu Master Uses Rtu Transport” scenario.</summary>
     [Test]
     public void SerialModbusFactoryCreateRtuMasterUsesRtuTransport()
     {
@@ -104,6 +115,7 @@ public sealed class ModbusRtuTransportTests
         Assert.That(master, Is.InstanceOf<IModbusMaster>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Serial Modbus Factory Create Rtu Slave Returns Valid Slave” scenario.</summary>
     [Test]
     public void SerialModbusFactoryCreateRtuSlaveReturnsValidSlave()
     {
@@ -116,6 +128,7 @@ public sealed class ModbusRtuTransportTests
         Assert.That(slave.DataStore, Is.Not.Null);
     }
 
+    /// <summary>Verifies the expected behavior for the “Add Modbus Serial Registers Serial Modbus Factory” scenario.</summary>
     [Test]
     public void AddModbusSerialRegistersSerialModbusFactory()
     {
@@ -129,6 +142,7 @@ public sealed class ModbusRtuTransportTests
         Assert.That(factory, Is.InstanceOf<SerialModbusFactory>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Slave Data Store Defaults Are All Zero” scenario.</summary>
     [Test]
     public void SlaveDataStoreDefaultsAreAllZero()
     {
@@ -144,6 +158,9 @@ public sealed class ModbusRtuTransportTests
 
     // ── Helpers ──────────────────────────────────────────────────────────────
 
+    /// <summary>Performs the create mock serial operation using the supplied arguments.</summary>
+    /// <param name="isOpen">The is open argument.</param>
+    /// <returns>The operation result as ISerialConnection.</returns>
     private static ISerialConnection CreateMockSerial(bool isOpen)
     {
         var mock = Substitute.For<ISerialConnection>();

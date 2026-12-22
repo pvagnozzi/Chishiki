@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Pylontech BMS master — polls US2000/US3000/UP2500 over RS485.
 // Created:     2026-07-14
-// Modified:    2026-08-10
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -31,7 +31,7 @@ public sealed class PylontechBmsMaster : BmsMaster
     /// <inheritdoc/>
     public override async Task<BmsSnapshot> ReadSnapshotAsync(CancellationToken cancellationToken = default)
     {
-        var analog    = await ReadAnalogValuesAsync(cancellationToken).ConfigureAwait(false);
+        var analog = await ReadAnalogValuesAsync(cancellationToken).ConfigureAwait(false);
         var alarmData = await ReadAlarmInfoAsync(cancellationToken).ConfigureAwait(false);
         var (alarms, protections) = ParseAlarms(alarmData);
         return BuildSnapshot(analog, alarms, protections);
@@ -72,6 +72,9 @@ public sealed class PylontechBmsMaster : BmsMaster
 
     #region Private Helpers
 
+    /// <summary>Performs the read analog values async operation using the supplied arguments.</summary>
+    /// <param name="ct">Token observed to cancel the operation.</param>
+    /// <returns>The operation result as Task&lt;byte[]&gt;.</returns>
     private async Task<byte[]> ReadAnalogValuesAsync(CancellationToken ct)
     {
         var info = new byte[] { Options.DeviceAddress, 0x00 };
@@ -84,6 +87,9 @@ public sealed class PylontechBmsMaster : BmsMaster
         return PylontechProtocol.UnwrapResponse(raw, PylontechProtocol.Cid2GetAnalogValues);
     }
 
+    /// <summary>Performs the read alarm info async operation using the supplied arguments.</summary>
+    /// <param name="ct">Token observed to cancel the operation.</param>
+    /// <returns>The operation result as Task&lt;byte[]&gt;.</returns>
     private async Task<byte[]> ReadAlarmInfoAsync(CancellationToken ct)
     {
         var info = new byte[] { Options.DeviceAddress, 0x00 };
@@ -96,10 +102,14 @@ public sealed class PylontechBmsMaster : BmsMaster
         return PylontechProtocol.UnwrapResponse(raw, PylontechProtocol.Cid2GetAlarmInfo);
     }
 
+    /// <summary>Performs the parse cell voltages operation using the supplied arguments.</summary>
+    /// <param name="data">The data argument.</param>
+    /// <returns>The operation result as List&lt;float&gt;.</returns>
     private static List<float> ParseCellVoltages(byte[] data)
     {
         var result = new List<float>();
-        if (data.Length < 2) return result;
+        if (data.Length < 2)
+            return result;
 
         var cellCount = data[0];
         var offset = 1;
@@ -112,14 +122,19 @@ public sealed class PylontechBmsMaster : BmsMaster
         return result;
     }
 
+    /// <summary>Performs the parse temperatures operation using the supplied arguments.</summary>
+    /// <param name="data">The data argument.</param>
+    /// <returns>The operation result as List&lt;float&gt;.</returns>
     private static List<float> ParseTemperatures(byte[] data)
     {
         var result = new List<float>();
-        if (data.Length < 2) return result;
+        if (data.Length < 2)
+            return result;
 
         var cellCount = data[0];
         var tempOffset = 1 + cellCount * 2;
-        if (tempOffset >= data.Length) return result;
+        if (tempOffset >= data.Length)
+            return result;
 
         var tempCount = data[tempOffset++];
         for (var i = 0; i < tempCount && tempOffset + 1 < data.Length; i++, tempOffset += 2)
@@ -130,13 +145,18 @@ public sealed class PylontechBmsMaster : BmsMaster
         return result;
     }
 
+    /// <summary>Performs the build snapshot operation using the supplied arguments.</summary>
+    /// <param name="analog">The analog argument.</param>
+    /// <param name="alarms">The alarms argument.</param>
+    /// <param name="protections">The protections argument.</param>
+    /// <returns>The operation result as BmsSnapshot.</returns>
     private static BmsSnapshot BuildSnapshot(
         byte[] analog,
         BmsAlarmFlags alarms,
         BmsProtectionFlags protections)
     {
-        var cells     = ParseCellVoltages(analog);
-        var temps     = ParseTemperatures(analog);
+        var cells = ParseCellVoltages(analog);
+        var temps = ParseTemperatures(analog);
         var cellCount = analog.Length > 0 ? analog[0] : 0;
         var tempCount = analog.Length > cellCount * 2 + 1 ? analog[cellCount * 2 + 1] : 0;
         var packOffset = 1 + cellCount * 2 + 1 + tempCount * 2;
@@ -145,40 +165,48 @@ public sealed class PylontechBmsMaster : BmsMaster
 
         if (packOffset + 7 < analog.Length)
         {
-            packV    = PylontechProtocol.ReadPackVoltage(analog[packOffset],     analog[packOffset + 1]);
-            curr     = PylontechProtocol.ReadCurrent(    analog[packOffset + 2], analog[packOffset + 3]);
-            soc      = PylontechProtocol.ReadSoc(        analog[packOffset + 4], analog[packOffset + 5]);
-            remainAh = PylontechProtocol.ReadCapacity(   analog[packOffset + 6], analog[packOffset + 7]);
+            packV = PylontechProtocol.ReadPackVoltage(analog[packOffset], analog[packOffset + 1]);
+            curr = PylontechProtocol.ReadCurrent(analog[packOffset + 2], analog[packOffset + 3]);
+            soc = PylontechProtocol.ReadSoc(analog[packOffset + 4], analog[packOffset + 5]);
+            remainAh = PylontechProtocol.ReadCapacity(analog[packOffset + 6], analog[packOffset + 7]);
         }
 
         return new BmsSnapshot
         {
-            Timestamp           = DateTimeOffset.UtcNow,
-            PackVoltageV        = packV,
-            PackCurrentA        = curr,
-            StateOfCharge       = soc,
+            Timestamp = DateTimeOffset.UtcNow,
+            PackVoltageV = packV,
+            PackCurrentA = curr,
+            StateOfCharge = soc,
             RemainingCapacityAh = remainAh,
-            CellVoltagesV       = cells,
-            TemperaturesC       = temps,
-            Alarms              = alarms,
-            Protections         = protections,
+            CellVoltagesV = cells,
+            TemperaturesC = temps,
+            Alarms = alarms,
+            Protections = protections,
         };
     }
 
+    /// <summary>Performs the parse alarms operation using the supplied arguments.</summary>
+    /// <param name="data">The data argument.</param>
+    /// <returns>The operation result as (BmsAlarmFlags Alarms, BmsProtectionFlags Protections).</returns>
     private static (BmsAlarmFlags Alarms, BmsProtectionFlags Protections) ParseAlarms(byte[] data)
     {
         var alarms = BmsAlarmFlags.None;
-        var prot   = BmsProtectionFlags.None;
+        var prot = BmsProtectionFlags.None;
 
-        if (data.Length < 2) return (alarms, prot);
+        if (data.Length < 2)
+            return (alarms, prot);
 
-        if ((data[0] & 0x01) != 0) alarms |= BmsAlarmFlags.CellOverVoltage;
-        if ((data[0] & 0x02) != 0) alarms |= BmsAlarmFlags.CellUnderVoltage;
+        if ((data[0] & 0x01) != 0)
+            alarms |= BmsAlarmFlags.CellOverVoltage;
+        if ((data[0] & 0x02) != 0)
+            alarms |= BmsAlarmFlags.CellUnderVoltage;
 
         if (data.Length > 2)
         {
-            if ((data[2] & 0x01) != 0) alarms |= BmsAlarmFlags.ChargeOverCurrent;
-            if ((data[2] & 0x02) != 0) alarms |= BmsAlarmFlags.DischargeOverCurrent;
+            if ((data[2] & 0x01) != 0)
+                alarms |= BmsAlarmFlags.ChargeOverCurrent;
+            if ((data[2] & 0x02) != 0)
+                alarms |= BmsAlarmFlags.DischargeOverCurrent;
         }
 
         return (alarms, prot);

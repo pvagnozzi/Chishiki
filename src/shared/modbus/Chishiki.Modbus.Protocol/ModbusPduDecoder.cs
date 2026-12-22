@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Parses Modbus response PDUs into strongly-typed results.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -20,6 +20,7 @@ namespace Chishiki.Modbus.Protocol;
 /// </summary>
 public static class ModbusPduDecoder
 {
+    /// <summary>Stores exception flag for this type's operations.</summary>
     private const byte ExceptionFlag = 0x80;
 
     #region Coil / Discrete Input Reads
@@ -177,6 +178,9 @@ public static class ModbusPduDecoder
 
     #region Private Helpers
 
+    /// <summary>Performs the check exception response operation using the supplied arguments.</summary>
+    /// <param name="pdu">The pdu argument.</param>
+    /// <param name="slaveAddress">The slave address argument.</param>
     private static void CheckExceptionResponse(ReadOnlySpan<byte> pdu, byte slaveAddress)
     {
         if (pdu.Length < 2)
@@ -192,6 +196,9 @@ public static class ModbusPduDecoder
         }
     }
 
+    /// <summary>Performs the validate min length operation using the supplied arguments.</summary>
+    /// <param name="pdu">The pdu argument.</param>
+    /// <param name="min">The min argument.</param>
     private static void ValidateMinLength(ReadOnlySpan<byte> pdu, int min)
     {
         if (pdu.Length < min)
@@ -200,6 +207,9 @@ public static class ModbusPduDecoder
         }
     }
 
+    /// <summary>Performs the validate payload length operation using the supplied arguments.</summary>
+    /// <param name="pdu">The pdu argument.</param>
+    /// <param name="expected">The expected argument.</param>
     private static void ValidatePayloadLength(ReadOnlySpan<byte> pdu, int expected)
     {
         if (pdu.Length < expected)

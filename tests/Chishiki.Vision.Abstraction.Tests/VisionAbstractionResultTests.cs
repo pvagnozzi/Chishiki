@@ -3,17 +3,15 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Covers deterministic DTO and result behaviors in the vision abstraction library.
 // Created:     2026-06-10
-// Modified:    2026-06-10
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 using Chishiki.Vision.Abstraction;
 using Chishiki.Vision.Abstraction.Detectors;
-using Chishiki.Vision.Abstraction.Detectors.Cardplates;
-using Chishiki.Vision.Abstraction.Detectors.Faces;
-using Chishiki.Vision.Abstraction.Detectors.Motion;
-using Chishiki.Vision.Abstraction.Recognizers.Cardplages;
+using Chishiki.Vision.Abstraction.Models;
+using Chishiki.Vision.Abstraction.Recognizers;
 using NUnit.Framework;
 
 namespace Chishiki.Vision.Abstraction.Tests;
@@ -21,31 +19,32 @@ namespace Chishiki.Vision.Abstraction.Tests;
 /// <summary>Provides deterministic coverage for result and recognition DTOs.</summary>
 public sealed class VisionAbstractionResultTests
 {
+    /// <summary>Verifies a detection result defaults its annotated frame and timestamp.</summary>
     [Test]
     public void DetectionResultDefaultsAnnotatedFrameToOriginalAndUsesCurrentTimestamp()
     {
         var originalFrame = new TestImage();
         var before = DateTimeOffset.UtcNow;
 
-        var result = new MotionDetectionResult(originalFrame);
+        var result = new DetectionResult(originalFrame);
 
         var after = DateTimeOffset.UtcNow;
         Assert.That(result.OriginalFrame, Is.SameAs(originalFrame));
         Assert.That(result.AnnotatedFrame, Is.SameAs(originalFrame));
         Assert.That(result.Detections, Is.Empty);
         Assert.That(result.Timestamp, Is.InRange(before, after));
-        Assert.That(result.HasMotion, Is.False);
     }
 
+    /// <summary>Verifies the result factory preserves the supplied frame, detections, and timestamp.</summary>
     [Test]
     public void DetectionResultCreateExtensionUsesProvidedValues()
     {
         var originalFrame = new TestImage();
         var annotatedFrame = new TestImage();
         var timestamp = new DateTimeOffset(2026, 06, 10, 11, 0, 0, TimeSpan.Zero);
-        var detections = new[] { new MotionDetection(10, 20, 30, 40) };
+        var detections = new[] { new Detection(new Rect(10, 20, 30, 40)) };
 
-        var result = originalFrame.Create<TestDetectionResult, MotionDetection>(annotatedFrame, detections, timestamp);
+        var result = originalFrame.Create(annotatedFrame, detections, timestamp);
 
         Assert.That(result.OriginalFrame, Is.SameAs(originalFrame));
         Assert.That(result.AnnotatedFrame, Is.SameAs(annotatedFrame));
@@ -54,77 +53,75 @@ public sealed class VisionAbstractionResultTests
         Assert.That(result.Timestamp, Is.EqualTo(timestamp));
     }
 
+    /// <summary>Verifies recognition reports whether it contains usable output.</summary>
     [Test]
-    public void FaceRecognitionResultTrimsIdentityAndRecognizesEitherIdentityOrLabel()
+    public void RecognitionReportsWhetherItHasUsableOutput()
     {
-        var identityResult = new FaceRecognitionResult(identity: "  Alice  ", score: 0.9f);
-        var labelResult = new FaceRecognitionResult(labelId: 7);
-        var emptyResult = new FaceRecognitionResult(identity: "   ");
+        var detection = new Detection(new Rect(1, 2, 3, 4));
+        var recognized = new Recognition(detection, labelId: "Alice", score: 0.9f, distance: 0.1);
+        var empty = new Recognition(detection);
 
-        Assert.That(identityResult.Identity, Is.EqualTo("Alice"));
-        Assert.That(identityResult.HasRecognition, Is.True);
-        Assert.That(labelResult.HasRecognition, Is.True);
-        Assert.That(emptyResult.Identity, Is.Null);
-        Assert.That(emptyResult.HasRecognition, Is.False);
-    }
-
-    [Test]
-    public void CardplateRecognitionResultNormalizesTextAndSuppressesWhitespaceRecognition()
-    {
-        var recognized = new CardplateRecognitionResult("  ab123cd  ", 0.8f);
-        var empty = new CardplateRecognitionResult("   ");
-
-        Assert.That(recognized.Text, Is.EqualTo("AB123CD"));
+        Assert.That(recognized.Detection, Is.SameAs(detection));
         Assert.That(recognized.HasRecognition, Is.True);
-        Assert.That(empty.Text, Is.Null);
         Assert.That(empty.HasRecognition, Is.False);
     }
 
+    /// <summary>Verifies a detection preserves its geometry, score, and label.</summary>
     [Test]
-    public void CardplateDetectionNormalizesRecognizedTextAndHasRecognitionFlag()
+    public void DetectionPreservesGeometryScoreAndLabel()
     {
-        var detection = new CardplateDetection(1, 2, 30, 10, detectionScore: 0.7f, recognizedText: "  xy  ", recognitionScore: 0.6f);
-        var emptyDetection = new CardplateDetection(1, 2, 30, 10, recognizedText: "   ");
+        var detection = new Detection(new Rect(1, 2, 30, 10), 0.7f) { Label = "AB123CD" };
 
         Assert.That(detection.Area, Is.EqualTo(300));
-        Assert.That(detection.RecognizedText, Is.EqualTo("XY"));
-        Assert.That(detection.HasRecognition, Is.True);
-        Assert.That(emptyDetection.RecognizedText, Is.Null);
-        Assert.That(emptyDetection.HasRecognition, Is.False);
+        Assert.That(detection.Score, Is.EqualTo(0.7f));
+        Assert.That(detection.Label, Is.EqualTo("AB123CD"));
     }
 
+    /// <summary>Verifies recognition preserves its label and score.</summary>
     [Test]
-    public void CardplateDetectionResultAggregatesCardplateAndRecognitionFlags()
+    public void RecognitionPreservesLabelAndScore()
+    {
+        var detection = new Detection(new Rect(1, 2, 30, 10), 0.7f) { Label = "XY" };
+        var recognition = new Recognition(detection, labelId: "XY", score: 0.6f, distance: 0.4);
+
+        Assert.That(recognition.Detection, Is.SameAs(detection));
+        Assert.That(recognition.LabelId, Is.EqualTo("XY"));
+        Assert.That(recognition.Score, Is.EqualTo(0.6f));
+        Assert.That(recognition.HasRecognition, Is.True);
+    }
+
+    /// <summary>Verifies a detection result retains every supplied detection.</summary>
+    [Test]
+    public void DetectionResultRetainsAllDetectionEntries()
     {
         var frame = new TestImage();
-        var result = new CardplateDetectionResult(
+        var result = new DetectionResult(
             frame,
             detections:
             [
-                new CardplateDetection(0, 0, 30, 10, recognizedText: "AB12"),
-                new CardplateDetection(40, 0, 30, 10)
+                new Detection(new Rect(0, 0, 30, 10), 0.8f) { Label = "AB12" },
+                new Detection(new Rect(40, 0, 30, 10))
             ]);
 
-        Assert.That(result.HasCardplates, Is.True);
-        Assert.That(result.HasRecognizedCardplates, Is.True);
         Assert.That(result.Detections, Has.Count.EqualTo(2));
+        Assert.That(result.Detections[0].Label, Is.EqualTo("AB12"));
     }
 
-    private sealed record TestDetectionResult : DetectionResult<MotionDetection>
-    {
-        public TestDetectionResult() : base(new TestImage())
-        {
-        }
-    }
-
+    /// <summary>Defines the test image contract and implementation members.</summary>
+    /// <param name="empty">The empty argument.</param>
     private sealed class TestImage(bool empty = false) : IImage
     {
+        /// <summary>Gets image data.</summary>
         public byte[] ImageData { get; } = [0x01, 0x02, 0x03];
 
+        /// <summary>Gets or sets is disposed.</summary>
         public bool IsDisposed { get; private set; }
 
+        /// <summary>Performs the is empty operation using the supplied arguments.</summary>
+        /// <returns>The operation result as bool.</returns>
         public bool IsEmpty() => empty;
 
+        /// <summary>Performs the dispose operation using the supplied arguments.</summary>
         public void Dispose() => IsDisposed = true;
     }
 }

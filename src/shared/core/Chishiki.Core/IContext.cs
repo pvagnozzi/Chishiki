@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        IContext.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Marker interface for application context objects carrying cross-cutting request-scoped data.
@@ -11,6 +11,4 @@
 namespace Chishiki;
 
 /// <summary>Marker interface for application context objects carrying cross-cutting request-scoped data.</summary>
-public interface IContext
-{
-}
+public interface IContext;

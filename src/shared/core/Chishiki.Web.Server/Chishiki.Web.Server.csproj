@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.OpenApi" />
+    <PackageReference Include="Swashbuckle.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Chishiki.Core\Chishiki.Core.csproj" />
+    <ProjectReference Include="..\Chishiki.Data\Chishiki.Data.csproj" />
+    <ProjectReference Include="..\Chishiki.Mapping\Chishiki.Mapping.csproj" />
+    <ProjectReference Include="..\Chishiki.Messaging\Chishiki.Messaging.csproj" />
+    <ProjectReference Include="..\Chishiki.Services.Abstraction\Chishiki.Services.Abstraction.csproj" />
+  </ItemGroup>
+
+</Project>

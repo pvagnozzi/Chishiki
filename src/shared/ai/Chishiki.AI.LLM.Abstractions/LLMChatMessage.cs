@@ -1,9 +1,9 @@
 // -----------------------------------------------------------------------------
-// File:        ChatMessage.cs
+// File:        LLMChatMessage.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Represents a single message in an LLM chat conversation, including its role and content.
 // Created:     2026-05-10
-// Modified:    2026-05-10
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.

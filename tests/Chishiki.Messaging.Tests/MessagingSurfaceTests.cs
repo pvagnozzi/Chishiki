@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Covers focused tests for the Chishiki.Messaging shared library surface.
 // Created:     2026-06-10
-// Modified:    2026-06-10
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -23,6 +23,7 @@ namespace Chishiki.Messaging.Tests;
 [TestFixture]
 public sealed class MessagingSurfaceTests
 {
+    /// <summary>Verifies the expected behavior for the “Request Notification Uses Exception Message And Error Flag By Default” scenario.</summary>
     [Test]
     public void RequestNotificationUsesExceptionMessageAndErrorFlagByDefault()
     {
@@ -37,6 +38,7 @@ public sealed class MessagingSurfaceTests
         Assert.That(result.IsError, Is.True);
     }
 
+    /// <summary>Verifies the expected behavior for the “Request Notification Allows Explicit Message And Error Override” scenario.</summary>
     [Test]
     public void RequestNotificationAllowsExplicitMessageAndErrorOverride()
     {
@@ -49,6 +51,7 @@ public sealed class MessagingSurfaceTests
         Assert.That(result.IsError, Is.False);
     }
 
+    /// <summary>Verifies the expected behavior for the “Set Marked Uses Provided Timestamp And Returns Same Instance” scenario.</summary>
     [Test]
     public void SetMarkedUsesProvidedTimestampAndReturnsSameInstance()
     {
@@ -61,6 +64,7 @@ public sealed class MessagingSurfaceTests
         Assert.That(notification.MarkTimeStamp, Is.EqualTo(markTime));
     }
 
+    /// <summary>Verifies the expected behavior for the “Request Message Handler Context Resolves Services Lazily And Caches Instances” scenario.</summary>
     [Test]
     public void RequestMessageHandlerContextResolvesServicesLazilyAndCachesInstances()
     {
@@ -84,6 +88,7 @@ public sealed class MessagingSurfaceTests
         serviceProvider.Received(1).GetService(typeof(IUnitOfWork));
     }
 
+    /// <summary>Verifies the expected behavior for the “Add Request Message Context Registers Handler Context Only Once” scenario.</summary>
     [Test]
     public void AddRequestMessageContextRegistersHandlerContextOnlyOnce()
     {
@@ -95,6 +100,7 @@ public sealed class MessagingSurfaceTests
         Assert.That(services.Count(descriptor => descriptor.ServiceType == typeof(IRequestMessageHandlerContext)), Is.EqualTo(1));
     }
 
+    /// <summary>Verifies the expected behavior for the “Handler Context Extensions Resolve Services From Service Provider” scenario.</summary>
     [Test]
     public void HandlerContextExtensionsResolveServicesFromServiceProvider()
     {
@@ -111,7 +117,10 @@ public sealed class MessagingSurfaceTests
         Assert.That(optional, Is.SameAs(dependency));
     }
 
+    /// <summary>Defines the test request contract and implementation members.</summary>
+    /// <param name="CorrelationId">The correlation id argument.</param>
     private sealed record TestRequest(Guid CorrelationId) : RequestMessage(CorrelationId);
 
+    /// <summary>Defines the marker service contract and implementation members.</summary>
     private sealed class MarkerService;
 }

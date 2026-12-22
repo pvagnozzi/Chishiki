@@ -1,13 +1,38 @@
 {
   "snyk.advanced.autoSelectOrganization": true,
   "dotnet.defaultSolution": "Chishiki.slnx",
-  "omnisharp.enableRoslynAnalyzers": true,
+  "dotnet.server.useOmnisharp": false,
+  "dotnet.backgroundAnalysis.analyzerDiagnosticsScope": "fullSolution",
+  "dotnet.backgroundAnalysis.compilerDiagnosticsScope": "fullSolution",
   "editor.formatOnSave": true,
   "editor.rulers": [120],
   "files.trimTrailingWhitespace": true,
   "files.insertFinalNewline": true,
   "csharp.format.enable": true,
-  "dotnet.unitTests.runSettingsPath": "",
+  "[csharp]": {
+    "editor.defaultFormatter": "ms-dotnettools.csharp",
+    "editor.tabSize": 4
+  },
+  "[json][jsonc]": {
+    "editor.defaultFormatter": "vscode.json-language-features",
+    "editor.tabSize": 2
+  },
+  "files.eol": "\n",
+  "files.exclude": {
+    "**/bin": true,
+    "**/obj": true,
+    "**/.vs": true
+  },
+  "search.exclude": {
+    "**/bin": true,
+    "**/obj": true,
+    "**/TestResults": true
+  },
+  "files.watcherExclude": {
+    "**/bin/**": true,
+    "**/obj/**": true
+  },
+  "vim.disableExtension": true,
   "github.copilot.chat.codeGeneration.useInstructionFiles": true,
   "github.copilot.chat.codeGeneration.instructions": [
     {

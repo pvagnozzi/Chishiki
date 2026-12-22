@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Modbus slave that serves requests from a single transport channel.
 // Created:     2026-07-14
-// Modified:    2026-08-10
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -23,7 +23,9 @@ public sealed class ModbusSlave : Disposable, IModbusSlave
 {
     #region Fields
 
+    /// <summary>The transport used to receive requests and send responses.</summary>
     private readonly IModbusTransport _transport;
+    /// <summary>Indicates whether the slave is listening for requests.</summary>
     private bool _isListening;
 
     #endregion
@@ -111,8 +113,11 @@ public sealed class ModbusSlave : Disposable, IModbusSlave
 
     #endregion
 
-    #region Private Helpers
+    #region Request Processing
 
+    /// <summary>Receives and processes one request addressed to this slave or broadcast.</summary>
+    /// <param name="cancellationToken">Token to observe for cancellation.</param>
+    /// <returns>A task that represents the asynchronous operation.</returns>
     private async Task ProcessOneRequestAsync(CancellationToken cancellationToken)
     {
         var (address, requestPdu) = await _transport
@@ -132,7 +137,7 @@ public sealed class ModbusSlave : Disposable, IModbusSlave
 
         ModbusSlaveLogging.LogRequestProcessed(Logger, UnitId, requestPdu[0]);
 
-        var responsePdu = BuildResponse(requestPdu);
+        var responsePdu = ProcessRequest(requestPdu, DataStore);
 
         // Do not respond to broadcast requests (address == 0).
         if (address != 0)
@@ -143,15 +148,16 @@ public sealed class ModbusSlave : Disposable, IModbusSlave
         }
     }
 
-    // Kept for backward-compat — no longer used directly.
-    private static Task<byte[]> ReceiveRequestAsync(CancellationToken cancellationToken)
-        => throw new NotSupportedException("Use ProcessOneRequestAsync instead.");
-
-    private static Task SendResponseAsync(byte[] responsePdu, CancellationToken cancellationToken)
-        => throw new NotSupportedException("Use ProcessOneRequestAsync instead.");
-
-    private byte[] BuildResponse(byte[] requestPdu)
+    /// <summary>Processes a request PDU against a slave data store.</summary>
+    /// <param name="requestPdu">The request PDU beginning with the function code.</param>
+    /// <param name="dataStore">The data store to read or update.</param>
+    /// <returns>The response PDU, including any Modbus exception response.</returns>
+    /// <exception cref="ArgumentNullException">The request or data store is null.</exception>
+    public static byte[] ProcessRequest(byte[] requestPdu, IModbusSlaveDataStore dataStore)
     {
+        ArgumentNullException.ThrowIfNull(requestPdu);
+        ArgumentNullException.ThrowIfNull(dataStore);
+
         if (requestPdu.Length < 1)
         {
             return BuildException(0, ModbusExceptionCode.IllegalFunction);
@@ -164,21 +170,21 @@ public sealed class ModbusSlave : Disposable, IModbusSlave
             return fc switch
             {
                 ModbusFunctionCode.ReadCoils =>
-                    HandleReadBits(requestPdu, DataStore.Coils),
+                    HandleReadBits(requestPdu, dataStore.Coils),
                 ModbusFunctionCode.ReadDiscreteInputs =>
-                    HandleReadBits(requestPdu, DataStore.DiscreteInputs),
+                    HandleReadBits(requestPdu, dataStore.DiscreteInputs),
                 ModbusFunctionCode.ReadHoldingRegisters =>
-                    HandleReadRegisters(requestPdu, DataStore.HoldingRegisters),
+                    HandleReadRegisters(requestPdu, dataStore.HoldingRegisters),
                 ModbusFunctionCode.ReadInputRegisters =>
-                    HandleReadRegisters(requestPdu, DataStore.InputRegisters),
+                    HandleReadRegisters(requestPdu, dataStore.InputRegisters),
                 ModbusFunctionCode.WriteSingleCoil =>
-                    HandleWriteSingleCoil(requestPdu),
+                    HandleWriteSingleCoil(requestPdu, dataStore),
                 ModbusFunctionCode.WriteSingleRegister =>
-                    HandleWriteSingleRegister(requestPdu),
+                    HandleWriteSingleRegister(requestPdu, dataStore),
                 ModbusFunctionCode.WriteMultipleCoils =>
-                    HandleWriteMultipleCoils(requestPdu),
+                    HandleWriteMultipleCoils(requestPdu, dataStore),
                 ModbusFunctionCode.WriteMultipleRegisters =>
-                    HandleWriteMultipleRegisters(requestPdu),
+                    HandleWriteMultipleRegisters(requestPdu, dataStore),
                 _ => BuildException(requestPdu[0], ModbusExceptionCode.IllegalFunction),
             };
         }
@@ -196,10 +202,20 @@ public sealed class ModbusSlave : Disposable, IModbusSlave
         }
     }
 
-    private byte[] HandleReadBits(byte[] request, IModbusDataCollection<bool> collection)
+    /// <summary>Reads and packs coil or discrete-input values.</summary>
+    /// <param name="request">The request PDU.</param>
+    /// <param name="collection">The collection to read.</param>
+    /// <returns>The response PDU.</returns>
+    private static byte[] HandleReadBits(byte[] request, IModbusDataCollection<bool> collection)
     {
+        if (request.Length != 5)
+            throw new ArgumentException("Read request has invalid length.", nameof(request));
+
         var startAddress = (ushort)((request[1] << 8) | request[2]);
         var count = (ushort)((request[3] << 8) | request[4]);
+        if (count is 0 or > 2000)
+            throw new ArgumentException("Read request has invalid quantity.", nameof(request));
+
         var values = collection.GetValues(startAddress, count);
 
         var byteCount = (byte)((count + 7) / 8);
@@ -218,10 +234,20 @@ public sealed class ModbusSlave : Disposable, IModbusSlave
         return response;
     }
 
-    private byte[] HandleReadRegisters(byte[] request, IModbusDataCollection<ushort> collection)
+    /// <summary>Reads registers and encodes them in network byte order.</summary>
+    /// <param name="request">The request PDU.</param>
+    /// <param name="collection">The collection to read.</param>
+    /// <returns>The response PDU.</returns>
+    private static byte[] HandleReadRegisters(byte[] request, IModbusDataCollection<ushort> collection)
     {
+        if (request.Length != 5)
+            throw new ArgumentException("Read request has invalid length.", nameof(request));
+
         var startAddress = (ushort)((request[1] << 8) | request[2]);
         var count = (ushort)((request[3] << 8) | request[4]);
+        if (count is 0 or > 125)
+            throw new ArgumentException("Read request has invalid quantity.", nameof(request));
+
         var values = collection.GetValues(startAddress, count);
 
         var byteCount = (byte)(count * 2);
@@ -238,52 +264,93 @@ public sealed class ModbusSlave : Disposable, IModbusSlave
         return response;
     }
 
-    private byte[] HandleWriteSingleCoil(byte[] request)
+    /// <summary>Writes a single coil and returns the request as acknowledgement.</summary>
+    /// <param name="request">The request PDU.</param>
+    /// <param name="dataStore">The data store to update.</param>
+    /// <returns>The response PDU.</returns>
+    private static byte[] HandleWriteSingleCoil(byte[] request, IModbusSlaveDataStore dataStore)
     {
+        if (request.Length != 5 || request[4] != 0 || request[3] is not (0 or 0xFF))
+            throw new ArgumentException("Single-coil request has invalid value or length.", nameof(request));
+
         var address = (ushort)((request[1] << 8) | request[2]);
         var value = request[3] == 0xFF;
-        DataStore.Coils[address] = value;
+        dataStore.Coils[address] = value;
         // Echo back the request as response
         return request;
     }
 
-    private byte[] HandleWriteSingleRegister(byte[] request)
+    /// <summary>Writes a single register and returns the request as acknowledgement.</summary>
+    /// <param name="request">The request PDU.</param>
+    /// <param name="dataStore">The data store to update.</param>
+    /// <returns>The response PDU.</returns>
+    private static byte[] HandleWriteSingleRegister(byte[] request, IModbusSlaveDataStore dataStore)
     {
+        if (request.Length != 5)
+            throw new ArgumentException("Single-register request has invalid length.", nameof(request));
+
         var address = (ushort)((request[1] << 8) | request[2]);
         var value = (ushort)((request[3] << 8) | request[4]);
-        DataStore.HoldingRegisters[address] = value;
+        dataStore.HoldingRegisters[address] = value;
         return request;
     }
 
-    private byte[] HandleWriteMultipleCoils(byte[] request)
+    /// <summary>Validates and writes a contiguous range of coils.</summary>
+    /// <param name="request">The request PDU.</param>
+    /// <param name="dataStore">The data store to update.</param>
+    /// <returns>The response PDU.</returns>
+    private static byte[] HandleWriteMultipleCoils(byte[] request, IModbusSlaveDataStore dataStore)
     {
+        if (request.Length < 6)
+            throw new ArgumentException("Multiple-coil request is truncated.", nameof(request));
+
         var startAddress = (ushort)((request[1] << 8) | request[2]);
         var count = (ushort)((request[3] << 8) | request[4]);
+        var byteCount = (count + 7) / 8;
+        if (count is 0 or > 1968 || request[5] != byteCount || request.Length != 6 + byteCount)
+            throw new ArgumentException("Multiple-coil request has invalid quantity or length.", nameof(request));
 
+        var values = new bool[count];
         for (var i = 0; i < count; i++)
         {
             var byteIndex = 6 + i / 8;
             var bitIndex = i % 8;
-            DataStore.Coils[(ushort)(startAddress + i)] = (request[byteIndex] & (1 << bitIndex)) != 0;
+            values[i] = (request[byteIndex] & (1 << bitIndex)) != 0;
         }
 
+        dataStore.Coils.SetValues(startAddress, values);
         return [request[0], request[1], request[2], request[3], request[4]];
     }
 
-    private byte[] HandleWriteMultipleRegisters(byte[] request)
+    /// <summary>Validates and writes a contiguous range of registers.</summary>
+    /// <param name="request">The request PDU.</param>
+    /// <param name="dataStore">The data store to update.</param>
+    /// <returns>The response PDU.</returns>
+    private static byte[] HandleWriteMultipleRegisters(byte[] request, IModbusSlaveDataStore dataStore)
     {
+        if (request.Length < 6)
+            throw new ArgumentException("Multiple-register request is truncated.", nameof(request));
+
         var startAddress = (ushort)((request[1] << 8) | request[2]);
         var count = (ushort)((request[3] << 8) | request[4]);
+        var byteCount = count * 2;
+        if (count is 0 or > 123 || request[5] != byteCount || request.Length != 6 + byteCount)
+            throw new ArgumentException("Multiple-register request has invalid quantity or length.", nameof(request));
 
+        var values = new ushort[count];
         for (var i = 0; i < count; i++)
         {
-            var value = (ushort)((request[6 + i * 2] << 8) | request[7 + i * 2]);
-            DataStore.HoldingRegisters[(ushort)(startAddress + i)] = value;
+            values[i] = (ushort)((request[6 + i * 2] << 8) | request[7 + i * 2]);
         }
 
+        dataStore.HoldingRegisters.SetValues(startAddress, values);
         return [request[0], request[1], request[2], request[3], request[4]];
     }
 
+    /// <summary>Constructs an exception response for a function code.</summary>
+    /// <param name="fc">The request function code.</param>
+    /// <param name="code">The exception code.</param>
+    /// <returns>The exception response PDU.</returns>
     private static byte[] BuildException(byte fc, ModbusExceptionCode code) =>
         [(byte)(fc | 0x80), (byte)code];
 

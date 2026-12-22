@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Covers focused unit tests for the Chishiki.Core extension and helper surface.
 // Created:     2026-06-10
-// Modified:    2026-06-10
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -22,6 +22,7 @@ namespace Chishiki.Core.Tests;
 [TestFixture]
 public sealed class CoreExtensionsTests
 {
+    /// <summary>Verifies the expected behavior for the “Capitalize When Value Is Null Throws Argument Null Exception” scenario.</summary>
     [Test]
     public void CapitalizeWhenValueIsNullThrowsArgumentNullException()
     {
@@ -30,9 +31,11 @@ public sealed class CoreExtensionsTests
         Assert.That(() => input!.Capitalize(), Throws.ArgumentNullException);
     }
 
+    /// <summary>Verifies the expected behavior for the “Capitalize When Value Is Empty Throws Argument Exception” scenario.</summary>
     [Test]
     public void CapitalizeWhenValueIsEmptyThrowsArgumentException() => Assert.That(() => string.Empty.Capitalize(), Throws.ArgumentException);
 
+    /// <summary>Verifies the expected behavior for the “Capitalize When Value Starts Lowercase Returns Capitalized Text” scenario.</summary>
     [Test]
     public void CapitalizeWhenValueStartsLowercaseReturnsCapitalizedText()
     {
@@ -41,6 +44,7 @@ public sealed class CoreExtensionsTests
         Assert.That(result, Is.EqualTo("Chishiki"));
     }
 
+    /// <summary>Verifies the expected behavior for the “To Guid When Input Is Invalid Returns Empty Guid” scenario.</summary>
     [Test]
     public void ToGuidWhenInputIsInvalidReturnsEmptyGuid()
     {
@@ -49,6 +53,7 @@ public sealed class CoreExtensionsTests
         Assert.That(result, Is.EqualTo(Guid.Empty));
     }
 
+    /// <summary>Verifies the expected behavior for the “To Correlation Id When Input Is Invalid Returns Non Empty Guid” scenario.</summary>
     [Test]
     public void ToCorrelationIdWhenInputIsInvalidReturnsNonEmptyGuid()
     {
@@ -57,6 +62,7 @@ public sealed class CoreExtensionsTests
         Assert.That(result, Is.Not.EqualTo(Guid.Empty));
     }
 
+    /// <summary>Verifies the expected behavior for the “To Claim Dictionary Returns Claim Values By Type” scenario.</summary>
     [Test]
     public void ToClaimDictionaryReturnsClaimValuesByType()
     {
@@ -72,6 +78,7 @@ public sealed class CoreExtensionsTests
         Assert.That(result[ClaimTypes.Name], Is.EqualTo("Ada"));
     }
 
+    /// <summary>Verifies the expected behavior for the “Add Missing When Claim Type Already Exists Returns Original Sequence” scenario.</summary>
     [Test]
     public void AddMissingWhenClaimTypeAlreadyExistsReturnsOriginalSequence()
     {
@@ -83,6 +90,7 @@ public sealed class CoreExtensionsTests
         Assert.That(claims, Has.Count.EqualTo(1));
     }
 
+    /// <summary>Verifies the expected behavior for the “Add Missing Range Adds Only Claims With New Types” scenario.</summary>
     [Test]
     public void AddMissingRangeAddsOnlyClaimsWithNewTypes()
     {
@@ -98,6 +106,7 @@ public sealed class CoreExtensionsTests
         Assert.That(result.Select(c => c.Type), Is.EqualTo([ClaimTypes.Name, ClaimTypes.Role]));
     }
 
+    /// <summary>Verifies the expected behavior for the “Get Section Binds Typed Options From Configuration” scenario.</summary>
     [Test]
     public void GetSectionBindsTypedOptionsFromConfiguration()
     {
@@ -116,6 +125,7 @@ public sealed class CoreExtensionsTests
         Assert.That(result.Enabled, Is.True);
     }
 
+    /// <summary>Verifies the expected behavior for the “Get Section When Section Is Missing Throws Invalid Operation Exception” scenario.</summary>
     [Test]
     public void GetSectionWhenSectionIsMissingThrowsInvalidOperationException()
     {
@@ -124,6 +134,7 @@ public sealed class CoreExtensionsTests
         Assert.That(() => configuration.GetSection<SampleOptions>("Missing"), Throws.InvalidOperationException);
     }
 
+    /// <summary>Verifies the expected behavior for the “Get Configuration Builds Configured Instance From Service Provider” scenario.</summary>
     [Test]
     public void GetConfigurationBuildsConfiguredInstanceFromServiceProvider()
     {
@@ -142,6 +153,7 @@ public sealed class CoreExtensionsTests
         Assert.That(result.Enabled, Is.True);
     }
 
+    /// <summary>Verifies the expected behavior for the “Paged List Map Preserves Metadata And Transforms Items” scenario.</summary>
     [Test]
     public void PagedListMapPreservesMetadataAndTransformsItems()
     {
@@ -156,6 +168,7 @@ public sealed class CoreExtensionsTests
         Assert.That(result.TotalPages, Is.EqualTo(3));
     }
 
+    /// <summary>Verifies the expected behavior for the “Reflection Helpers Classify Types Correctly” scenario.</summary>
     [Test]
     public void ReflectionHelpersClassifyTypesCorrectly()
     {
@@ -168,6 +181,7 @@ public sealed class CoreExtensionsTests
         Assert.That(typeof(List<int>).IsEnumerable(), Is.True);
     }
 
+    /// <summary>Verifies the expected behavior for the “Invoke Static Method Invokes Matching Method” scenario.</summary>
     [Test]
     public void InvokeStaticMethodInvokesMatchingMethod()
     {
@@ -178,6 +192,7 @@ public sealed class CoreExtensionsTests
         Assert.That(StaticInvocationTarget.LastValue, Is.EqualTo("done"));
     }
 
+    /// <summary>Verifies the expected behavior for the “Invoke Static Method When Method Is Missing Throws Invalid Cast Exception” scenario.</summary>
     [Test]
     public void InvokeStaticMethodWhenMethodIsMissingThrowsInvalidCastException()
     {
@@ -186,6 +201,7 @@ public sealed class CoreExtensionsTests
             Throws.TypeOf<InvalidCastException>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Encrypt And Decrypt Round Trip Returns Original Text” scenario.</summary>
     [Test]
     public void EncryptAndDecryptRoundTripReturnsOriginalText()
     {
@@ -199,6 +215,7 @@ public sealed class CoreExtensionsTests
         Assert.That(decrypted, Is.EqualTo(text));
     }
 
+    /// <summary>Verifies the expected behavior for the “Encrypt When Text Is Whitespace Returns Null And Decrypt Returns Empty String” scenario.</summary>
     [Test]
     public void EncryptWhenTextIsWhitespaceReturnsNullAndDecryptReturnsEmptyString()
     {
@@ -211,20 +228,28 @@ public sealed class CoreExtensionsTests
         Assert.That(decrypted, Is.Empty);
     }
 
+    /// <summary>Verifies the expected behavior for the “Encrypt When Key Is Invalid Length Throws Cryptographic Exception” scenario.</summary>
     [Test]
     public void EncryptWhenKeyIsInvalidLengthThrowsCryptographicException() => Assert.That(() => "secret".Encrypt("short"), Throws.TypeOf<CryptographicException>());
 
+    /// <summary>Defines the sample options contract and implementation members.</summary>
     private sealed class SampleOptions
     {
+        /// <summary>Gets or sets name.</summary>
         public string Name { get; set; } = string.Empty;
 
+        /// <summary>Gets or sets enabled.</summary>
         public bool Enabled { get; set; }
     }
 
+    /// <summary>Defines the static invocation target contract and implementation members.</summary>
     private static class StaticInvocationTarget
     {
+        /// <summary>Gets or sets last value.</summary>
         public static string? LastValue { get; set; }
 
+        /// <summary>Performs the set value operation using the supplied arguments.</summary>
+        /// <param name="value">The value argument.</param>
         public static void SetValue(string value) => LastValue = value;
     }
 }

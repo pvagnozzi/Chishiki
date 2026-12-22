@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Provides fake serial abstractions for focused ESPTool tests.
 // Created:     2026-06-09
-// Modified:    2026-06-09
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -18,6 +18,7 @@ namespace Chishiki.ESPTool.Tests.Fakes;
 /// <summary>Provides an in-memory implementation of <see cref="ISerialConnection"/> for deterministic protocol tests.</summary>
 internal sealed class FakeSerialConnection(SerialConnectionOptions options) : ISerialConnection
 {
+    /// <summary>Stores read buffer for this type's operations.</summary>
     private readonly Queue<byte> _readBuffer = new();
 
     /// <inheritdoc/>
@@ -269,6 +270,7 @@ internal sealed class FakeSerialConnection(SerialConnectionOptions options) : IS
 
 internal sealed class FakeSerialConnectionFactory : ISerialConnectionFactory
 {
+    /// <summary>Stores connections for this type's operations.</summary>
     private readonly Queue<FakeSerialConnection> _connections = new();
 
     /// <summary>Gets the captured connection-creation options.</summary>

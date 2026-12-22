@@ -1,9 +1,9 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        ConsoleExtensions.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Extension methods for colored console output and JSON pretty-printing.
 // Created:     2024-04-15
-// Modified:    2026-05-04
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -16,6 +16,7 @@ namespace Chishiki;
 /// <summary>Extension methods for colored console output and JSON pretty-printing.</summary>
 public static class ConsoleExtensions
 {
+    /// <summary>Stores json options for this type's operations.</summary>
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     /// <summary>Pretty-prints a JSON string with indentation and formatting.</summary>
@@ -23,7 +24,7 @@ public static class ConsoleExtensions
     /// <returns>A formatted JSON string with proper indentation.</returns>
     public static string PrettyPrintJson(this string raw)
     {
-        var doc = JsonDocument.Parse(raw).RootElement;
+        var doc = JsonElement.Parse(raw);
         return JsonSerializer.Serialize(doc, JsonOptions);
     }
 

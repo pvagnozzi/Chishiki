@@ -1,0 +1,22 @@
+name: Coding agent assets
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Test generator
+        run: python -m unittest discover -s scripts/tests -p 'test_sync_agent_assets.py'
+      - name: Verify generated assets
+        run: python scripts/sync-agent-assets.py --check

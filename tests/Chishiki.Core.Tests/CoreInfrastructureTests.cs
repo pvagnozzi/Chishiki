@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Covers disposable, reflection-constructor, resource, dictionary, and exception helpers in Chishiki.Core.
 // Created:     2026-06-10
-// Modified:    2026-06-10
+// Modified:    2026-10-18
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -11,7 +11,6 @@
 
 using Chishiki.Configuration;
 using Chishiki.Exceptions;
-using Chishiki.Logging;
 using Chishiki.Reflection;
 using Chishiki.Services;
 using Microsoft.Extensions.Logging;
@@ -25,6 +24,7 @@ namespace Chishiki.Core.Tests;
 [TestFixture]
 public sealed class CoreInfrastructureTests
 {
+    /// <summary>Verifies that dictionary get value returns stored value or provided default.</summary>
     [Test]
     public void DictionaryGetValueReturnsStoredValueOrProvidedDefault()
     {
@@ -41,6 +41,7 @@ public sealed class CoreInfrastructureTests
         });
     }
 
+    /// <summary>Verifies that claim helpers create dictionary and add missing claim types.</summary>
     [Test]
     public void ClaimHelpersCreateDictionaryAndAddMissingClaimTypes()
     {
@@ -60,6 +61,7 @@ public sealed class CoreInfrastructureTests
         });
     }
 
+    /// <summary>Verifies that stream extensions round trip text through bytes and memory stream.</summary>
     [Test]
     public void StreamExtensionsRoundTripTextThroughBytesAndMemoryStream()
     {
@@ -73,6 +75,7 @@ public sealed class CoreInfrastructureTests
         });
     }
 
+    /// <summary>Verifies that domain and configuration exceptions preserve supplied state.</summary>
     [Test]
     public void DomainAndConfigurationExceptionsPreserveSuppliedState()
     {
@@ -96,6 +99,7 @@ public sealed class CoreInfrastructureTests
         });
     }
 
+    /// <summary>Verifies that deep copy creates independent clone.</summary>
     [Test]
     public void DeepCopyCreatesIndependentClone()
     {
@@ -117,32 +121,8 @@ public sealed class CoreInfrastructureTests
         });
     }
 
-    [Test]
-    public void LoggableUsesSuppliedLoggerOrCreatesOneFromFactory()
-    {
-        var suppliedLogger = Substitute.For<ILogger>();
-        var loggerFactory = Substitute.For<ILoggerFactory>();
-        var factoryLogger = Substitute.For<ILogger>();
-#pragma warning disable CA2263 // Prefer generic overload - Testing non-generic overload behavior is the purpose of this test
-        _ = loggerFactory.CreateLogger(typeof(TestLoggable)).Returns(factoryLogger);
-#pragma warning restore CA2263
-
-        var withLogger = new TestLoggable(suppliedLogger, loggerFactory);
-        var withFactory = new TestLoggable(null, loggerFactory);
-        var withoutAnything = new TestLoggable();
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(withLogger.Logger, Is.SameAs(suppliedLogger));
-            Assert.That(withFactory.Logger, Is.SameAs(factoryLogger));
-            Assert.That(withoutAnything.Logger, Is.SameAs(NullLogger.Instance));
-        });
-
-#pragma warning disable CA2263 // Prefer generic overload - Testing non-generic overload behavior is the purpose of this test
-        _ = loggerFactory.Received(1).CreateLogger(typeof(TestLoggable));
-#pragma warning restore CA2263
-    }
-
+    /// <summary>Verifies that async disposable dispose async invokes managed cleanup once and sets disposed state.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
     public async Task AsyncDisposableDisposeAsyncInvokesManagedCleanupOnceAndSetsDisposedState()
     {
@@ -159,21 +139,25 @@ public sealed class CoreInfrastructureTests
         });
     }
 
+    /// <summary>Verifies that async disposable cleanup propagates failures and still marks the object disposed.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
-    public Task AsyncDisposableDisposeAsyncSwallowsManagedCleanupExceptionsAndMarksDisposed()
+    public async Task AsyncDisposableDisposeAsyncPropagatesManagedCleanupExceptionsAndMarksDisposed()
     {
         var sut = new TestAsyncDisposable(throwOnManagedDispose: true);
 
-        Assert.DoesNotThrowAsync(async () => await sut.DisposeAsync());
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(async () => await sut.DisposeAsync());
 
         Assert.Multiple(() =>
         {
+            Assert.That(exception!.Message, Is.EqualTo("managed failure"));
             Assert.That(sut.ManagedDisposeCallCount, Is.EqualTo(1));
             Assert.That(sut.IsDisposedForTest, Is.True);
         });
-        return Task.CompletedTask;
     }
 
+    /// <summary>Verifies that async disposable dispose core false invokes unmanaged cleanup path.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
     public async Task AsyncDisposableDisposeCoreFalseInvokesUnmanagedCleanupPath()
     {
@@ -189,6 +173,8 @@ public sealed class CoreInfrastructureTests
         });
     }
 
+    /// <summary>Verifies that default async disposable dispose core covers base managed and unmanaged implementations.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
     public async Task DefaultAsyncDisposableDisposeCoreCoversBaseManagedAndUnmanagedImplementations()
     {
@@ -211,6 +197,7 @@ public sealed class CoreInfrastructureTests
         });
     }
 
+    /// <summary>Verifies that disposable dispose invokes managed cleanup once and sets disposed state.</summary>
     [Test]
     public void DisposableDisposeInvokesManagedCleanupOnceAndSetsDisposedState()
     {
@@ -227,20 +214,23 @@ public sealed class CoreInfrastructureTests
         });
     }
 
+    /// <summary>Verifies that disposable cleanup propagates failures and still marks the object disposed.</summary>
     [Test]
-    public void DisposableDisposeSwallowsManagedCleanupExceptionsAndMarksDisposed()
+    public void DisposableDisposePropagatesManagedCleanupExceptionsAndMarksDisposed()
     {
         var sut = new TestDisposable(throwOnManagedDispose: true);
 
-        Assert.DoesNotThrow(() => ((IDisposable)sut).Dispose());
+        var exception = Assert.Throws<InvalidOperationException>(() => ((IDisposable)sut).Dispose());
 
         Assert.Multiple(() =>
         {
+            Assert.That(exception!.Message, Is.EqualTo("managed failure"));
             Assert.That(sut.ManagedDisposeCallCount, Is.EqualTo(1));
             Assert.That(sut.DisposedValueForTest, Is.True);
         });
     }
 
+    /// <summary>Verifies that disposable dispose core false invokes unmanaged cleanup path.</summary>
     [Test]
     public void DisposableDisposeCoreFalseInvokesUnmanagedCleanupPath()
     {
@@ -256,6 +246,7 @@ public sealed class CoreInfrastructureTests
         });
     }
 
+    /// <summary>Verifies that default disposable dispose core covers base managed and unmanaged implementations.</summary>
     [Test]
     public void DefaultDisposableDisposeCoreCoversBaseManagedAndUnmanagedImplementations()
     {
@@ -272,6 +263,7 @@ public sealed class CoreInfrastructureTests
         });
     }
 
+    /// <summary>Verifies that service implements service contract and exposes logger.</summary>
     [Test]
     public void ServiceImplementsServiceContractAndExposesLogger()
     {
@@ -284,6 +276,7 @@ public sealed class CoreInfrastructureTests
         });
     }
 
+    /// <summary>Verifies that constructor helpers create instances for arity one to five.</summary>
     [Test]
     public void ConstructorHelpersCreateInstancesForArityOneToFive()
     {
@@ -303,6 +296,7 @@ public sealed class CoreInfrastructureTests
         });
     }
 
+    /// <summary>Verifies that constructor helpers throw when matching constructor is missing.</summary>
     [Test]
     public void ConstructorHelpersThrowWhenMatchingConstructorIsMissing()
     {
@@ -316,6 +310,7 @@ public sealed class CoreInfrastructureTests
         });
     }
 
+    /// <summary>Verifies that reflection get types implementing returns matching types.</summary>
     [Test]
     public void ReflectionGetTypesImplementingReturnsMatchingTypes()
     {
@@ -334,6 +329,7 @@ public sealed class CoreInfrastructureTests
         });
     }
 
+    /// <summary>Verifies that resource extensions list resources and read embedded resource text.</summary>
     [Test]
     public void ResourceExtensionsListResourcesAndReadEmbeddedResourceText()
     {
@@ -350,6 +346,7 @@ public sealed class CoreInfrastructureTests
         });
     }
 
+    /// <summary>Verifies that resource extensions get resource text when missing throws.</summary>
     [Test]
     public void ResourceExtensionsGetResourceTextWhenMissingThrows()
     {
@@ -360,6 +357,7 @@ public sealed class CoreInfrastructureTests
             Throws.TypeOf<FileNotFoundException>());
     }
 
+    /// <summary>Verifies that pretty print json formats compact json.</summary>
     [Test]
     public void PrettyPrintJsonFormatsCompactJson()
     {
@@ -371,6 +369,9 @@ public sealed class CoreInfrastructureTests
         Assert.That(result, Does.Contain("  \"name\": \"Ada\""));
     }
 
+    /// <summary>Verifies that colored console writers write expected text.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="color">The color.</param>
     [Test]
     [TestCase("hello", ConsoleColor.Cyan)]
     [TestCase("green", ConsoleColor.Green)]
@@ -438,29 +439,43 @@ public sealed class CoreInfrastructureTests
         Assert.That(writer.ToString(), Is.EqualTo($"{text}{Environment.NewLine}"));
     }
 
+    /// <summary>Provides test support for deep copy model.</summary>
     private sealed class DeepCopyModel
     {
+        /// <summary>Gets or sets the name.</summary>
         public string Name { get; init; } = string.Empty;
 
+        /// <summary>Gets or sets the tags.</summary>
         public List<string> Tags { get; init; } = [];
     }
 
-    private sealed class TestLoggable(ILogger? logger = null, ILoggerFactory? loggerFactory = null) : Loggable(logger, loggerFactory);
+    /// <summary>Provides test support for test service.</summary>
+    private sealed class TestService(ILogger? logger = null) : Service(logger ?? NullLogger.Instance);
 
-    private sealed class TestService(ILogger? logger = null, ILoggerFactory? loggerFactory = null) : Service(logger, loggerFactory);
-
+    /// <summary>Provides test support for test async disposable.</summary>
     private sealed class TestAsyncDisposable(bool throwOnManagedDispose = false) : AsyncDisposable()
     {
+        /// <summary>Gets or sets the managed dispose call count.</summary>
         public int ManagedDisposeCallCount { get; private set; }
 
+        /// <summary>Gets or sets the unmanaged dispose call count.</summary>
         public int UnmanagedDisposeCallCount { get; private set; }
 
+        /// <summary>Gets a value indicating whether disposed for test.</summary>
         public bool IsDisposedForTest => IsDisposed;
 
+        /// <summary>Performs ensure not disposed.</summary>
         public void EnsureNotDisposed() => CheckDisposed();
 
+        /// <summary>Performs invoke dispose core async.</summary>
+        /// <param name="disposing">The disposing.</param>
+        /// <param name="cancellationToken">The cancellation token to observe.</param>
+        /// <returns>A task that represents the asynchronous operation.</returns>
         public ValueTask InvokeDisposeCoreAsync(bool disposing, CancellationToken cancellationToken = default) => DisposeAsync(disposing, cancellationToken);
 
+        /// <summary>Disposes managed async.</summary>
+        /// <param name="cancellationToken">The cancellation token to observe.</param>
+        /// <returns>A task that represents the asynchronous operation.</returns>
         protected override ValueTask DisposeManagedAsync(CancellationToken cancellationToken = default)
         {
             ManagedDisposeCallCount++;
@@ -468,21 +483,30 @@ public sealed class CoreInfrastructureTests
             return throwOnManagedDispose ? throw new InvalidOperationException("managed failure") : ValueTask.CompletedTask;
         }
 
+        /// <summary>Disposes unmanaged.</summary>
         protected override void DisposeUnmanaged() => UnmanagedDisposeCallCount++;
     }
 
+    /// <summary>Provides test support for test disposable.</summary>
     private sealed class TestDisposable(bool throwOnManagedDispose = false) : Disposable()
     {
+        /// <summary>Gets or sets the managed dispose call count.</summary>
         public int ManagedDisposeCallCount { get; private set; }
 
+        /// <summary>Gets or sets the unmanaged dispose call count.</summary>
         public int UnmanagedDisposeCallCount { get; private set; }
 
+        /// <summary>Gets the disposed value for test.</summary>
         public bool DisposedValueForTest => DisposedValue;
 
+        /// <summary>Performs ensure not disposed.</summary>
         public void EnsureNotDisposed() => CheckDisposed();
 
+        /// <summary>Performs invoke dispose core.</summary>
+        /// <param name="disposing">The disposing.</param>
         public void InvokeDisposeCore(bool disposing) => Dispose(disposing);
 
+        /// <summary>Disposes managed.</summary>
         protected override void DisposeManaged()
         {
             ManagedDisposeCallCount++;
@@ -492,103 +516,151 @@ public sealed class CoreInfrastructureTests
             }
         }
 
+        /// <summary>Disposes unmanaged.</summary>
         protected override void DisposeUnmanaged() => UnmanagedDisposeCallCount++;
     }
 
+    /// <summary>Provides test support for default async disposable.</summary>
     private sealed class DefaultAsyncDisposable() : AsyncDisposable
     {
+        /// <summary>Gets a value indicating whether disposed for test.</summary>
         public bool IsDisposedForTest => IsDisposed;
 
+        /// <summary>Performs invoke dispose core async.</summary>
+        /// <param name="disposing">The disposing.</param>
+        /// <param name="cancellationToken">The cancellation token to observe.</param>
+        /// <returns>A task that represents the asynchronous operation.</returns>
         public ValueTask InvokeDisposeCoreAsync(bool disposing, CancellationToken cancellationToken = default) => DisposeAsync(disposing, cancellationToken);
     }
 
+    /// <summary>Provides test support for default disposable.</summary>
     private sealed class DefaultDisposable() : Disposable
     {
+        /// <summary>Gets the disposed value for test.</summary>
         public bool DisposedValueForTest => DisposedValue;
 
+        /// <summary>Performs invoke dispose core.</summary>
+        /// <param name="disposing">The disposing.</param>
         public void InvokeDisposeCore(bool disposing) => Dispose(disposing);
     }
 
+    /// <summary>Provides test support for i test contract.</summary>
     private interface ITestContract;
 
+    /// <summary>Provides test support for test contract implementation.</summary>
     private sealed class TestContractImplementation : ITestContract;
 
+    /// <summary>Provides test support for one arg model.</summary>
     private sealed class OneArgModel(string name)
     {
+        /// <summary>Gets the name.</summary>
         public string Name { get; } = name;
     }
 
+    /// <summary>Provides test support for two arg model.</summary>
     private sealed class TwoArgModel(string name, int age)
     {
+        /// <summary>Gets the name.</summary>
         public string Name { get; } = name;
 
+        /// <summary>Gets the age.</summary>
         public int Age { get; } = age;
     }
 
+    /// <summary>Provides test support for three arg model.</summary>
     private sealed class ThreeArgModel(string name, int age, bool enabled)
     {
+        /// <summary>Gets the name.</summary>
         public string Name { get; } = name;
 
+        /// <summary>Gets the age.</summary>
         public int Age { get; } = age;
 
+        /// <summary>Gets the enabled.</summary>
         public bool Enabled { get; } = enabled;
     }
 
+    /// <summary>Provides test support for four arg model.</summary>
     private sealed class FourArgModel(string name, int age, bool enabled, double score)
     {
+        /// <summary>Gets the name.</summary>
         public string Name { get; } = name;
 
+        /// <summary>Gets the age.</summary>
         public int Age { get; } = age;
 
+        /// <summary>Gets the enabled.</summary>
         public bool Enabled { get; } = enabled;
 
+        /// <summary>Gets the score.</summary>
         public double Score { get; } = score;
     }
 
+    /// <summary>Provides test support for five arg model.</summary>
     private sealed class FiveArgModel(string name, int age, bool enabled, double score, long count)
     {
+        /// <summary>Gets the name.</summary>
         public string Name { get; } = name;
 
+        /// <summary>Gets the age.</summary>
         public int Age { get; } = age;
 
+        /// <summary>Gets the enabled.</summary>
         public bool Enabled { get; } = enabled;
 
+        /// <summary>Gets the score.</summary>
         public double Score { get; } = score;
 
+        /// <summary>Gets the count.</summary>
         public long Count { get; } = count;
     }
 
+    /// <summary>Provides test support for missing one arg model.</summary>
     private sealed class MissingOneArgModel;
 
+    /// <summary>Provides test support for missing two arg model.</summary>
     private sealed class MissingTwoArgModel(string name)
     {
+        /// <summary>Gets the name.</summary>
         public string Name { get; } = name;
     }
 
+    /// <summary>Provides test support for missing three arg model.</summary>
     private sealed class MissingThreeArgModel(string name, int age)
     {
+        /// <summary>Gets the name.</summary>
         public string Name { get; } = name;
 
+        /// <summary>Gets the age.</summary>
         public int Age { get; } = age;
     }
 
+    /// <summary>Provides test support for missing four arg model.</summary>
     private sealed class MissingFourArgModel(string name, int age, bool enabled)
     {
+        /// <summary>Gets the name.</summary>
         public string Name { get; } = name;
 
+        /// <summary>Gets the age.</summary>
         public int Age { get; } = age;
 
+        /// <summary>Gets the enabled.</summary>
         public bool Enabled { get; } = enabled;
     }
 
+    /// <summary>Provides test support for missing five arg model.</summary>
     private sealed class MissingFiveArgModel(string name, int age, bool enabled, double score)
     {
+        /// <summary>Gets the name.</summary>
         public string Name { get; } = name;
 
+        /// <summary>Gets the age.</summary>
         public int Age { get; } = age;
 
+        /// <summary>Gets the enabled.</summary>
         public bool Enabled { get; } = enabled;
 
+        /// <summary>Gets the score.</summary>
         public double Score { get; } = score;
     }
 }

@@ -1,11 +1,11 @@
 #Requires -Version 7.0
 <#
 .SYNOPSIS
-    Aggiorna skill, instructions e agent file di GitHub Copilot in .github/.
+    Importa skill, instructions e agent Copilot nella fonte condivisa .ai/.
 
 .DESCRIPTION
-    Sincronizza i file di Copilot (.github/skills/, .github/instructions/,
-    .github/agents/) dai repository sorgente configurati in
+    Importa i file Copilot in .ai/skills/, .ai/instructions/ e .ai/agents/.
+    Le destinazioni .github/ del manifest vengono rimappate in .ai/ dai repository configurati in
     scripts/copilot-assets-sources.json oppure dalla lista interna.
 
     Strategia per repo sorgente:
@@ -176,7 +176,9 @@ foreach ($src in $Sources.sources) {
     Write-Host "  Sorgente: $($src.repo) [$($src.branch)]" -ForegroundColor Yellow
 
     foreach ($map in $src.mappings) {
-        $localAbs = Join-Path $RepoRoot $map.local
+        # Import into canonical sources, never into generated runtime adapters.
+        $canonicalLocal = $map.local -replace '^\.github/(skills|instructions|agents|prompts)(/|$)', '.ai/$1$2'
+        $localAbs = Join-Path $RepoRoot $canonicalLocal
 
         if ($hasGh) {
             Sync-ViaGhApi -Repo $src.repo -Branch $src.branch `
@@ -194,15 +196,16 @@ if ($DryRun) {
     Write-Host "`n  [DryRun] Nessuna modifica applicata." -ForegroundColor Magenta
 }
 else {
-    Write-Host "`n  Sincronizzazione completata: $totalUpdated mapping elaborati." -ForegroundColor Green
+    Write-Host "`n  Importazione completata: $totalUpdated mapping elaborati in .ai/." -ForegroundColor Green
+    Write-Host 'Review imported instructions and licenses, then run python scripts/sync-agent-assets.py.' -ForegroundColor Yellow
 }
 
 # ── Riepilogo locale ──────────────────────────────────────────────────────────
-Write-Host "`n  Stato attuale .github/:" -ForegroundColor Cyan
+Write-Host "`n  Stato attuale .ai/:" -ForegroundColor Cyan
 @(
-    [PSCustomObject]@{ Dir = '.github/skills'; Label = 'Skills' }
-    [PSCustomObject]@{ Dir = '.github/instructions'; Label = 'Instructions' }
-    [PSCustomObject]@{ Dir = '.github/agents'; Label = 'Agents' }
+    [PSCustomObject]@{ Dir = '.ai/skills'; Label = 'Skills' }
+    [PSCustomObject]@{ Dir = '.ai/instructions'; Label = 'Instructions' }
+    [PSCustomObject]@{ Dir = '.ai/agents'; Label = 'Agents' }
 ) | ForEach-Object {
     $abs = Join-Path $RepoRoot $_.Dir
     $count = if (Test-Path $abs) { (Get-ChildItem $abs -Recurse -Filter '*.md').Count } else { 0 }

@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: CRC-16/ARC (Modbus RTU) implementation using a 256-entry lookup table.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -18,6 +18,7 @@ namespace Chishiki.Modbus.Protocol;
 public static class Crc16
 {
     // Pre-computed lookup table for CRC-16/ARC (reflected polynomial 0xA001).
+    /// <summary>Stores table for this type's operations.</summary>
     private static readonly ushort[] Table = BuildTable();
 
     /// <summary>Computes the CRC-16 checksum of the given data.</summary>
@@ -74,6 +75,8 @@ public static class Crc16
         buffer[dataLength + 1] = (byte)(crc >> 8);    // high byte
     }
 
+    /// <summary>Performs the build table operation using the supplied arguments.</summary>
+    /// <returns>The operation result as ushort[].</returns>
     private static ushort[] BuildTable()
     {
         const ushort polynomial = 0xA001; // reflected 0x8005

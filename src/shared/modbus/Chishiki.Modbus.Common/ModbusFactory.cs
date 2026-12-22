@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Default IModbusFactory implementation that creates transport-agnostic masters/slaves.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -23,6 +23,7 @@ namespace Chishiki.Modbus.Common;
 /// </summary>
 public class ModbusFactory : IModbusFactory
 {
+    /// <summary>Stores logger factory for this type's operations.</summary>
     private readonly ILoggerFactory? _loggerFactory;
 
     /// <summary>Initialises a new <see cref="ModbusFactory"/>.</summary>

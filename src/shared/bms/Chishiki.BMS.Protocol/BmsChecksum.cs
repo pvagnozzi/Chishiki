@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Checksum algorithms shared across Daly, JK, Pylontech, and Seplos protocols.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -26,7 +26,8 @@ public static class BmsChecksum
         byte sum = 0;
         foreach (var b in data)
         {
-            unchecked { sum += b; }
+            unchecked
+            { sum += b; }
         }
         return sum;
     }
@@ -85,9 +86,12 @@ public static class BmsChecksum
     /// </summary>
     /// <param name="infoLength">Number of bytes in the INFO section.</param>
     /// <returns>16-bit big-endian LENID value.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The INFO length cannot be represented in 12 bits.</exception>
     public static ushort PylontechLenId(int infoLength)
     {
-        var lenId = infoLength & 0x0FFF;
+        ArgumentOutOfRangeException.ThrowIfNegative(infoLength);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(infoLength, 0x0FFF);
+        var lenId = infoLength;
         var nibbles = (lenId & 0xF) + ((lenId >> 4) & 0xF) + ((lenId >> 8) & 0xF);
         var lchksum = (~nibbles + 1) & 0xF;
         return (ushort)((lchksum << 12) | lenId);

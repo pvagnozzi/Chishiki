@@ -6,10 +6,10 @@
 
 ---
 
-[![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/download/dotnet/10.0)
-[![C#](https://img.shields.io/badge/C%23-14.0-239120?style=for-the-badge&logo=csharp&logoColor=white)](https://learn.microsoft.com/en-us/dotnet/csharp/)
+[![.NET](https://img.shields.io/badge/.NET-11.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/download/dotnet/11.0)
+[![C#](https://img.shields.io/badge/C%23-15.0-239120?style=for-the-badge&logo=csharp&logoColor=white)](https://learn.microsoft.com/en-us/dotnet/csharp/)
 [![Orleans](https://img.shields.io/badge/Orleans-10.0-FF6B35?style=for-the-badge&logo=microsoft&logoColor=white)](https://learn.microsoft.com/en-us/dotnet/orleans/)
-[![Aspire](https://img.shields.io/badge/.NET_Aspire-9.x-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://learn.microsoft.com/en-us/dotnet/aspire/)
+[![Aspire](https://img.shields.io/badge/.NET_Aspire-17.x-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://learn.microsoft.com/en-us/dotnet/aspire/)
 
 [![Docker](https://img.shields.io/badge/Docker-Enabled-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://github.com/pgvector/pgvector)
@@ -27,11 +27,17 @@
 
 </div>
 
+## Coding agents
+
+Project guidance supports GitHub Copilot, Claude Code, Antigravity, Cursor, Codex, Gemini CLI, Windsurf and Pi.
+Edit the shared sources in `.ai/`, then run `python scripts/sync-agent-assets.py`.
+See [coding-agent configuration and synchronization](docs/coding-agents.md) for native directories, Git hooks and CI checks.
+
 ---
 
 ## 📖 Overview
 
-**Chishiki** (知識 — *knowledge* in Japanese) is a distributed, cloud-native AI platform for intelligent knowledge management and semantic search. Built on **.NET 10** and **Microsoft Orleans**, it combines vector search, local LLM inference, and distributed actor-based processing to deliver a scalable, observable, and secure knowledge engine.
+**Chishiki** (知識 — *knowledge* in Japanese) is a distributed, cloud-native AI platform for intelligent knowledge management and semantic search. Built on **.NET 11** and **Microsoft Orleans**, it combines vector search, local LLM inference, and distributed actor-based processing to deliver a scalable, observable, and secure knowledge engine.
 
 > 🎯 **Goal:** Enable organizations to ingest, index, query, and reason over large knowledge bases using state-of-the-art embeddings, semantic search, and AI-driven retrieval — entirely on-premises or in Azure.
 
@@ -49,6 +55,7 @@
 | 🗄️ **Knowledge Store** | PostgreSQL + pgvector | Relational + vector persistence with pg17 |
 | 📊 **Full Observability** | OTel + Prometheus + Grafana | Traces, metrics, logs — out of the box |
 | 🚀 **Local Orchestration** | .NET Aspire | One-command full-stack startup |
+| 🛡️ **Vulnerability intelligence** | CVE, NVD, OSV, KEV, GHSA and others | Source-specific ingestion into PostgreSQL |
 
 ---
 
@@ -79,11 +86,13 @@
 
 | Service | Port | Protocol |
 |---|---|---|
-| **Aspire Dashboard** | `15888` | HTTP |
+| **Aspire Dashboard** | `15264` | HTTP (`http` launch profile) |
 | **MCP Host** | `5010` | HTTP |
-| **PostgreSQL** | `5432` | TCP |
+| **PostgreSQL (Keycloak)** | Dynamic host port | TCP (`5432` inside the container) |
+| **PostgreSQL (Security)** | Dynamic host port | TCP (`5432` inside the container) |
 | **Redis** | `6379` | TCP |
 | **Keycloak** | `8180` | HTTP |
+| **SeaweedFS S3** | `9000` | HTTP |
 | **Qdrant** | `6333` / `6334` | HTTP / gRPC |
 | **Ollama** | `11434` | HTTP |
 | **Prometheus** | `9090` | HTTP |
@@ -97,31 +106,60 @@
 
 | Tool | Version | Notes |
 |---|---|---|
-| [.NET SDK](https://dotnet.microsoft.com/download/dotnet/10.0) | `10.0+` | Required |
+| [.NET SDK](https://dotnet.microsoft.com/download/dotnet/11.0) | `11.0+` | Required |
 | [Docker Desktop](https://www.docker.com/products/docker-desktop/) | `4.x+` | Linux containers |
 | [Git](https://git-scm.com/) | `2.x+` | Required |
 
 ### 1️⃣ Clone the Repository
 
 ```bash
-git clone https://github.com/your-org/chishiki.git
+git clone https://github.com/pvagnozzi/Chishiki.git
 cd chishiki
 ```
+
+The shared BMS adapters have protocol and hardware-validation limitations; see
+the [BMS architecture notes](docs/codebase/ARCHITECTURE.md#bms-boundaries-and-limitations)
+before using them with a battery.
+
+### Open in Visual Studio Code
+
+Open `Chishiki.code-workspace` (or the repository folder), then install the
+recommended extensions. C# Dev Kit loads `Chishiki.slnx`, including its libraries
+and test projects. Build, rebuild, restore, test, coverage and run tasks are
+available through **Tasks: Run Task**; launch profiles are in **Run and Debug**.
+Run `pwsh -File .\scripts\Initialize-VSCodeEnvironment.ps1` to install the
+recommended extensions and check local prerequisites.
+
+For an isolated .NET 11 environment, use **Dev Containers: Reopen in Container**.
+The container includes Docker-in-Docker for Aspire and requires Linux containers
+in Docker Desktop. It also includes the Aspire CLI, kubectl and Helm; Kubernetes
+cluster access must be configured separately. It is a privileged development
+environment, not a production image. See [VS Code and Dev Container setup](docs/vscode-development.md) for
+shortcuts, platform limits and existing build blockers.
 
 ### 2️⃣ Start the Full Stack
 
 ```powershell
 # Start everything via .NET Aspire (recommended)
-dotnet run --project .\src\infrastructure\aspire\Chishiki.Infrastructure.Aspire.AppHost\Chishiki.Infrastructure.Aspire.AppHost.csproj
+dotnet run --project .\src\infrastructure\aspire\Chishiki.Infrastructure.Aspire.AppHost\Chishiki.Infrastructure.Aspire.AppHost.csproj --launch-profile http
 ```
 
-The Aspire Dashboard will be available at **http://localhost:15888** and will show real-time logs, traces, and health for the MCP host and supporting infrastructure.
+The Aspire Dashboard will be available at **http://localhost:15264** and will show real-time logs, traces, and health for the MCP host and supporting infrastructure.
+
+Aspire starts a persistent PostgreSQL container for Keycloak by default. Configure its
+credentials and external-database option as described in the [Keycloak guide](containers/keycloak/README.md).
+Other external database and Redis parameters are still required.
+
+For Kubernetes deployment with Traefik and automatically renewed Let's Encrypt certificates,
+see the [Keycloak deployment guide](containers/keycloak/README.md). SeaweedFS replaces the
+previous MinIO container; existing MinIO volumes require an explicit object migration.
+See the [SeaweedFS storage guide](containers/seaweedfs/README.md).
 
 ### 3️⃣ Verify Services
 
 After the AppHost starts, verify the main local entry points:
 
-- **Aspire Dashboard** — `http://localhost:15888`
+- **Aspire Dashboard** — `http://localhost:15264`
 - **MCP endpoint** — `http://localhost:5010/mcp`
 - **Grafana** — `http://localhost:3000`
 - **Keycloak** — `http://localhost:8180`
@@ -166,7 +204,7 @@ chishiki/
 ├── 📂 .github/                                                 # Copilot instructions and related assets
 ├── 📂 skills/                                                  # Repo-local Pi skills and project conventions
 ├── .mcp.json                                                   # MCP server configuration for local tooling
-├── Chishiki.slnx                                               # Solution file (.NET 10 format)
+├── Chishiki.slnx                                               # Solution file (.NET 11 format)
 └── README.md
 ```
 
@@ -190,7 +228,7 @@ chishiki/
 
 | Variable | Default | Description |
 |---|---|---|
-| `ConnectionStrings__redis` | `redis:6379` | Redis connection string |
+| `ConnectionStrings__redis` | Aspire service reference | Redis connection string |
 | `ConnectionStrings__postgres` | — | PostgreSQL connection string |
 | `POSTGRES_DB` | `chishiki` | Primary database name |
 | `POSTGRES_USER` | `postgres` | Database user |
@@ -216,6 +254,31 @@ Chishiki ships with full observability out of the box:
 - HTTPS enforced in production; HTTP only in container development
 - Secrets managed via environment variables — never committed to source
 - See [SECURITY.md](SECURITY.md) for the vulnerability disclosure policy
+
+### Vulnerability ingestion
+
+The standalone vulnerability host synchronizes configured sources into PostgreSQL. Before starting it, review and
+apply the [initial schema](src/security/vulnerability/Chishiki.Security.Vulnerability.Persistence/schema.sql) to the
+intended database, and provide `ConnectionStrings__VulnerabilityDatabase` through a secret provider or environment.
+Run it with:
+
+```powershell
+dotnet run --project .\src\security\vulnerability\Chishiki.Security.Vulnerability.Host\Chishiki.Security.Vulnerability.Host.csproj
+```
+
+Public sources are enabled by default. `SecurityIngestion__Interval` controls the delay between runs and defaults to
+six hours. Each source can be disabled with its `SecurityIngestion__Sources__<name>` setting; NVD and GitHub use
+`SecurityIngestion__Sources__Nvd__Enabled` and `SecurityIngestion__Sources__GitHub__Enabled`. Their optional
+`ApiKey` and `Token` settings can be supplied under the same prefixes. VulnCheck is opt-in via
+`SecurityIngestion__Sources__VulnCheck__Enabled`, requires a `Token`, and defaults to the licensed
+`vulncheck-nvd2` index; `Index` selects a different accessible index.
+
+MITRE CVE and OSV download large snapshots. Set `SecurityIngestion__SnapshotDirectory` to a directory with
+sufficient space; otherwise the system temporary directory is used. Completed scopes remove their own snapshots,
+but a process crash can leave orphaned files. NVD uses incremental checkpoints after its initial scan; the other
+drivers perform full refreshes. For source limitations, database locking and test requirements, see
+the [ingestion integration guide](src/security/vulnerability/Chishiki.Security.Vulnerability.Persistence/INTEGRATION.md).
+Snyk is not connected because a global catalog enumeration API could not be verified.
 
 ---
 
@@ -271,6 +334,6 @@ This project is licensed under the **MIT License** — see [LICENSE](LICENSE) fo
 
 <div align="center">
 
-Made with ❤️ and ☕ · Powered by .NET 10 · Built for the cloud
+Made with ❤️ and ☕ · Powered by .NET 11 · Built for the cloud
 
 </div>

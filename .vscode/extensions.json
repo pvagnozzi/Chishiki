@@ -1,0 +1,13 @@
+{
+  "recommendations": [
+    "ms-dotnettools.csharp",
+    "ms-dotnettools.csdevkit",
+    "microsoft-aspire.aspire-vscode",
+    "ms-vscode-remote.remote-containers",
+    "ms-azuretools.vscode-containers",
+    "ms-kubernetes-tools.vscode-kubernetes-tools",
+    "ms-vscode.powershell",
+    "editorconfig.editorconfig",
+    "ms-vscode.vs-keybindings"
+  ]
+}

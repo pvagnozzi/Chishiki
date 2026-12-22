@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Abstract base class for all BMS master implementations.
 // Created:     2026-07-14
-// Modified:    2026-08-10
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -95,10 +95,11 @@ public abstract class BmsMaster : Disposable, IBmsMaster
     /// <summary>
     /// Sends a command with retry logic. On failure after all attempts, throws the last exception.
     /// </summary>
+    /// <param name="command">The command bytes to send.</param>
+    /// <param name="cancellationToken">Token to observe for cancellation.</param>
+    /// <returns>The response bytes.</returns>
     protected async Task<byte[]> SendWithRetryAsync(byte[] command, CancellationToken cancellationToken)
     {
-        Exception? last = null;
-
         for (var attempt = 0; attempt <= Options.Retries; attempt++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -107,22 +108,13 @@ public abstract class BmsMaster : Disposable, IBmsMaster
             {
                 return await Transport.ExchangeAsync(command, cancellationToken).ConfigureAwait(false);
             }
-            catch (OperationCanceledException)
+            catch (Exception ex) when (ex is not OperationCanceledException && attempt < Options.Retries)
             {
-                throw;
-            }
-            catch (Exception ex) when (attempt < Options.Retries)
-            {
-                last = ex;
                 await Task.Delay(Options.RetryDelay, cancellationToken).ConfigureAwait(false);
-            }
-            catch (Exception ex)
-            {
-                last = ex;
             }
         }
 
-        throw last ?? new BmsException(Protocol, "BMS command failed after all retries.");
+        throw new BmsException(Protocol, "BMS command failed after all retries.");
     }
 
     #endregion

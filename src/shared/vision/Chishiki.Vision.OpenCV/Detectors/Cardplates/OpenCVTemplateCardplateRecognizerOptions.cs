@@ -9,7 +9,7 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
-using Chishiki.Vision.Abstraction.Recognizers.Cardplages;
+using Chishiki.Vision.Abstraction.Recognizers.Cardplates;
 
 namespace Chishiki.Vision.OpenCV.Detectors.Cardplates;
 

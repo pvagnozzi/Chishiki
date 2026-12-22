@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Transport-agnostic Modbus master implementing all standard function codes.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -23,7 +23,9 @@ public sealed class ModbusMaster : Disposable, IModbusMaster
 {
     #region Fields
 
+    /// <summary>Stores transport for this type's operations.</summary>
     private readonly IModbusTransport _transport;
+    /// <summary>Stores options for this type's operations.</summary>
     private readonly ModbusOptions _options;
 
     #endregion

@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Covers focused mapper behavior tests for the Chishiki.Mapping project.
 // Created:     2026-06-10
-// Modified:    2026-06-10
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -19,6 +19,7 @@ namespace Chishiki.Mapping.Tests;
 [TestFixture]
 public sealed class MapsterMapperTests
 {
+    /// <summary>Verifies the expected behavior for the “Map To New Destination Uses Inner Mapper And Returns Mapped Instance” scenario.</summary>
     [Test]
     public void MapToNewDestinationUsesInnerMapperAndReturnsMappedInstance()
     {
@@ -34,6 +35,7 @@ public sealed class MapsterMapperTests
         _ = innerMapper.Received(1).Map<SourceModel, DestinationModel>(source);
     }
 
+    /// <summary>Verifies the expected behavior for the “Map To Existing Destination Uses Inner Mapper And Returns Updated Instance” scenario.</summary>
     [Test]
     public void MapToExistingDestinationUsesInnerMapperAndReturnsUpdatedInstance()
     {
@@ -49,6 +51,7 @@ public sealed class MapsterMapperTests
         _ = innerMapper.Received(1).Map(source, destination);
     }
 
+    /// <summary>Verifies the expected behavior for the “Map To When Inner Mapper Throws Rethrows Exception” scenario.</summary>
     [Test]
     public void MapToWhenInnerMapperThrowsRethrowsException()
     {
@@ -62,13 +65,17 @@ public sealed class MapsterMapperTests
             Throws.TypeOf<InvalidOperationException>().With.Message.EqualTo("boom"));
     }
 
+    /// <summary>Defines the source model contract and implementation members.</summary>
     private sealed class SourceModel
     {
+        /// <summary>Gets or sets name.</summary>
         public string Name { get; init; } = string.Empty;
     }
 
+    /// <summary>Defines the destination model contract and implementation members.</summary>
     private sealed class DestinationModel
     {
+        /// <summary>Gets or sets name.</summary>
         public string Name { get; init; } = string.Empty;
     }
 }

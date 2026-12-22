@@ -1,10 +1,9 @@
 // -----------------------------------------------------------------------------
 // File:        UnixSerialPortConnectionTests.cs
 // Author:      Piergiorgio Vagnozzi
-// Description: Tests for UnixSerialPortConnection signal-polling behaviour
-//              and type-hierarchy requirements.
+// Description: Tests Unix serial connection signal polling and type hierarchy.
 // Created:     2026-07-16
-// Modified:    2026-07-16
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -31,12 +30,14 @@ public sealed class UnixSerialPortConnectionTests
 {
     #region Type Hierarchy
 
+    /// <summary>Verifies the expected behavior for the “Unix Serial Port Connection Is Abstract” scenario.</summary>
     [Test]
     public void UnixSerialPortConnectionIsAbstract()
     {
         Assert.That(typeof(UnixSerialPortConnection).IsAbstract, Is.True);
     }
 
+    /// <summary>Verifies the expected behavior for the “Unix Serial Port Connection Inherits From Serial Port Connection” scenario.</summary>
     [Test]
     public void UnixSerialPortConnectionInheritsFromSerialPortConnection()
     {
@@ -49,6 +50,7 @@ public sealed class UnixSerialPortConnectionTests
 
     #region Constructor and Dispose
 
+    /// <summary>Verifies the expected behavior for the “Constructor Does Not Open Port” scenario.</summary>
     [Test]
     public void ConstructorDoesNotOpenPort()
     {
@@ -57,6 +59,7 @@ public sealed class UnixSerialPortConnectionTests
         Assert.That(conn.IsOpen, Is.False);
     }
 
+    /// <summary>Verifies the expected behavior for the “Dispose Before Open Does Not Throw” scenario.</summary>
     [Test]
     public void DisposeBeforeOpenDoesNotThrow()
     {
@@ -67,6 +70,7 @@ public sealed class UnixSerialPortConnectionTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “Multiple Dispose Calls Do Not Throw” scenario.</summary>
     [Test]
     public void MultipleDisposeCallsDoNotThrow()
     {
@@ -82,6 +86,8 @@ public sealed class UnixSerialPortConnectionTests
 
     #region Signal-Polling Lifecycle
 
+    /// <summary>Verifies the expected behavior for the “Signal Changed Is Not Raised Before Open” scenario.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
     public async Task SignalChangedIsNotRaisedBeforeOpen()
     {
@@ -95,6 +101,8 @@ public sealed class UnixSerialPortConnectionTests
         Assert.That(raised, Is.False);
     }
 
+    /// <summary>Verifies the expected behavior for the “Dispose Stops Polling Without Hanging” scenario.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
     public async Task DisposeStopsPollingWithoutHanging()
     {

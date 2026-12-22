@@ -1,9 +1,9 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        Constructor.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Generic constructor helper classes for creating instances via compiled expression trees.
 // Created:     2024-04-15
-// Modified:    2026-05-04
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -18,6 +18,7 @@ namespace Chishiki.Reflection;
 public class Constructor<T1, TResult>
 {
 
+    /// <summary>Stores func for this type's operations.</summary>
     private readonly Func<T1, TResult> _func;
 
     /// <summary>Initializes a new instance of the <see cref="Constructor{T1, TResult}"/> class.</summary>
@@ -48,6 +49,7 @@ public class Constructor<T1, TResult>
 public class Constructor<T1, T2, TResult>
 {
 
+    /// <summary>Stores func for this type's operations.</summary>
     private readonly Func<T1, T2, TResult> _func;
 
     /// <summary>Initializes a new instance of the <see cref="Constructor{T1, T2, TResult}"/> class.</summary>
@@ -65,7 +67,8 @@ public class Constructor<T1, T2, TResult>
         _func = Expression.Lambda<Func<T1, T2, TResult>>(body, param1, param2).Compile();
     }
 
-    /// <summary>Creates an instance of <typeparamref name="TResult"/> with the specified arguments.</summary>
+
+    /// <summary>Creates an instance of <typeparamref name="TResult"/> with the specified arguments.</summary>
     /// <param name="arg1">The first constructor argument.</param>
     /// <param name="arg2">The second constructor argument.</param>
     /// <returns>A new instance of <typeparamref name="TResult"/> constructed with the specified arguments.</returns>
@@ -80,6 +83,7 @@ public class Constructor<T1, T2, TResult>
 public class Constructor<T1, T2, T3, TResult>
 {
 
+    /// <summary>Stores func for this type's operations.</summary>
     private readonly Func<T1, T2, T3, TResult> _func;
 
     /// <summary>Initializes a new instance of the <see cref="Constructor{T1, T2, T3, TResult}"/> class.</summary>
@@ -98,7 +102,8 @@ public class Constructor<T1, T2, T3, TResult>
         _func = Expression.Lambda<Func<T1, T2, T3, TResult>>(body, param1, param2, param3).Compile();
     }
 
-    /// <summary>Creates an instance of <typeparamref name="TResult"/> with the specified arguments.</summary>
+
+    /// <summary>Creates an instance of <typeparamref name="TResult"/> with the specified arguments.</summary>
     /// <param name="arg1">The first constructor argument.</param>
     /// <param name="arg2">The second constructor argument.</param>
     /// <param name="arg3">The third constructor argument.</param>
@@ -115,6 +120,7 @@ public class Constructor<T1, T2, T3, TResult>
 public class Constructor<T1, T2, T3, T4, TResult>
 {
 
+    /// <summary>Stores func for this type's operations.</summary>
     private readonly Func<T1, T2, T3, T4, TResult> _func;
 
     /// <summary>Initializes a new instance of the <see cref="Constructor{T1, T2, T3, T4, TResult}"/> class.</summary>
@@ -134,7 +140,8 @@ public class Constructor<T1, T2, T3, T4, TResult>
         _func = Expression.Lambda<Func<T1, T2, T3, T4, TResult>>(body, param1, param2, param3, param4).Compile();
     }
 
-    /// <summary>Creates an instance of <typeparamref name="TResult"/> with the specified arguments.</summary>
+
+    /// <summary>Creates an instance of <typeparamref name="TResult"/> with the specified arguments.</summary>
     /// <param name="arg1">The first constructor argument.</param>
     /// <param name="arg2">The second constructor argument.</param>
     /// <param name="arg3">The third constructor argument.</param>
@@ -153,6 +160,7 @@ public class Constructor<T1, T2, T3, T4, TResult>
 public class Constructor<T1, T2, T3, T4, T5, TResult>
 {
 
+    /// <summary>Stores func for this type's operations.</summary>
     private readonly Func<T1, T2, T3, T4, T5, TResult> _func;
 
     /// <summary>Initializes a new instance of the <see cref="Constructor{T1, T2, T3, T4, T5, TResult}"/> class.</summary>
@@ -173,7 +181,8 @@ public class Constructor<T1, T2, T3, T4, T5, TResult>
         _func = Expression.Lambda<Func<T1, T2, T3, T4, T5, TResult>>(body, param1, param2, param3, param4, param5).Compile();
     }
 
-    /// <summary>Creates an instance of <typeparamref name="TResult"/> with the specified arguments.</summary>
+
+    /// <summary>Creates an instance of <typeparamref name="TResult"/> with the specified arguments.</summary>
     /// <param name="arg1">The first constructor argument.</param>
     /// <param name="arg2">The second constructor argument.</param>
     /// <param name="arg3">The third constructor argument.</param>

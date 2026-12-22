@@ -1,15 +1,13 @@
 // -----------------------------------------------------------------------------
-// File:        DetectionOptions.cs
+// File:        DetectorOptions.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Represents a detector options.
 // Created:     2025-01-01
-// Modified:    2026-06-28
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
-
-using Chishiki.Vision.Abstraction.Models;
 
 namespace Chishiki.Vision.Abstraction.Detectors;
 
@@ -18,12 +16,6 @@ namespace Chishiki.Vision.Abstraction.Detectors;
 /// </summary>
 public abstract record DetectorOptions
 {
-    /// <summary>Gets or sets the BGR color of the rectangle drawn around each detected motion region. Default is green (0, 255, 0).</summary>
-    public Color HighlightColour { get; set; } = new(0, 255, 0);
-
-    /// <summary>Gets or sets the thickness in pixels of the rectangle drawn around motion regions. Default is 2.</summary>
-    public int HighlightThickness { get; set; } = 2;
-
     /// <summary>Gets or sets the minimum contour area in pixels required for a candidate region to be considered a cardplate. Default is 1200.</summary>
     public double MinContourArea { get; set; } = 1200.0;
 
@@ -41,7 +33,4 @@ public abstract record DetectorOptions
 
     /// <summary>Gets or sets the maximum number of candidates to recognize per frame after geometric filtering. Default is 5.</summary>
     public int MaxCandidates { get; set; } = 5;
-
-    /// <summary>Gets or sets a value indicating whether detections without a recognized identity or text are discarded. Default is false.</summary>
-    public bool RequireRecognition { get; set; }
 }

@@ -3,20 +3,20 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Minimal single-object video tracker based on OpenCV template matching.
 // Created:     2026-06-06
-// Modified:    2026-06-06
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
 using Chishiki.Vision.Abstraction;
-using Chishiki.Vision.Abstraction.Detectors.Tracking;
+using Chishiki.Vision.Abstraction.Detectors;
 using Chishiki.Vision.OpenCV.Detectors;
 using Microsoft.Extensions.Logging;
 using OpenCvSharp;
-using VisionRect = Chishiki.Vision.Abstraction.Models.Rect;
 using OpenCvRect = OpenCvSharp.Rect;
 using OpenCvSize = OpenCvSharp.Size;
+using VisionRect = Chishiki.Vision.Abstraction.Models.Rect;
 
 namespace Chishiki.Vision.OpenCV.Tracking;
 
@@ -25,8 +25,11 @@ namespace Chishiki.Vision.OpenCV.Tracking;
 /// <param name="options">Tracker configuration options.</param>
 /// <param name="logger">Logger used for diagnostics.</param>
 public class OpenCVVideoTracker(OpenCVVideoTrackerOptions options, ILogger<OpenCVVideoTracker> logger) :
-    OpenCVDetector<TrackingResult, TrackingDetection, OpenCVVideoTrackerOptions>(options, logger)
+    OpenCVDetector(options, logger)
 {
+    /// <summary>Gets the strongly typed tracker options.</summary>
+    public new OpenCVVideoTrackerOptions Options => (OpenCVVideoTrackerOptions)base.Options;
+
     /// <summary>
     /// The template image of the tracked object. This field is initialized when the tracker is first set up with an initial region and is used for matching in subsequent frames to locate the object. It is updated only when the tracker is re-initialized or reset.
     /// </summary>
@@ -81,10 +84,7 @@ public class OpenCVVideoTracker(OpenCVVideoTrackerOptions options, ILogger<OpenC
     }
 
     /// <inheritdoc/>
-    protected override TrackingResult CreateEmptyResult(IImage image) => new(image);
-
-    /// <inheritdoc/>
-    protected override Task<TrackingResult> ProcessFrameAsync(
+    protected override Task<DetectionResult> ProcessFrameAsync(
         IImage originalImage,
         Mat image,
         CancellationToken cancellationToken = default)
@@ -103,7 +103,7 @@ public class OpenCVVideoTracker(OpenCVVideoTrackerOptions options, ILogger<OpenC
 
         if (searchRegion.Width < template.Width || searchRegion.Height < template.Height)
         {
-            return Task.FromResult(new TrackingResult(originalImage));
+            return Task.FromResult(new DetectionResult(originalImage));
         }
 
         using var searchWindow = new Mat(grayFrame, searchRegion);
@@ -114,7 +114,7 @@ public class OpenCVVideoTracker(OpenCVVideoTrackerOptions options, ILogger<OpenC
 
         if (maxScore < Options.MinimumScore)
         {
-            return Task.FromResult(new TrackingResult(originalImage));
+            return Task.FromResult(new DetectionResult(originalImage));
         }
 
         var trackedRegion = new VisionRect(
@@ -125,24 +125,30 @@ public class OpenCVVideoTracker(OpenCVVideoTrackerOptions options, ILogger<OpenC
 
         _lastKnownRegion = trackedRegion;
 
-        var detection = new TrackingDetection(trackedRegion);
-        return Task.FromResult(new TrackingResult(originalImage, detections: [detection]));
+        var detection = new Detection(trackedRegion) { Label = "Tracked object", Score = (float)maxScore };
+        return Task.FromResult(new DetectionResult(originalImage, detections: [detection]));
     }
 
     /// <inheritdoc/>
-    protected override void DisposeManaged()
+    protected override async ValueTask DisposeManagedAsync(CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         ResetTemplate();
-        base.DisposeManaged();
+        await base.DisposeManagedAsync(cancellationToken);
     }
 
     #region Private Helpers
+    /// <summary>Performs the reset template operation using the supplied arguments.</summary>
     private void ResetTemplate()
     {
         _template?.Dispose();
         _template = null;
     }
 
+    /// <summary>Performs the get search region operation using the supplied arguments.</summary>
+    /// <param name="frameSize">The frame size argument.</param>
+    /// <param name="region">The region argument.</param>
+    /// <returns>The operation result as OpenCvRect.</returns>
     private OpenCvRect GetSearchRegion(OpenCvSize frameSize, VisionRect region)
     {
         var padding = Math.Max(0, Options.SearchPadding);
@@ -154,8 +160,15 @@ public class OpenCVVideoTracker(OpenCVVideoTrackerOptions options, ILogger<OpenC
         return new OpenCvRect(x, y, Math.Max(0, right - x), Math.Max(0, bottom - y));
     }
 
+    /// <summary>Performs the to open cv rect operation using the supplied arguments.</summary>
+    /// <param name="rect">The rect argument.</param>
+    /// <returns>The operation result as OpenCvRect.</returns>
     private static OpenCvRect ToOpenCvRect(VisionRect rect) => new(rect.X, rect.Y, rect.Width, rect.Height);
 
+    /// <summary>Performs the validate region operation using the supplied arguments.</summary>
+    /// <param name="image">The image argument.</param>
+    /// <param name="region">The region argument.</param>
+    /// <param name="paramName">The param name argument.</param>
     private static void ValidateRegion(Mat image, VisionRect region, string paramName)
     {
         if (region.Width <= 0)
@@ -179,22 +192,9 @@ public class OpenCVVideoTracker(OpenCVVideoTrackerOptions options, ILogger<OpenC
         }
     }
 
-    private static Mat ToGrayscale(Mat image)
-    {
-        if (image.Channels() == 1)
-        {
-            return image.Clone();
-        }
-
-        var grayscale = new Mat();
-        var conversionCode = image.Channels() switch
-        {
-            4 => ColorConversionCodes.BGRA2GRAY,
-            _ => ColorConversionCodes.BGR2GRAY
-        };
-
-        Cv2.CvtColor(image, grayscale, conversionCode);
-        return grayscale;
-    }
+    /// <summary>Creates an owned grayscale frame using the shared image conversion.</summary>
+    /// <param name="image">The source image, whose lifetime remains with the caller.</param>
+    /// <returns>A grayscale image owned by the caller.</returns>
+    private static Mat ToGrayscale(Mat image) => OpenCVImageExtensions.ToGrayscale(image);
     #endregion
 }

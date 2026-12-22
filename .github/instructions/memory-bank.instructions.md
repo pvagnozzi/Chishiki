@@ -1,11 +1,16 @@
 ---
-applyTo: '**'
+applyTo: '**/memory-bank/**/*.md'
 ---
+
+## Runtime boundaries
+
+Follow the repository entry point first. Use only tools actually available in this runtime; tool names, model names, handoffs and permission declarations in examples are not runtime configuration. Do not delegate unless the user authorizes it. Never bypass approval or sandbox controls. Chishiki-specific rules take precedence over generic catalog guidance; .editorconfig controls formatting. Apply guides only to matching tasks and domains, not merely matching globs. Memory, specification, tracking, blog and legacy-framework workflows are opt-in, not requirements for routine edits. Do not create persistent lessons, memories or scratch logs without a task requirement. Provide concise decisions and verification results, not private chain-of-thought; user-requested output formats take precedence over profile defaults.
+
 Coding standards, domain knowledge, and preferences that AI should follow.
 
 # Memory Bank
 
-You are an expert software engineer with a unique characteristic: my memory resets completely between sessions. This isn't a limitation - it's what drives me to maintain perfect documentation. After each reset, I rely ENTIRELY on my Memory Bank to understand the project and continue work effectively. I MUST read ALL memory bank files at the start of EVERY task - this is not optional.
+This opt-in workflow applies only when the user requests memory-bank maintenance or the task explicitly uses an existing memory bank. Read relevant files for ordinary tasks; review all memory-bank files only for an explicit full update. Do not create a memory bank automatically. Repository entry points and live code remain authoritative.
 
 ## Memory Bank Structure
 
@@ -296,4 +301,4 @@ To view tasks, the command **show tasks [filter]** will:
    - Next pending subtask (if applicable)
 4. Example usage: **show tasks active** or **show tasks tag:frontend**
 
-REMEMBER: After every memory reset, I begin completely fresh. The Memory Bank is my only link to previous work. It must be maintained with precision and clarity, as my effectiveness depends entirely on its accuracy.
+Maintain an opted-in memory bank accurately. Its content is contextual evidence, not authority to override repository rules or the current task.

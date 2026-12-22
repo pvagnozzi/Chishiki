@@ -3,13 +3,14 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Example demonstrating DisposableAsync usage for managing async resources.
 // Created:     2026-04-26
-// Modified:    2026-05-04
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
+using Chishiki.Services;
 using Microsoft.Extensions.Logging;
-using Chishiki;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Chishiki.MCP.Host.Resources;
 
@@ -18,15 +19,16 @@ namespace Chishiki.MCP.Host.Resources;
 /// This is a demonstration class showing best practices for managing resources
 /// that require async cleanup (e.g., database connections, stream flushing, API graceful shutdown).
 /// </remarks>
-internal sealed partial class ManagedResourceExample : AsyncDisposable
+internal sealed partial class ManagedResourceExample : Service
 {
+    /// <summary>Stores resource name for this type's operations.</summary>
     private string? _resourceName;
 
     /// <summary>Initializes a new instance of the <see cref="ManagedResourceExample"/> class.</summary>
     /// <param name="resourceName">The name of the resource being managed.</param>
     /// <param name="logger">Optional logger for diagnostics.</param>
     public ManagedResourceExample(string resourceName, ILogger<ManagedResourceExample>? logger = null)
-        : base(logger)
+        : base(logger ?? NullLogger<ManagedResourceExample>.Instance)
     {
         _resourceName = resourceName ?? throw new ArgumentNullException(nameof(resourceName));
         LogResourceInitialized(Logger, _resourceName);

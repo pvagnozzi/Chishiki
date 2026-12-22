@@ -3,15 +3,16 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: OpenCV template-based recognizer for vehicle cardplate text.
 // Created:     2026-06-07
-// Modified:    2026-06-07
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
+using Chishiki.Services;
 using Chishiki.Vision.Abstraction;
-using Chishiki.Vision.Abstraction.Recognizers.Cardplages;
-using Chishiki.Vision.Common.Detectors.Cardplates;
+using Chishiki.Vision.Abstraction.Detectors;
+using Chishiki.Vision.Abstraction.Recognizers;
 using Microsoft.Extensions.Logging;
 using OpenCvSharp;
 using OpenCvRect = OpenCvSharp.Rect;
@@ -23,15 +24,16 @@ namespace Chishiki.Vision.OpenCV.Detectors.Cardplates;
 /// <param name="options">Recognizer configuration options.</param>
 /// <param name="logger">Logger used for diagnostics.</param>
 public partial class OpenCVTemplateCardplateRecognizer(OpenCVTemplateCardplateRecognizerOptions options, ILogger logger)
-    : CardplateRecognizer(options, logger)
+    : Service(logger), IRecognizer
 {
+    /// <summary>Stores templates for this type's operations.</summary>
     private readonly Dictionary<char, Mat> _templates = CreateTemplates(options);
 
-    /// <summary>Gets the strongly typed recognizer options.</summary>
-    public new OpenCVTemplateCardplateRecognizerOptions Options => (OpenCVTemplateCardplateRecognizerOptions)base.Options;
+    /// <summary>Gets the recognizer options.</summary>
+    public OpenCVTemplateCardplateRecognizerOptions Options { get; } = options;
 
     /// <inheritdoc/>
-    public override Task<CardplateRecognitionResult> RecognizeAsync(IImage image, CancellationToken cancellationToken = default)
+    public Task<Recognition> RecognizeAsync(IImage image, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         CheckDisposed();
@@ -39,11 +41,12 @@ public partial class OpenCVTemplateCardplateRecognizer(OpenCVTemplateCardplateRe
 
         try
         {
-            using var grayscale = image.ToMat().ToGrayscale();
+            using var source = image.ToMat();
+            using var grayscale = source.ToGrayscale();
             if (grayscale.Empty())
             {
                 LogEmptyCardplate(Logger);
-                return Task.FromResult(new CardplateRecognitionResult());
+                return Task.FromResult(CreateRecognition(image, null, 0.0f));
             }
 
             using var normalized = NormalizePlate(grayscale);
@@ -53,7 +56,7 @@ public partial class OpenCVTemplateCardplateRecognizer(OpenCVTemplateCardplateRe
             if (characterRegions.Count == 0)
             {
                 LogNoCharacterCandidates(Logger);
-                return Task.FromResult(new CardplateRecognitionResult());
+                return Task.FromResult(CreateRecognition(image, null, 0.0f));
             }
 
             var recognizedCharacters = new List<char>(characterRegions.Count);
@@ -75,18 +78,18 @@ public partial class OpenCVTemplateCardplateRecognizer(OpenCVTemplateCardplateRe
             if (recognizedCharacters.Count < Options.MinimumCharacters || recognizedCharacters.Count > Options.MaximumCharacters)
             {
                 LogRecognitionRejectedByLength(Logger, recognizedCharacters.Count);
-                return Task.FromResult(new CardplateRecognitionResult());
+                return Task.FromResult(CreateRecognition(image, null, 0.0f));
             }
 
             var averageScore = scores.Count == 0 ? 0.0f : scores.Average();
             if (averageScore < Options.MinimumRecognitionScore)
             {
                 LogRecognitionRejectedByScore(Logger, recognizedCharacters.Count, averageScore);
-                return Task.FromResult(new CardplateRecognitionResult());
+                return Task.FromResult(CreateRecognition(image, null, 0.0f));
             }
 
             LogRecognitionCompleted(Logger, recognizedCharacters.Count, averageScore);
-            return Task.FromResult(new CardplateRecognitionResult(new string(recognizedCharacters.ToArray()), averageScore));
+            return Task.FromResult(CreateRecognition(image, new string(recognizedCharacters.ToArray()), averageScore));
         }
         catch (OperationCanceledException)
         {
@@ -100,17 +103,34 @@ public partial class OpenCVTemplateCardplateRecognizer(OpenCVTemplateCardplateRe
     }
 
     /// <inheritdoc/>
-    protected override void DisposeManaged()
+    protected override async ValueTask DisposeManagedAsync(CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         foreach (var template in _templates.Values)
         {
             template.Dispose();
         }
 
-        base.DisposeManaged();
+        await base.DisposeManagedAsync(cancellationToken);
     }
 
     #region Private Helpers
+    /// <summary>Performs the create recognition operation using the supplied arguments.</summary>
+    /// <param name="image">The image argument.</param>
+    /// <param name="labelId">The label id argument.</param>
+    /// <param name="score">The score argument.</param>
+    /// <returns>The operation result as Recognition.</returns>
+    private static Recognition CreateRecognition(IImage image, string? labelId, float score)
+    {
+        using var imageMat = image.ToMat();
+        var detection = new Detection(
+            new Chishiki.Vision.Abstraction.Models.Rect(0, 0, imageMat.Width, imageMat.Height));
+        return new Recognition(detection, labelId, score, distance: labelId is null ? null : 0.0);
+    }
+
+    /// <summary>Performs the normalize plate operation using the supplied arguments.</summary>
+    /// <param name="grayscale">The grayscale argument.</param>
+    /// <returns>The operation result as Mat.</returns>
     private Mat NormalizePlate(Mat grayscale)
     {
         var normalizedHeight = Math.Max(1, Options.TargetHeight);
@@ -121,6 +141,9 @@ public partial class OpenCVTemplateCardplateRecognizer(OpenCVTemplateCardplateRe
         return normalized;
     }
 
+    /// <summary>Performs the binarize plate operation using the supplied arguments.</summary>
+    /// <param name="grayscale">The grayscale argument.</param>
+    /// <returns>The operation result as Mat.</returns>
     private Mat BinarizePlate(Mat grayscale)
     {
         var working = grayscale.Clone();
@@ -141,6 +164,9 @@ public partial class OpenCVTemplateCardplateRecognizer(OpenCVTemplateCardplateRe
         return working;
     }
 
+    /// <summary>Performs the extract character regions operation using the supplied arguments.</summary>
+    /// <param name="binary">The binary argument.</param>
+    /// <returns>The operation result as List&lt;OpenCvRect&gt;.</returns>
     private List<OpenCvRect> ExtractCharacterRegions(Mat binary)
     {
         Cv2.FindContours(binary, out var contours, out _, RetrievalModes.External, ContourApproximationModes.ApproxSimple);
@@ -166,6 +192,10 @@ public partial class OpenCVTemplateCardplateRecognizer(OpenCVTemplateCardplateRe
             .OrderBy(rect => rect.X)];
     }
 
+    /// <summary>Performs the match character operation using the supplied arguments.</summary>
+    /// <param name="binary">The binary argument.</param>
+    /// <param name="region">The region argument.</param>
+    /// <returns>The operation result as CharacterMatch.</returns>
     private CharacterMatch MatchCharacter(Mat binary, OpenCvRect region)
     {
         var paddedRegion = ExpandRect(region, binary.Width, binary.Height, Options.CharacterPadding);
@@ -192,6 +222,9 @@ public partial class OpenCVTemplateCardplateRecognizer(OpenCVTemplateCardplateRe
         return new CharacterMatch(bestCharacter, Math.Max(0.0f, bestScore));
     }
 
+    /// <summary>Performs the create templates operation using the supplied arguments.</summary>
+    /// <param name="options">The options argument.</param>
+    /// <returns>The operation result as Dictionary&lt;char, Mat&gt;.</returns>
     private static Dictionary<char, Mat> CreateTemplates(OpenCVTemplateCardplateRecognizerOptions options)
     {
         var templates = new Dictionary<char, Mat>();
@@ -211,6 +244,12 @@ public partial class OpenCVTemplateCardplateRecognizer(OpenCVTemplateCardplateRe
         return templates;
     }
 
+    /// <summary>Performs the expand rect operation using the supplied arguments.</summary>
+    /// <param name="rect">The rect argument.</param>
+    /// <param name="width">The width argument.</param>
+    /// <param name="height">The height argument.</param>
+    /// <param name="padding">The padding argument.</param>
+    /// <returns>The operation result as OpenCvRect.</returns>
     private static OpenCvRect ExpandRect(OpenCvRect rect, int width, int height, int padding)
     {
         var x = Math.Max(0, rect.X - padding);
@@ -220,8 +259,14 @@ public partial class OpenCVTemplateCardplateRecognizer(OpenCVTemplateCardplateRe
         return new OpenCvRect(x, y, Math.Max(1, right - x), Math.Max(1, bottom - y));
     }
 
+    /// <summary>Performs the ensure odd kernel operation using the supplied arguments.</summary>
+    /// <param name="size">The size argument.</param>
+    /// <returns>The operation result as int.</returns>
     private static int EnsureOddKernel(int size) => size <= 1 ? 1 : size % 2 == 0 ? size + 1 : size;
 
+    /// <summary>Defines the character match contract and implementation members.</summary>
+    /// <param name="Character">The character argument.</param>
+    /// <param name="Score">The score argument.</param>
     private readonly record struct CharacterMatch(char Character, float Score);
     #endregion
 

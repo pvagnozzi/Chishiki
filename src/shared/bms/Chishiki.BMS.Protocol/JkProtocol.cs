@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Frame encoder/decoder for the Jikong (JKBMS) BMS protocol.
 // Created:     2026-07-14
-// Modified:    2026-08-10
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -47,6 +47,7 @@ public static class JkProtocol
 
     /// <summary>Total size of the frame header in bytes (2 start + 2 len + 4 terminal + 1 cmd + 1 src + 1 type).</summary>
     public const int HeaderSize = 11;  // 2 start + 2 len + 4 terminal + 1 cmd + 1 src + 1 type
+    /// <summary>Stores trailer size for this type's operations.</summary>
     private const int TrailerSize = 9;  // 4 recNo + 1 end + 4 checksum
 
     #endregion

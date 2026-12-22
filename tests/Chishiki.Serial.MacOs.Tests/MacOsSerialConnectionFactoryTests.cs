@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Tests for MacOsSerialConnectionFactory.
 // Created:     2026-07-14
-// Modified:    2026-08-10
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -24,6 +24,7 @@ namespace Chishiki.Serial.MacOs.Tests;
 [TestFixture]
 public sealed class MacOsSerialConnectionFactoryTests
 {
+    /// <summary>Verifies the expected behavior for the “Create Connection Returns Closed Connection With Correct Options” scenario.</summary>
     [Test]
     public void CreateConnectionReturnsClosedConnectionWithCorrectOptions()
     {
@@ -36,6 +37,7 @@ public sealed class MacOsSerialConnectionFactoryTests
         Assert.That(connection.IsOpen, Is.False);
     }
 
+    /// <summary>Verifies the expected behavior for the “Create Connection With Unsupported Parity Throws” scenario.</summary>
     [Test]
     public void CreateConnectionWithUnsupportedParityThrows()
     {
@@ -48,6 +50,7 @@ public sealed class MacOsSerialConnectionFactoryTests
                   .With.Property("ParamName").EqualTo("options"));
     }
 
+    /// <summary>Verifies the expected behavior for the “Create Connection With Null Port Name Throws” scenario.</summary>
     [Test]
     public void CreateConnectionWithNullPortNameThrows()
     {
@@ -59,6 +62,7 @@ public sealed class MacOsSerialConnectionFactoryTests
             Throws.InstanceOf<ArgumentException>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Constructor With Null Logger Factory Throws” scenario.</summary>
     [Test]
     public void ConstructorWithNullLoggerFactoryThrows()
     {
@@ -67,6 +71,7 @@ public sealed class MacOsSerialConnectionFactoryTests
             Throws.TypeOf<ArgumentNullException>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Get Available Ports Returns Deduplicted Sorted List” scenario.</summary>
     [Test]
     [SupportedOSPlatform("macos")]
     public void GetAvailablePortsReturnsDeduplictedSortedList()
@@ -80,6 +85,7 @@ public sealed class MacOsSerialConnectionFactoryTests
         Assert.That(ports, Is.Unique);
     }
 
+    /// <summary>Verifies the expected behavior for the “Get Available Ports Returns Non Null On Non Mac Os” scenario.</summary>
     [Test]
     public void GetAvailablePortsReturnsNonNullOnNonMacOs()
     {
@@ -91,6 +97,7 @@ public sealed class MacOsSerialConnectionFactoryTests
         Assert.That(ports, Is.Not.Null);
     }
 
+    /// <summary>Verifies the expected behavior for the “Add Mac Os Serial Registers Factory In DI” scenario.</summary>
     [Test]
     public void AddMacOsSerialRegistersFactoryInDI()
     {
@@ -105,6 +112,7 @@ public sealed class MacOsSerialConnectionFactoryTests
         Assert.That(factory, Is.InstanceOf<MacOsSerialConnectionFactory>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Add Mac Os Serial Is Idempotent” scenario.</summary>
     [Test]
     public void AddMacOsSerialIsIdempotent()
     {
@@ -119,6 +127,7 @@ public sealed class MacOsSerialConnectionFactoryTests
         Assert.That(factories, Has.Count.EqualTo(1));
     }
 
+    /// <summary>Verifies the expected behavior for the “Create Connection Returns Mac Os Unix Serial Port Connection Instance” scenario.</summary>
     [Test]
     public void CreateConnectionReturnsMacOsUnixSerialPortConnectionInstance()
     {

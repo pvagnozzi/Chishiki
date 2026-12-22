@@ -1,0 +1,5 @@
+{
+  "appHost": {
+    "path": "src/infrastructure/aspire/Chishiki.Infrastructure.Aspire.AppHost/Chishiki.Infrastructure.Aspire.AppHost.csproj"
+  }
+}

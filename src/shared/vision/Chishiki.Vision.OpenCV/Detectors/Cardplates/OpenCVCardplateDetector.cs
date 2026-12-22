@@ -3,32 +3,36 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: OpenCV-based detector for vehicle cardplates with optional text recognition.
 // Created:     2026-06-07
-// Modified:    2026-06-07
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
 using Chishiki.Vision.Abstraction;
+using Chishiki.Vision.Abstraction.Detectors;
 using Chishiki.Vision.Abstraction.Detectors.Cardplates;
 using Microsoft.Extensions.Logging;
 using OpenCvSharp;
-using VisionRect = Chishiki.Vision.Abstraction.Models.Rect;
 using OpenCvRect = OpenCvSharp.Rect;
-using Chishiki.Vision.Abstraction.Recognizers.Cardplages;
-
+using VisionRect = Chishiki.Vision.Abstraction.Models.Rect;
 
 namespace Chishiki.Vision.OpenCV.Detectors.Cardplates;
 
 /// <summary>Detects vehicle cardplates in frames by combining OpenCV contour filtering with an optional text recognition step.</summary>
-/// <remarks>Initializes a new <see cref="OpenCVCardplateDetector"/> with the supplied options, recognizer, and logger.</remarks>
-/// <param name="options">Detector configuration options.</param>
-/// <param name="logger">Logger used for diagnostics.</param>
-public partial class OpenCVCardplateDetector : OpenCVDetector<CardplateDetectionResult, CardplateDetection, OpenCVCardplateDetectorOptions>, ICardplateDetector
+/// <remarks>Concrete implementations provide the cardplate recognition behavior.</remarks>
+public partial class OpenCVCardplateDetector : OpenCVDetector, ICardplateDetector
 {
+    /// <summary>Stores close kernel for this type's operations.</summary>
     private readonly Mat _closeKernel;
 
-    private OpenCVCardplateDetector(OpenCVCardplateDetectorOptions options, ILogger<OpenCVCardplateDetector> logger)
+    /// <summary>Gets the strongly typed cardplate detector options.</summary>
+    public new OpenCVCardplateDetectorOptions Options => (OpenCVCardplateDetectorOptions)base.Options;
+
+    /// <summary>Initializes the cardplate detector with the supplied options and logger.</summary>
+    /// <param name="options">The detector configuration options.</param>
+    /// <param name="logger">The logger used for diagnostics.</param>
+    protected OpenCVCardplateDetector(OpenCVCardplateDetectorOptions options, ILogger<OpenCVCardplateDetector> logger)
         : base(options, logger)
     {
         _closeKernel = Cv2.GetStructuringElement(MorphShapes.Rect, new Size(Math.Max(1, options.MorphologyKernelWidth), Math.Max(1, options.MorphologyKernelHeight)));
@@ -39,10 +43,7 @@ public partial class OpenCVCardplateDetector : OpenCVDetector<CardplateDetection
     public override void Reset() => CheckDisposed();
 
     /// <inheritdoc/>
-    protected override CardplateDetectionResult CreateEmptyResult(IImage image) => new(image);
-
-    /// <inheritdoc/>
-    protected override Task<CardplateDetectionResult> ProcessFrameAsync(IImage originalImage, Mat image, CancellationToken cancellationToken = default)
+    protected override Task<DetectionResult> ProcessFrameAsync(IImage originalImage, Mat image, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         CheckDisposed();
@@ -79,18 +80,21 @@ public partial class OpenCVCardplateDetector : OpenCVDetector<CardplateDetection
 
             LogCandidatesAccepted(Logger, candidates.Count);
 
-            var detections = new List<CardplateDetection>(candidates.Count);
+            var detections = new List<Detection>(candidates.Count);
             foreach (var candidate in candidates)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                detections.Add(new CardplateDetection(
+                detections.Add(new Detection(
                     new VisionRect(candidate.Region.X, candidate.Region.Y, candidate.Region.Width, candidate.Region.Height),
-                    candidate.DetectionScore));
+                    candidate.DetectionScore,
+                    candidate.Area)
+                {
+                    Label = "Cardplate"
+                });
             }
 
-            var recognizedCount = detections.Count(static detection => detection.HasRecognition);
-            LogDetectionCompleted(Logger, detections.Count, recognizedCount);
-            return Task.FromResult(new CardplateDetectionResult(originalImage, detections: detections));
+            LogDetectionCompleted(Logger, detections.Count, 0);
+            return Task.FromResult(new DetectionResult(originalImage, detections: detections));
         }
         catch (OperationCanceledException)
         {
@@ -104,36 +108,18 @@ public partial class OpenCVCardplateDetector : OpenCVDetector<CardplateDetection
     }
 
     /// <inheritdoc/>
-    protected override Mat DrawDetection(Mat image, CardplateDetection detection, Scalar color)
+    protected override async ValueTask DisposeManagedAsync(CancellationToken cancellationToken = default)
     {
-        image = base.DrawDetection(image, detection, color);
-        if (!detection.HasRecognition)
-        {
-            return image;
-        }
-
-        var textOriginY = detection.Rect.Y > 16 ? detection.Rect.Y - 6 : detection.Rect.Y + detection.Rect.Height + 16;
-        Cv2.PutText(
-            image,
-            detection.RecognizedText!,
-            new Point(detection.Rect.X, textOriginY),
-            HersheyFonts.HersheySimplex,
-            0.55,
-            color,
-            Math.Max(1, Options.HighlightThickness - 1),
-            LineTypes.AntiAlias);
-
-        return image;
-    }
-
-    /// <inheritdoc/>
-    protected override void DisposeManaged()
-    {
+        cancellationToken.ThrowIfCancellationRequested();
         _closeKernel.Dispose();
-        base.DisposeManaged();
+        await base.DisposeManagedAsync(cancellationToken);
     }
 
     #region Private Helpers
+    /// <summary>Performs the create candidate operation using the supplied arguments.</summary>
+    /// <param name="contour">The contour argument.</param>
+    /// <param name="imageSize">The image size argument.</param>
+    /// <returns>The operation result as CandidateDetection?.</returns>
     private CandidateDetection? CreateCandidate(Point[] contour, Size imageSize)
     {
         var area = Cv2.ContourArea(contour);
@@ -164,6 +150,10 @@ public partial class OpenCVCardplateDetector : OpenCVDetector<CardplateDetection
         return new CandidateDetection(paddedRect, area, aspectRatio.CalculateDetectionScore(rectangularity));
     }
 
+    /// <summary>Defines the candidate detection contract and implementation members.</summary>
+    /// <param name="Region">The region argument.</param>
+    /// <param name="Area">The area argument.</param>
+    /// <param name="DetectionScore">The detection score argument.</param>
     private readonly record struct CandidateDetection(OpenCvRect Region, double Area, float DetectionScore);
     #endregion
 

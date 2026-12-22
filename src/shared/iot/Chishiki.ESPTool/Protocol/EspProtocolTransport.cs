@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Implements framed ROM bootloader command transport over ISerialConnection.
 // Created:     2026-06-09
-// Modified:    2026-06-09
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -17,10 +17,14 @@ namespace Chishiki.ESPTool.Protocol;
 /// <summary>Provides framed ROM bootloader command transport over <see cref="ISerialConnection"/>.</summary>
 internal sealed class EspProtocolTransport(ISerialConnection connection, int statusLength)
 {
+    /// <summary>Stores request direction for this type's operations.</summary>
     private const byte RequestDirection = 0x00;
+    /// <summary>Stores response direction for this type's operations.</summary>
     private const byte ResponseDirection = 0x01;
 
+    /// <summary>Stores connection for this type's operations.</summary>
     private readonly ISerialConnection _connection = connection ?? throw new ArgumentNullException(nameof(connection));
+    /// <summary>Stores status length for this type's operations.</summary>
     private readonly int _statusLength = statusLength > 0 ? statusLength : throw new ArgumentOutOfRangeException(nameof(statusLength));
 
     /// <summary>Sends a command and waits for the matching response.</summary>

@@ -1,91 +1,168 @@
 {
-    "version": "2.0.0",
-    "tasks": [
-        {
-            "label": "Build: Chishiki Solution",
-            "type": "process",
-            "command": "dotnet",
-            "args": ["build", "${workspaceFolder}\\Chishiki.slnx"],
-            "group": { "kind": "build", "isDefault": true },
-            "problemMatcher": "$msCompile",
-            "presentation": { "reveal": "always", "panel": "shared" }
-        },
-        {
-            "label": "Test: Chishiki Full Suite",
-            "type": "process",
-            "command": "dotnet",
-            "args": [
-                "test",
-                "${workspaceFolder}\\Chishiki.slnx",
-                "--logger",
-                "console;verbosity=normal"
-            ],
-            "group": { "kind": "test", "isDefault": true },
-            "problemMatcher": "$msCompile",
-            "presentation": { "reveal": "always", "panel": "shared" }
-        },
-        {
-            "label": "Test: With Coverage",
-            "type": "process",
-            "command": "dotnet",
-            "args": [
-                "test",
-                "${workspaceFolder}\\Chishiki.slnx",
-                "--collect:XPlat Code Coverage"
-            ],
-            "group": "test",
-            "problemMatcher": "$msCompile"
-        },
-        {
-            "label": "Run: MCP Host Standalone",
-            "type": "process",
-            "command": "dotnet",
-            "args": [
-                "run",
-                "--project",
-                "${workspaceFolder}\\src\\mcp\\Chishiki.MCP.Host\\Chishiki.MCP.Host.csproj"
-            ],
-            "group": "none",
-            "isBackground": true,
-            "problemMatcher": {
-                "pattern": { "regexp": "." },
-                "background": {
-                    "activeOnStart": true,
-                    "beginsPattern": "Building\\.\\.\\.",
-                    "endsPattern": "Now listening on"
-                }
-            },
-            "presentation": { "reveal": "always", "panel": "shared" }
-        },
-        {
-            "label": "Run: Full Stack via Aspire",
-            "type": "process",
-            "command": "dotnet",
-            "args": [
-                "run",
-                "--project",
-                "${workspaceFolder}\\src\\infrastructure\\aspire\\Chishiki.Infrastructure.Aspire.AppHost\\Chishiki.Infrastructure.Aspire.AppHost.csproj"
-            ],
-            "group": "none",
-            "isBackground": true,
-            "problemMatcher": {
-                "pattern": { "regexp": "." },
-                "background": {
-                    "activeOnStart": true,
-                    "beginsPattern": "Building\\.\\.\\.",
-                    "endsPattern": "Aspire Dashboard:"
-                }
-            },
-            "presentation": { "reveal": "always", "panel": "shared" }
-        },
-        {
-            "label": "Clean: Solution",
-            "type": "process",
-            "command": "dotnet",
-            "args": ["clean", "${workspaceFolder}\\Chishiki.slnx"],
-            "group": "none",
-            "problemMatcher": "$msCompile",
-            "presentation": { "reveal": "always", "panel": "shared" }
-        }
-    ]
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}"
+  },
+  "tasks": [
+    {
+      "label": "Restore: Chishiki Solution",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["restore", "Chishiki.slnx"],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Build: Chishiki Solution",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "Chishiki.slnx", "--configuration", "Debug"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Rebuild: Chishiki Solution",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "Chishiki.slnx", "--configuration", "Debug", "-t:Rebuild"],
+      "group": "build",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Build: MCP Host",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "src\\mcp\\Chishiki.MCP.Host\\Chishiki.MCP.Host.csproj"],
+      "linux": {
+        "args": ["build", "src/mcp/Chishiki.MCP.Host/Chishiki.MCP.Host.csproj"]
+      },
+      "osx": {
+        "args": ["build", "src/mcp/Chishiki.MCP.Host/Chishiki.MCP.Host.csproj"]
+      },
+      "group": "build",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Build: Aspire AppHost",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "src\\infrastructure\\aspire\\Chishiki.Infrastructure.Aspire.AppHost\\Chishiki.Infrastructure.Aspire.AppHost.csproj"
+      ],
+      "linux": {
+        "args": [
+          "build",
+          "src/infrastructure/aspire/Chishiki.Infrastructure.Aspire.AppHost/Chishiki.Infrastructure.Aspire.AppHost.csproj"
+        ]
+      },
+      "osx": {
+        "args": [
+          "build",
+          "src/infrastructure/aspire/Chishiki.Infrastructure.Aspire.AppHost/Chishiki.Infrastructure.Aspire.AppHost.csproj"
+        ]
+      },
+      "group": "build",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Test: Chishiki Full Suite",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["test", "Chishiki.slnx", "--logger", "console;verbosity=normal"],
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Test: With Coverage",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "test",
+        "Chishiki.slnx",
+        "--collect:XPlat Code Coverage",
+        "--results-directory",
+        "TestResults"
+      ],
+      "group": "test",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Run: MCP Host Standalone",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "src\\mcp\\Chishiki.MCP.Host\\Chishiki.MCP.Host.csproj",
+        "--launch-profile",
+        "http"
+      ],
+      "linux": {
+        "args": [
+          "run",
+          "--project",
+          "src/mcp/Chishiki.MCP.Host/Chishiki.MCP.Host.csproj",
+          "--launch-profile",
+          "http"
+        ]
+      },
+      "osx": {
+        "args": [
+          "run",
+          "--project",
+          "src/mcp/Chishiki.MCP.Host/Chishiki.MCP.Host.csproj",
+          "--launch-profile",
+          "http"
+        ]
+      },
+      "problemMatcher": "$msCompile",
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Run: Full Stack via Aspire",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "src\\infrastructure\\aspire\\Chishiki.Infrastructure.Aspire.AppHost\\Chishiki.Infrastructure.Aspire.AppHost.csproj",
+        "--launch-profile",
+        "http"
+      ],
+      "linux": {
+        "args": [
+          "run",
+          "--project",
+          "src/infrastructure/aspire/Chishiki.Infrastructure.Aspire.AppHost/Chishiki.Infrastructure.Aspire.AppHost.csproj",
+          "--launch-profile",
+          "http"
+        ]
+      },
+      "osx": {
+        "args": [
+          "run",
+          "--project",
+          "src/infrastructure/aspire/Chishiki.Infrastructure.Aspire.AppHost/Chishiki.Infrastructure.Aspire.AppHost.csproj",
+          "--launch-profile",
+          "http"
+        ]
+      },
+      "problemMatcher": "$msCompile",
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Clean: Solution",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["clean", "Chishiki.slnx"],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Format: Verify Solution",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["format", "Chishiki.slnx", "--verify-no-changes"],
+      "problemMatcher": "$msCompile"
+    }
+  ]
 }

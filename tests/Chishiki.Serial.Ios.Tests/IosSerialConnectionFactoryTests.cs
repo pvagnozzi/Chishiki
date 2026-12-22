@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Tests for IosSerialConnectionFactory (requires iOS device or simulator).
 // Created:     2026-07-14
-// Modified:    2026-07-16
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -26,6 +26,7 @@ namespace Chishiki.Serial.Ios.Tests;
 [SupportedOSPlatform("ios")]
 public sealed class IosSerialConnectionFactoryTests
 {
+    /// <summary>Verifies that a null logger factory is rejected.</summary>
     [Test]
     public void ConstructorWithNullLoggerFactoryThrows()
     {
@@ -34,6 +35,7 @@ public sealed class IosSerialConnectionFactoryTests
             Throws.TypeOf<ArgumentNullException>());
     }
 
+    /// <summary>Verifies that available ports are returned as a non-null list.</summary>
     [Test]
     public void GetAvailablePortsReturnsNonNullList()
     {
@@ -45,6 +47,7 @@ public sealed class IosSerialConnectionFactoryTests
         Assert.That(ports, Is.Not.Null);
     }
 
+    /// <summary>Verifies that a null port name is rejected.</summary>
     [Test]
     public void CreateConnectionWithNullPortNameThrows()
     {
@@ -56,6 +59,7 @@ public sealed class IosSerialConnectionFactoryTests
             Throws.InstanceOf<ArgumentException>());
     }
 
+    /// <summary>Verifies that null connection options are rejected.</summary>
     [Test]
     public void CreateConnectionWithNullOptionsThrows()
     {
@@ -66,6 +70,7 @@ public sealed class IosSerialConnectionFactoryTests
             Throws.TypeOf<ArgumentNullException>());
     }
 
+    /// <summary>Verifies that a new connection is closed and retains its options.</summary>
     [Test]
     public void CreateConnectionReturnsClosedInstance()
     {
@@ -78,6 +83,7 @@ public sealed class IosSerialConnectionFactoryTests
         Assert.That(connection.Options, Is.SameAs(options));
     }
 
+    /// <summary>Verifies that unsupported hardware signals remain inactive.</summary>
     [Test]
     public void IosConnectionDoesNotSupportHardwareSignals()
     {
@@ -96,6 +102,7 @@ public sealed class IosSerialConnectionFactoryTests
         });
     }
 
+    /// <summary>Verifies that dependency injection registers the iOS factory.</summary>
     [Test]
     public void AddIosSerialRegistersFactoryInDI()
     {
@@ -110,6 +117,7 @@ public sealed class IosSerialConnectionFactoryTests
         Assert.That(factory, Is.InstanceOf<IosSerialConnectionFactory>());
     }
 
+    /// <summary>Verifies that repeated iOS registration does not duplicate the factory.</summary>
     [Test]
     public void AddIosSerialIsIdempotent()
     {
@@ -124,6 +132,7 @@ public sealed class IosSerialConnectionFactoryTests
         Assert.That(factories, Has.Count.EqualTo(1));
     }
 
+    /// <summary>Verifies that opening a connection without an accessory fails.</summary>
     [Test]
     public void OpenWithNoConnectedAccessoryThrowsInvalidOperationException()
     {

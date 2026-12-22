@@ -1,171 +1,159 @@
 // -----------------------------------------------------------------------------
 // File:        SeplosProtocol.cs
 // Author:      Piergiorgio Vagnozzi
-// Description: Frame encoder/decoder for the Seplos BMS RS485 protocol.
+// Description: Frame encoder and decoder for Seplos v2 RS485 ASCII communication.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
+using System.Text;
 using Chishiki.BMS.Abstractions;
 
 namespace Chishiki.BMS.Protocol;
 
-/// <summary>
-/// Encoder and decoder for the Seplos BMS binary RS485 protocol.
-/// Frame: <c>[SOI=0x7E][VER=0x10][ADR][CID1][CID2][LENGTH_hi][LENGTH_lo][INFO…][CHKSUM_hi][CHKSUM_lo][EOI=0x0D]</c>
-/// The checksum and LENID encoding follow the same pattern as <see cref="PylontechProtocol"/>.
-/// </summary>
+/// <summary>Encodes and decodes Seplos v2 RS485 ASCII frames.</summary>
 public static class SeplosProtocol
 {
-    #region Constants
-
     /// <summary>Start-of-frame byte.</summary>
     public const byte Soi = 0x7E;
-
     /// <summary>End-of-frame byte.</summary>
     public const byte Eoi = 0x0D;
-
-    /// <summary>Protocol version (Seplos v1.0 = 0x10).</summary>
-    public const byte Ver = 0x10;
-
-    /// <summary>CID1 used for read commands.</summary>
+    /// <summary>Protocol version 2.0.</summary>
+    public const byte Ver = 0x20;
+    /// <summary>Battery device category.</summary>
     public const byte Cid1Read = 0x46;
-
-    /// <summary>CID2: Get telemetry data (voltages, current, temperatures, SOC).</summary>
+    /// <summary>Telemetry command.</summary>
     public const byte Cid2GetTelemetry = 0x42;
-
-    /// <summary>CID2: Get alarm information.</summary>
+    /// <summary>Alarm information command.</summary>
     public const byte Cid2GetAlarmInfo = 0x44;
-
-    /// <summary>CID2: Get telemetry parameters (charge/discharge limits).</summary>
+    /// <summary>Telemetry parameters command.</summary>
     public const byte Cid2GetTeleParam = 0x47;
-
-    /// <summary>CID2: Set MOSFET state (write command).</summary>
+    /// <summary>Legacy MOSFET command identifier, not supported by the v2 implementation.</summary>
     public const byte Cid2SetMosfet = 0x9B;
-
-    /// <summary>RTN code for success.</summary>
+    /// <summary>Successful response status.</summary>
     public const byte RtnOk = 0x00;
 
-    #endregion
-
-    #region Frame Building
-
-    /// <summary>Builds a Seplos request frame.</summary>
-    /// <param name="address">Bus address (0x00 for single device).</param>
-    /// <param name="cid1">Category ID 1.</param>
-    /// <param name="cid2">Category ID 2 / command.</param>
-    /// <param name="info">Optional INFO payload.</param>
-    /// <returns>Complete frame including SOI and EOI.</returns>
+    /// <summary>Builds a Seplos v2 frame with ASCII-encoded fields.</summary>
+    /// <param name="address">Device address.</param>
+    /// <param name="cid1">Device category.</param>
+    /// <param name="cid2">Request command or response status.</param>
+    /// <param name="info">Binary INFO payload to encode as ASCII hexadecimal.</param>
+    /// <returns>The complete frame.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The INFO payload exceeds the protocol length limit.</exception>
     public static byte[] BuildRequest(byte address, byte cid1, byte cid2, byte[]? info = null)
     {
         info ??= [];
-        var lenId = BmsChecksum.PylontechLenId(info.Length);
-        var frame = new byte[7 + info.Length + 3]; // header(7) + info + trailer(3)
+        if (info.Length > 0x0FFF / 2)
+        {
+            throw new ArgumentOutOfRangeException(nameof(info));
+        }
 
-        frame[0] = Soi;
-        frame[1] = Ver;
-        frame[2] = address;
-        frame[3] = cid1;
-        frame[4] = cid2;
-        frame[5] = (byte)(lenId >> 8);
-        frame[6] = (byte)(lenId & 0xFF);
-
-        info.CopyTo(frame.AsSpan(7));
-
-        var chk = BmsChecksum.Pylontech(frame.AsSpan(1, 6 + info.Length));
-        frame[^3] = (byte)(chk >> 8);
-        frame[^2] = (byte)(chk & 0xFF);
-        frame[^1] = Eoi;
-
-        return frame;
+        var length = BmsChecksum.PylontechLenId(info.Length * 2);
+        var body = $"{Ver:X2}{address:X2}{cid1:X2}{cid2:X2}{length:X4}{Convert.ToHexString(info)}";
+        var checksum = BmsChecksum.Pylontech(Encoding.ASCII.GetBytes(body));
+        return Encoding.ASCII.GetBytes($"~{body}{checksum:X4}\r");
     }
 
-    #endregion
-
-    #region Frame Parsing
-
-    /// <summary>
-    /// Validates a Seplos response frame and returns the INFO payload.
-    /// </summary>
-    /// <param name="frame">Raw bytes received from the BMS.</param>
-    /// <param name="expectedCid2">Expected CID2 byte.</param>
-    /// <returns>INFO bytes (after RTN code).</returns>
-    /// <exception cref="BmsException">Thrown on framing or checksum errors.</exception>
-    public static byte[] UnwrapResponse(ReadOnlySpan<byte> frame, byte expectedCid2)
+    /// <summary>Validates a response and returns its decoded INFO payload.</summary>
+    /// <param name="frame">Received frame.</param>
+    /// <param name="expectedCid2">Original command; v2 responses contain a status rather than a command echo.</param>
+    /// <param name="expectedAddress">Expected device address, when known.</param>
+    /// <returns>The decoded INFO payload.</returns>
+    /// <exception cref="BmsException">The frame is malformed or reports an error.</exception>
+    public static byte[] UnwrapResponse(ReadOnlySpan<byte> frame, byte expectedCid2, byte? expectedAddress = null)
     {
-        if (frame.Length < 8)
+        _ = expectedCid2;
+        var (address, status, info) = ParseFrame(frame);
+        if (expectedAddress.HasValue && address != expectedAddress.Value)
         {
-            throw new BmsException(BmsProtocol.Seplos,
-                $"Seplos response too short ({frame.Length} bytes).");
+            throw new BmsException(BmsProtocol.Seplos, "Seplos response address does not match the request.");
+        }
+        if (status != RtnOk)
+        {
+            throw new BmsException(BmsProtocol.Seplos, $"Seplos BMS returned error code 0x{status:X2}.");
         }
 
-        if (frame[0] != Soi || frame[^1] != Eoi)
-        {
-            throw new BmsException(BmsProtocol.Seplos,
-                "Seplos response missing SOI/EOI delimiters.");
-        }
-
-        if (frame[4] != expectedCid2)
-        {
-            throw new BmsException(BmsProtocol.Seplos,
-                $"Seplos CID2 mismatch: expected 0x{expectedCid2:X2}, got 0x{frame[4]:X2}.");
-        }
-
-        var infoLen = ((frame[5] << 8) | frame[6]) & 0x0FFF;
-        var chkInput = frame[1..(7 + infoLen)];
-        var expectedChk = BmsChecksum.Pylontech(chkInput);
-        var actualChk = (ushort)((frame[^3] << 8) | frame[^2]);
-
-        if (expectedChk != actualChk)
-        {
-            throw new BmsException(BmsProtocol.Seplos,
-                $"Seplos response checksum mismatch: expected 0x{expectedChk:X4}, got 0x{actualChk:X4}.");
-        }
-
-        if (infoLen < 1)
-        {
-            return [];
-        }
-
-        if (frame[7] != RtnOk)
-        {
-            throw new BmsException(BmsProtocol.Seplos,
-                $"Seplos BMS returned error code 0x{frame[7]:X2}.");
-        }
-
-        return frame[8..(7 + infoLen)].ToArray();
+        return info;
     }
 
-    #endregion
+    /// <summary>Validates a request frame and returns its address, command, and decoded INFO.</summary>
+    /// <param name="frame">Received request frame.</param>
+    /// <returns>The address, command, and INFO payload.</returns>
+    /// <exception cref="BmsException">The frame is malformed.</exception>
+    public static (byte Address, byte Command, byte[] Info) UnwrapRequest(ReadOnlySpan<byte> frame) =>
+        ParseFrame(frame);
 
-    #region Value Decoders
+    /// <summary>Validates and decodes an ASCII frame.</summary>
+    private static (byte Address, byte Command, byte[] Info) ParseFrame(ReadOnlySpan<byte> frame)
+    {
+        if (frame.Length < 18 || frame[0] != Soi || frame[^1] != Eoi || (frame.Length & 1) != 0)
+        {
+            throw new BmsException(BmsProtocol.Seplos, "Seplos frame has invalid delimiters or length.");
+        }
 
-    /// <summary>Decodes Seplos cell voltage: mV big-endian → volts.</summary>
-    public static float ReadCellVoltage(byte hi, byte lo) =>
-        (float)((hi << 8) | lo) / 1000f;
+        byte[] fields;
+        try
+        {
+            fields = Convert.FromHexString(Encoding.ASCII.GetString(frame[1..^1]));
+        }
+        catch (FormatException ex)
+        {
+            throw new BmsException(BmsProtocol.Seplos, "Seplos frame contains invalid hexadecimal data.", ex);
+        }
 
-    /// <summary>Decodes Seplos pack voltage (10 mV/LSB): → volts.</summary>
-    public static float ReadPackVoltage(byte hi, byte lo) =>
-        (float)((hi << 8) | lo) / 100f;
+        if (fields[0] != Ver || fields[2] != Cid1Read)
+        {
+            throw new BmsException(BmsProtocol.Seplos, "Seplos frame has an unsupported version or device category.");
+        }
 
-    /// <summary>Decodes Seplos current (signed 16-bit, 10 mA/LSB, offset 30000): → amperes.</summary>
-    public static float ReadCurrent(byte hi, byte lo) =>
-        ((hi << 8) | lo - 30000) / 100f;
+        var length = (ushort)((fields[4] << 8) | fields[5]);
+        var infoLength = length & 0x0FFF;
+        if (length != BmsChecksum.PylontechLenId(infoLength) || (infoLength & 1) != 0 ||
+            frame.Length != 18 + infoLength)
+        {
+            throw new BmsException(BmsProtocol.Seplos, "Seplos frame length or length checksum is invalid.");
+        }
 
-    /// <summary>Decodes Seplos SOC (unit: 0.01%): → 0.0–1.0.</summary>
-    public static float ReadSoc(byte hi, byte lo) =>
-        (float)((hi << 8) | lo) / 10000f;
+        var checksum = (ushort)((fields[^2] << 8) | fields[^1]);
+        if (checksum != BmsChecksum.Pylontech(frame[1..^5]))
+        {
+            throw new BmsException(BmsProtocol.Seplos, "Seplos frame checksum is invalid.");
+        }
 
-    /// <summary>Decodes Seplos temperature (0.1 K, offset 2731.5 K): → °C.</summary>
-    public static float ReadTemperature(byte hi, byte lo) =>
-        (float)((hi << 8) | lo) / 10f - 273.15f;
+        return (fields[1], fields[3], fields[6..^2]);
+    }
 
-    /// <summary>Decodes Seplos capacity (10 mAh/LSB): → Ah.</summary>
-    public static float ReadCapacity(byte hi, byte lo) =>
-        (float)((hi << 8) | lo) / 100f;
-
-    #endregion
+    /// <summary>Decodes cell voltage in volts.</summary>
+    /// <param name="hi">The high byte.</param>
+    /// <param name="lo">The low byte.</param>
+    /// <returns>The cell voltage in volts.</returns>
+    public static float ReadCellVoltage(byte hi, byte lo) => ((hi << 8) | lo) / 1000f;
+    /// <summary>Decodes pack voltage in volts.</summary>
+    /// <param name="hi">The high byte.</param>
+    /// <param name="lo">The low byte.</param>
+    /// <returns>The pack voltage in volts.</returns>
+    public static float ReadPackVoltage(byte hi, byte lo) => ((hi << 8) | lo) / 100f;
+    /// <summary>Decodes signed current in amperes.</summary>
+    /// <param name="hi">The high byte.</param>
+    /// <param name="lo">The low byte.</param>
+    /// <returns>The current in amperes.</returns>
+    public static float ReadCurrent(byte hi, byte lo) => (short)((hi << 8) | lo) / 100f;
+    /// <summary>Decodes state of charge as a fraction.</summary>
+    /// <param name="hi">The high byte.</param>
+    /// <param name="lo">The low byte.</param>
+    /// <returns>The state of charge as a fraction.</returns>
+    public static float ReadSoc(byte hi, byte lo) => ((hi << 8) | lo) / 1000f;
+    /// <summary>Decodes a temperature in degrees Celsius.</summary>
+    /// <param name="hi">The high byte.</param>
+    /// <param name="lo">The low byte.</param>
+    /// <returns>The temperature in degrees Celsius.</returns>
+    public static float ReadTemperature(byte hi, byte lo) => (((hi << 8) | lo) - 2731) / 10f;
+    /// <summary>Decodes capacity in ampere-hours.</summary>
+    /// <param name="hi">The high byte.</param>
+    /// <param name="lo">The low byte.</param>
+    /// <returns>The capacity in ampere-hours.</returns>
+    public static float ReadCapacity(byte hi, byte lo) => ((hi << 8) | lo) / 100f;
 }

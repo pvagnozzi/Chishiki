@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: OpenCV Mat-backed implementation of IImage for use in the vision pipeline.
 // Created:     2025-01-01
-// Modified:    2025-01-01
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -12,6 +12,8 @@
 using Chishiki.Vision.Abstraction;
 using Chishiki.Vision.Common;
 using OpenCvSharp;
+
+using Models = Chishiki.Vision.Abstraction.Models;
 
 namespace Chishiki.Vision.OpenCV;
 
@@ -65,12 +67,13 @@ public static class OpenCVImageExtensions
     public static IImage ToIImage(this Mat openCvImage) => new OpenCVImage(openCvImage);
 
     /// <summary>
-    /// Extension method to convert a <see cref="VisionRect"/> to an OpenCV <see cref="Rect"/>. This is used to convert bounding boxes from the vision pipeline into a format compatible with OpenCV functions.
+    /// Extension method to convert a <see cref="Chishiki.Vision.Abstraction.Models.Rect"/> to an OpenCV <see cref="Rect"/>.
+    /// This is used to convert bounding boxes from the vision pipeline into a format compatible with OpenCV functions.
     /// </summary>
-    /// <param name="rect"></param>
-    /// <param name="imageSize"></param>
-    /// <param name="paddingFactor"></param>
-    /// <returns></returns>
+    /// <param name="rect">The vision bounding rectangle to expand.</param>
+    /// <param name="imageSize">The dimensions of the target image.</param>
+    /// <param name="paddingFactor">The proportion of the rectangle's dimensions to add as padding.</param>
+    /// <returns>The expanded rectangle clipped to the image bounds.</returns>
     public static Rect ExpandRect(this Rect rect, Size imageSize, double paddingFactor)
     {
         var paddingX = (int)Math.Round(rect.Width * Math.Max(0.0, paddingFactor));
@@ -119,6 +122,13 @@ public static class OpenCVImageExtensions
         Cv2.CvtColor(image, grayscale, conversionCode);
         return grayscale;
     }
+
+    /// <summary>
+    /// Converts a System.Drawing.Color to an OpenCV Scalar. This is useful for specifying colors in OpenCV drawing functions, which use the BGR color order.
+    /// </summary>
+    /// <param name="color">The System.Drawing.Color to convert.</param>
+    /// <returns>An OpenCV Scalar representing the color in BGR order.</returns>
+    public static Scalar ToScalar(this Models.Color color) => new(color.B, color.G, color.R);
 
     /// <summary>
     /// Ensures that the kernel size is odd, which is required for certain OpenCV operations like Gaussian blur.

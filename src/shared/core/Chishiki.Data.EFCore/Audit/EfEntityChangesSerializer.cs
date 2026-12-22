@@ -1,5 +1,5 @@
-﻿// -----------------------------------------------------------------------------
-// File:        EfEntityChangesSerializer.cs
+// -----------------------------------------------------------------------------
+// File:        EFEntityChangesSerializer.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: EF Core entity changes serializer for audit logging.
 // Created:     2026-05-04
@@ -15,7 +15,7 @@ using Chishiki.Data.Audit;
 namespace Chishiki.Data.EFCore.Audit;
 
 /// <summary>Entity Framework entity changes serializer that persists entity changes to an audit table.</summary>
-public class EfEntityChangesSerializer : IEntityChangesSerializer
+public class EFEntityChangesSerializer : IEntityChangesSerializer
 {
     /// <summary>Handles and persists entity changes to the audit table asynchronously. .</summary>
     /// <typeparam name="TEntityAudit">The audit entity type implementing IEntityAudit.</typeparam>

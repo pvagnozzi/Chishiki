@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Modbus TCP transport using System.Net.Sockets.TcpClient.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-12-19
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -23,16 +23,20 @@ namespace Chishiki.Modbus.Tcp;
 /// provides both master-side (<see cref="SendAsync"/>) and slave-side
 /// (<see cref="ReceiveRequestAsync"/>, <see cref="SendResponseAsync"/>) operations.
 /// </summary>
-public sealed class ModbusTcpTransport : IModbusTransport
+public sealed class ModbusTcpTransport : Disposable, IModbusTransport
 {
     #region Fields
 
+    /// <summary>The active TCP client, if connected.</summary>
     private TcpClient? _client;
+    /// <summary>The active network stream, if connected.</summary>
     private NetworkStream? _stream;
+    /// <summary>The TCP connection options.</summary>
     private readonly ModbusTcpOptions _options;
+    /// <summary>Serializes master-side request and response exchanges.</summary>
     private readonly SemaphoreSlim _lock = new(1, 1);
+    /// <summary>The current master transaction identifier or most recently received slave identifier.</summary>
     private ushort _transactionId;
-    private bool _disposed;
 
     #endregion
 
@@ -140,7 +144,8 @@ public sealed class ModbusTcpTransport : IModbusTransport
         // Read the 7-byte MBAP header.
         var header = new byte[ModbusTcpFrame.HeaderSize];
         await ReadExactAsync(stream, header, cancellationToken).ConfigureAwait(false);
-        var (_, unitId, pduLength) = ModbusTcpFrame.ParseHeader(header, 0);
+        var (transactionId, unitId, pduLength) = ModbusTcpFrame.ParseHeader(header, 0);
+        _transactionId = transactionId;
 
         // Read the PDU.
         var pdu = new byte[pduLength];
@@ -167,14 +172,8 @@ public sealed class ModbusTcpTransport : IModbusTransport
     #region IDisposable
 
     /// <inheritdoc/>
-    public void Dispose()
+    protected override void DisposeManaged()
     {
-        if (_disposed)
-        {
-            return;
-        }
-
-        _disposed = true;
         _lock.Dispose();
         _stream?.Dispose();
         _client?.Dispose();
@@ -184,6 +183,11 @@ public sealed class ModbusTcpTransport : IModbusTransport
 
     #region Private Helpers
 
+    /// <summary>Reads a framed response and verifies its transaction identifier.</summary>
+    /// <param name="stream">The network stream to read.</param>
+    /// <param name="expectedTxId">The expected transaction identifier.</param>
+    /// <param name="cancellationToken">Token to observe for cancellation.</param>
+    /// <returns>The response PDU.</returns>
     private async Task<byte[]> ReadResponseAsync(
         NetworkStream stream,
         ushort expectedTxId,
@@ -204,6 +208,11 @@ public sealed class ModbusTcpTransport : IModbusTransport
         return pdu;
     }
 
+    /// <summary>Reads exactly the requested number of bytes from a stream.</summary>
+    /// <param name="stream">The stream to read.</param>
+    /// <param name="buffer">The buffer to fill.</param>
+    /// <param name="cancellationToken">Token to observe for cancellation.</param>
+    /// <returns>A task that represents the asynchronous operation.</returns>
     private static async Task ReadExactAsync(
         Stream stream,
         byte[] buffer,

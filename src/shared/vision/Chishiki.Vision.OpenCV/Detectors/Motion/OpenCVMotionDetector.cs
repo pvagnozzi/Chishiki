@@ -3,13 +3,14 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: MOG2-based motion detector with Gaussian denoising, morphological cleanup, and contour highlighting.
 // Created:     2025-01-01
-// Modified:    2025-01-01
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
 using Chishiki.Vision.Abstraction;
+using Chishiki.Vision.Abstraction.Detectors;
 using Chishiki.Vision.Abstraction.Detectors.Motion;
 using Microsoft.Extensions.Logging;
 using OpenCvSharp;
@@ -21,8 +22,10 @@ namespace Chishiki.Vision.OpenCV.Detectors.Motion;
 /// <param name="options">Algorithm configuration options.</param>
 /// <param name="logger">Logger used for diagnostics.</param>
 public partial class OpenCVMotionDetector(OpenCVMotionDetectorOptions options, ILogger<OpenCVMotionDetector> logger) :
-    OpenCVDetector<MotionDetectionResult, MotionDetection, OpenCVMotionDetectorOptions>(options, logger), IMotionDetector
+    OpenCVDetector(options, logger), IMotionDetector
 {
+    /// <summary>Gets motion options.</summary>
+    private OpenCVMotionDetectorOptions MotionOptions => (OpenCVMotionDetectorOptions)Options;
     /// <summary>
     /// Background subtractor instance using the MOG2 algorithm. It is initialized in the constructor with parameters from the provided options and is responsible for maintaining the background model and generating foreground masks for motion detection. The subtractor is a stateful component that updates its model over time as new frames are processed, allowing it to adapt to changes in the scene while effectively distinguishing between background and moving objects.
     /// </summary>
@@ -52,42 +55,30 @@ public partial class OpenCVMotionDetector(OpenCVMotionDetectorOptions options, I
         LogBackgroundReset();
     }
 
-    /// <summary>
-    /// Creates an empty motion detection result for the given image. This method is called when no motion is detected in the processed frame, returning a result with an empty list of detections. The returned <see cref="MotionDetectionResult"/> contains the original image and indicates that no motion regions were found.
-    /// </summary>
-    /// <param name="image">The image for which to create an empty result.</param>
-    /// <returns>An empty motion detection result.</returns>
-    protected override MotionDetectionResult CreateEmptyResult(IImage image) => new(image, detections: []);
-
     /// <inheritdoc/>
-    protected override void DisposeManaged()
+    protected override async ValueTask DisposeManagedAsync(CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         _subtractor.Dispose();
         _erodeKernel.Dispose();
         _dilateKernel.Dispose();
-        base.DisposeManaged();
+        await base.DisposeManagedAsync(cancellationToken);
     }
 
     /// <inheritdoc/>
-    protected override Task<MotionDetectionResult> ProcessFrameAsync(
+    protected override Task<DetectionResult> ProcessFrameAsync(
         IImage originalImage,
         Mat image,
         CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         using var fgMask = new Mat();
         using var eroded = new Mat();
         using var dilated = new Mat();
 
-        // 1. MOG2 background subtraction — produces foreground binary mask.
         _subtractor.Apply(image, fgMask);
-
-        // 2. Morphological erosion — removes small noise pixels (salt).
-        Cv2.Erode(fgMask, eroded, _erodeKernel, iterations: Options.ErodeIterations);
-
-        // 3. Morphological dilation — restores object size and fills internal holes.
-        Cv2.Dilate(eroded, dilated, _dilateKernel, iterations: Options.DilateIterations);
-
-        // 4. Find external contours of motion blobs.
+        Cv2.Erode(fgMask, eroded, _erodeKernel, iterations: MotionOptions.ErodeIterations);
+        Cv2.Dilate(eroded, dilated, _dilateKernel, iterations: MotionOptions.DilateIterations);
         Cv2.FindContours(
             dilated,
             out var contours,
@@ -95,27 +86,28 @@ public partial class OpenCVMotionDetector(OpenCVMotionDetectorOptions options, I
             RetrievalModes.External,
             ContourApproximationModes.ApproxSimple);
 
-        // 5. Filter by minimum area and build MotionRegion list.
-        var detections = new List<MotionDetection>(contours.Length);
-
+        var detections = new List<Detection>(contours.Length);
         foreach (var contour in contours)
         {
             var area = Cv2.ContourArea(contour);
-            if (!(area < Options.MinContourArea))
+            if (area >= MotionOptions.MinContourArea)
             {
                 var rect = Cv2.BoundingRect(contour);
-                detections.Add(new MotionDetection(rect.X, rect.Y, rect.Width, rect.Height, area));
+                detections.Add(new Detection(
+                    new Chishiki.Vision.Abstraction.Models.Rect(rect.X, rect.Y, rect.Width, rect.Height),
+                    area: area)
+                {
+                    Label = "Motion"
+                });
             }
         }
 
-        var hasMotion = detections.Count > 0;
-        if (hasMotion)
+        if (detections.Count > 0)
         {
             LogMotionDetected(detections.Count);
         }
 
-        var result = new MotionDetectionResult(originalImage, detections: detections);
-        return Task.FromResult(result);
+        return Task.FromResult(new DetectionResult(originalImage, detections: detections));
     }
 
     #region Compile-time logging    

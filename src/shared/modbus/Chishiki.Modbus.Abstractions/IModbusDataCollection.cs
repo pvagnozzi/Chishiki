@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Thread-safe indexed data collection used by a Modbus slave data store.
 // Created:     2026-07-14
-// Modified:    2026-08-10
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -36,6 +36,10 @@ public interface IModbusDataCollection<T>
     T[] GetValues(ushort startAddress, ushort count);
 
     /// <summary>Writes a contiguous range of values starting at <paramref name="startAddress"/>.</summary>
+    /// <remarks>
+    /// Implementations must validate the entire range before changing any value and perform the write atomically
+    /// with respect to other operations on the same collection.
+    /// </remarks>
     /// <param name="startAddress">Zero-based starting address.</param>
     /// <param name="values">Values to write.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="values"/> is <c>null</c>.</exception>

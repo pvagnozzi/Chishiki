@@ -1,0 +1,2 @@
+Range-array reference: 0,240 ms/op; 776758 allocated bytes/op; 200 iterations
+Shared TextChunker: 0,220 ms/op; 684619 allocated bytes/op; 200 iterations

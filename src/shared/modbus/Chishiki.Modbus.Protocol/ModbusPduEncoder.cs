@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Builds Modbus PDU byte arrays for all supported function codes.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -189,6 +189,11 @@ public static class ModbusPduEncoder
 
     #region Private Helpers
 
+    /// <summary>Performs the build read pdu operation using the supplied arguments.</summary>
+    /// <param name="fc">The fc argument.</param>
+    /// <param name="startAddress">The start address argument.</param>
+    /// <param name="count">The count argument.</param>
+    /// <returns>The operation result as byte[].</returns>
     private static byte[] BuildReadPdu(ModbusFunctionCode fc, ushort startAddress, ushort count) =>
     [
         (byte)fc,
@@ -196,6 +201,9 @@ public static class ModbusPduEncoder
         (byte)(count >> 8), (byte)(count & 0xFF),
     ];
 
+    /// <summary>Performs the validate coil count operation using the supplied arguments.</summary>
+    /// <param name="count">The count argument.</param>
+    /// <param name="max">The max argument.</param>
     private static void ValidateCoilCount(ushort count, ushort max)
     {
         if (count == 0 || count > max)
@@ -204,6 +212,9 @@ public static class ModbusPduEncoder
         }
     }
 
+    /// <summary>Performs the validate register count operation using the supplied arguments.</summary>
+    /// <param name="count">The count argument.</param>
+    /// <param name="max">The max argument.</param>
     private static void ValidateRegisterCount(ushort count, ushort max)
     {
         if (count == 0 || count > max)

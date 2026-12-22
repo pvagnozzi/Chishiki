@@ -9,24 +9,19 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
+using Chishiki.Services;
+
 namespace Chishiki.Vision.Abstraction.Recognizers;
 
 /// <summary>
 /// Defines a recognizer that identifies objects from a cropped image region, using strongly typed options and recognition results.
 /// </summary>
-/// <typeparam name="TOptions">The type of the recognizer options.</typeparam>
-/// <typeparam name="TResult">The type of the recognition result.</typeparam>
-public interface IRecognizer<TOptions, TResult> : IDisposable
-    where TOptions : RecognizerOptions
-    where TResult : RecognitionResult
+public interface IRecognizer : IService
 {
-    /// <summary>Gets the strongly typed options for the recognizer.</summary>
-    TOptions Options { get; }
-
     /// <summary>Recognizes an object identity from the supplied image region.</summary>
     /// <param name="image">The cropped image region that should contain an object.</param>
     /// <param name="cancellationToken">Token to observe for cancellation.</param>
     /// <returns>A recognition result describing the identified object, when available.</returns>
-    Task<TResult> RecognizeAsync(IImage image, CancellationToken cancellationToken = default);
+    Task<Recognition> RecognizeAsync(IImage image, CancellationToken cancellationToken = default);
 }
 

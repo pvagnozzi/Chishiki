@@ -1,0 +1,3 @@
+FROM aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb AS upstream
+FROM upstream AS runtime
+LABEL org.opencontainers.image.title="chishiki-trivy"

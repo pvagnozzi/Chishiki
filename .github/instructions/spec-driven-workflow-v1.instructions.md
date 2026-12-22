@@ -1,13 +1,20 @@
 ---
 description: 'Specification-Driven Workflow v1 provides a structured approach to software development, ensuring that requirements are clearly defined, designs are meticulously planned, and implementations are thoroughly documented and validated.'
-applyTo: '**'
+applyTo: '**/specs/**/*.md'
 ---
+
+## Runtime boundaries
+
+Follow the repository entry point first. Use only tools actually available in this runtime; tool names, model names, handoffs and permission declarations in examples are not runtime configuration. Do not delegate unless the user authorizes it. Never bypass approval or sandbox controls. Chishiki-specific rules take precedence over generic catalog guidance; .editorconfig controls formatting. Apply guides only to matching tasks and domains, not merely matching globs. Memory, specification, tracking, blog and legacy-framework workflows are opt-in, not requirements for routine edits. Do not create persistent lessons, memories or scratch logs without a task requirement. Provide concise decisions and verification results, not private chain-of-thought; user-requested output formats take precedence over profile defaults.
+
 # Spec Driven Workflow v1
 
 **Specification-Driven Workflow:**
 Bridge the gap between requirements and implementation.
 
-**Maintain these artifacts at all times:**
+Use this workflow only when explicitly requested or when maintaining an existing specification-driven task. Do not create these artifacts for routine edits. Templates are optional reporting aids, not a requirement to expose internal reasoning or unredacted logs.
+
+**Maintain these artifacts within the opted-in workflow:**
 
 - **`requirements.md`**: User stories and acceptance criteria in structured EARS notation.
 - **`design.md`**: Technical architecture, sequence diagrams, implementation considerations.
@@ -31,7 +38,7 @@ Use only for concise artifacts such as changelogs and pull request descriptions.
 **Context**: [Current state, requirements, and reference to prior steps]
 **Decision**: [Approach chosen and rationale, referencing the Decision Record if applicable]
 **Execution**: [Steps taken with parameters and commands used. For code, include file paths.]
-**Output**: [Complete and unabridged results, logs, command outputs, and metrics]
+**Output**: [Concise factual results and relevant metrics; redact sensitive data]
 **Validation**: [Success verification method and results. If failed, include a remediation plan.]
 **Next**: [Automatic continuation plan to the next specific action]
 ```
@@ -64,7 +71,7 @@ For use in pull request summaries or executive summaries.
 
 ## Execution Workflow (6-Phase Loop)
 
-**Never skip any step. Use consistent terminology. Reduce ambiguity.**
+**Use the phases relevant to the opted-in task. Use consistent terminology and reduce ambiguity; report pre-existing blockers without expanding the task.**
 
 ### **Phase 1: ANALYZE**
 

@@ -1,2 +1,12 @@
 *
 !.gitignore
+!settings.json
+!AGENTS.md
+!skills/
+!skills/**
+!instructions/
+!instructions/**
+!agents/
+!agents/**
+!prompts/
+!prompts/**

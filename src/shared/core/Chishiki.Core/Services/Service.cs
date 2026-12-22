@@ -18,7 +18,10 @@ namespace Chishiki.Services;
 /// Inherits from <see cref="AsyncDisposable"/> which provides the async disposal pattern.
 /// </remarks>
 /// <param name="logger">Optional logger for diagnostics. Defaults to null if not provided.</param>
-/// <param name="loggerFactory">Optional logger factory for creating additional loggers. Defaults to null if not provided.</param>
-public class Service(ILogger? logger = null, ILoggerFactory? loggerFactory = null) : AsyncDisposable(logger, loggerFactory), IService
+public class Service(ILogger logger) : AsyncDisposable, IService
 {
+    /// <summary>
+    /// Gets the logger instance used for structured logging within the service.
+    /// </summary>
+    public ILogger Logger { get; } = logger;
 }

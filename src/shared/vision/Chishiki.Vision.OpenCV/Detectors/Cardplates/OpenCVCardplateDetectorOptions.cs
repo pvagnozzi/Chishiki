@@ -9,12 +9,12 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
-using Chishiki.Vision.Abstraction.Detectors.Cardplates;
+using Chishiki.Vision.Abstraction.Detectors;
 
 namespace Chishiki.Vision.OpenCV.Detectors.Cardplates;
 
 /// <summary>Configuration options for the OpenCV-based cardplate detector.</summary>
-public record OpenCVCardplateDetectorOptions : CardplateDetectorOptions
+public record OpenCVCardplateDetectorOptions : DetectorOptions
 {
     /// <summary>Gets or sets the Gaussian blur kernel size applied before thresholding. Default is 5.</summary>
     public int GaussianKernelSize { get; set; } = 5;
@@ -33,7 +33,4 @@ public record OpenCVCardplateDetectorOptions : CardplateDetectorOptions
 
     /// <summary>Gets or sets the number of morphology close iterations applied after thresholding. Default is 1.</summary>
     public int MorphologyIterations { get; set; } = 1;
-
-    /// <summary>Gets or sets the recognizer options used when the detector creates its default template-based recognizer. Default is a new instance.</summary>
-    public OpenCVTemplateCardplateRecognizerOptions RecognizerOptions { get; set; } = new();
 }

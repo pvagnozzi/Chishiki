@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Pylontech BMS slave — responds to inverter RS485 polling using the Pylontech protocol.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -33,7 +33,7 @@ public sealed class PylontechBmsSlave : BmsSlave
     /// <inheritdoc/>
     protected override async Task ProcessOneRequestAsync(CancellationToken cancellationToken)
     {
-        var req = await Transport.ExchangeAsync([], cancellationToken).ConfigureAwait(false);
+        var req = await ReceiveRequestAsync(cancellationToken).ConfigureAwait(false);
 
         if (req.Length < 7 || req[0] != PylontechProtocol.Soi)
         {
@@ -42,7 +42,8 @@ public sealed class PylontechBmsSlave : BmsSlave
 
         var cid2 = req[4];
         var responseInfo = BuildInfo(cid2);
-        if (responseInfo is null) return;
+        if (responseInfo is null)
+            return;
 
         var response = PylontechProtocol.BuildRequest(
             req[2],
@@ -50,19 +51,25 @@ public sealed class PylontechBmsSlave : BmsSlave
             cid2,
             [PylontechProtocol.RtnOk, .. responseInfo]);
 
-        await Transport.ExchangeAsync(response, cancellationToken).ConfigureAwait(false);
+        await SendResponseAsync(response, cancellationToken).ConfigureAwait(false);
     }
 
     #region Private Helpers
 
+    /// <summary>Performs the build info operation using the supplied arguments.</summary>
+    /// <param name="cid2">The cid2 argument.</param>
+    /// <returns>The operation result as byte[]?.</returns>
     private byte[]? BuildInfo(byte cid2) =>
         cid2 switch
         {
             PylontechProtocol.Cid2GetAnalogValues => BuildAnalogInfo(Data),
-            PylontechProtocol.Cid2GetAlarmInfo    => BuildAlarmInfo(Data),
-            _                                     => null,
+            PylontechProtocol.Cid2GetAlarmInfo => BuildAlarmInfo(Data),
+            _ => null,
         };
 
+    /// <summary>Performs the build analog info operation using the supplied arguments.</summary>
+    /// <param name="d">The d argument.</param>
+    /// <returns>The operation result as byte[].</returns>
     private static byte[] BuildAnalogInfo(BmsSnapshot d)
     {
         var result = new List<byte>();
@@ -85,10 +92,10 @@ public sealed class PylontechBmsSlave : BmsSlave
             result.Add((byte)(raw & 0xFF));
         }
 
-        var packMv  = (ushort)(d.PackVoltageV * 1000);
+        var packMv = (ushort)(d.PackVoltageV * 1000);
         var currRaw = (short)(d.PackCurrentA * 100);
-        var socRaw  = (ushort)(d.StateOfCharge * 1000);
-        var remRaw  = (ushort)(d.RemainingCapacityAh * 100);
+        var socRaw = (ushort)(d.StateOfCharge * 1000);
+        var remRaw = (ushort)(d.RemainingCapacityAh * 100);
 
         result.AddRange([
             (byte)(packMv >> 8),  (byte)(packMv & 0xFF),
@@ -100,6 +107,9 @@ public sealed class PylontechBmsSlave : BmsSlave
         return [.. result];
     }
 
+    /// <summary>Performs the build alarm info operation using the supplied arguments.</summary>
+    /// <param name="d">The d argument.</param>
+    /// <returns>The operation result as byte[].</returns>
     private static byte[] BuildAlarmInfo(BmsSnapshot d) =>
     [
         d.Alarms.HasFlag(BmsAlarmFlags.CellOverVoltage)    ? (byte)0x01 : (byte)0x00,

@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Tests for WindowsSerialConnectionFactory.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -27,8 +27,10 @@ namespace Chishiki.Serial.Windows.Tests;
 [SupportedOSPlatform("windows")]
 public sealed class WindowsSerialConnectionFactoryTests
 {
+    /// <summary>Stores logger factory for this type's operations.</summary>
     private ILoggerFactory _loggerFactory = null!;
 
+    /// <summary>Initializes a logger factory for each test.</summary>
     [SetUp]
     public void SetUp()
     {
@@ -36,6 +38,7 @@ public sealed class WindowsSerialConnectionFactoryTests
         _loggerFactory.CreateLogger(Arg.Any<string>()).Returns(NullLogger.Instance);
     }
 
+    /// <summary>Verifies the expected behavior for the “Create Connection Returns Closed Connection With Correct Options” scenario.</summary>
     [Test]
     public void CreateConnectionReturnsClosedConnectionWithCorrectOptions()
     {
@@ -52,6 +55,7 @@ public sealed class WindowsSerialConnectionFactoryTests
         Assert.That(connection.IsOpen, Is.False);
     }
 
+    /// <summary>Verifies the expected behavior for the “Create Connection With Unsupported Parity Throws” scenario.</summary>
     [Test]
     public void CreateConnectionWithUnsupportedParityThrows()
     {
@@ -64,6 +68,7 @@ public sealed class WindowsSerialConnectionFactoryTests
                   .With.Property("ParamName").EqualTo("options"));
     }
 
+    /// <summary>Verifies the expected behavior for the “Create Connection With Unsupported Stop Bits Throws” scenario.</summary>
     [Test]
     public void CreateConnectionWithUnsupportedStopBitsThrows()
     {
@@ -76,6 +81,7 @@ public sealed class WindowsSerialConnectionFactoryTests
                   .With.Property("ParamName").EqualTo("options"));
     }
 
+    /// <summary>Verifies the expected behavior for the “Create Connection With Unsupported Handshake Throws” scenario.</summary>
     [Test]
     public void CreateConnectionWithUnsupportedHandshakeThrows()
     {
@@ -88,6 +94,7 @@ public sealed class WindowsSerialConnectionFactoryTests
                   .With.Property("ParamName").EqualTo("options"));
     }
 
+    /// <summary>Verifies the expected behavior for the “Get Available Ports Returns Sorted Non Null List” scenario.</summary>
     [Test]
     public void GetAvailablePortsReturnsSortedNonNullList()
     {
@@ -99,6 +106,7 @@ public sealed class WindowsSerialConnectionFactoryTests
         Assert.That(ports, Is.Ordered.Ascending.Using<string>(StringComparer.OrdinalIgnoreCase));
     }
 
+    /// <summary>Verifies the expected behavior for the “Create Connection With Null Port Name Throws” scenario.</summary>
     [Test]
     public void CreateConnectionWithNullPortNameThrows()
     {
@@ -110,6 +118,7 @@ public sealed class WindowsSerialConnectionFactoryTests
             Throws.InstanceOf<ArgumentException>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Create Connection With Null Options Throws” scenario.</summary>
     [Test]
     public void CreateConnectionWithNullOptionsThrows()
     {
@@ -120,6 +129,7 @@ public sealed class WindowsSerialConnectionFactoryTests
             Throws.TypeOf<ArgumentNullException>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Constructor With Null Logger Factory Throws” scenario.</summary>
     [Test]
     public void ConstructorWithNullLoggerFactoryThrows()
     {
@@ -128,6 +138,7 @@ public sealed class WindowsSerialConnectionFactoryTests
             Throws.TypeOf<ArgumentNullException>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Add Windows Serial Registers Factory In DI” scenario.</summary>
     [Test]
     public void AddWindowsSerialRegistersFactoryInDI()
     {
@@ -142,6 +153,7 @@ public sealed class WindowsSerialConnectionFactoryTests
         Assert.That(factory, Is.InstanceOf<WindowsSerialConnectionFactory>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Add Windows Serial Does Not Register Duplicate” scenario.</summary>
     [Test]
     public void AddWindowsSerialDoesNotRegisterDuplicate()
     {

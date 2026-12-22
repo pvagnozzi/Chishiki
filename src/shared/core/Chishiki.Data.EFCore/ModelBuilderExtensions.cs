@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        ModelBuilderExtensions.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: EF Core extensions for configuring base entities with EntityTypeBuilder.
@@ -45,6 +45,7 @@ public static class ModelBuilderExtensions
             .IsRequired();
         _ = builder
             .Property(x => x.UpdatedAt)
+            .IsConcurrencyToken()
             .IsRequired();
         return builder;
     }

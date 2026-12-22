@@ -3,18 +3,18 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Configuration options for the OpenCV face detector.
 // Created:     2026-06-07
-// Modified:    2026-06-07
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
-using Chishiki.Vision.Abstraction.Detectors.Faces;
+using Chishiki.Vision.Abstraction.Detectors;
 
 namespace Chishiki.Vision.OpenCV.Detectors.Faces;
 
 /// <summary>Configuration options for the OpenCV cascade-based face detector.</summary>
-public record OpenCVFaceDetectorOptions : FaceDetectorOptions
+public record OpenCVFaceDetectorOptions : DetectorOptions
 {
     /// <summary>Gets or sets the path to the cascade classifier XML used to detect faces.</summary>
     public string CascadeModelPath { get; set; } = string.Empty;
@@ -40,6 +40,9 @@ public record OpenCVFaceDetectorOptions : FaceDetectorOptions
     /// <summary>Gets or sets a value indicating whether histogram equalization is applied before cascade detection. Default is true.</summary>
     public bool EqualizeHistogram { get; set; } = true;
 
-    /// <summary>Gets or sets the recognizer options used when the detector creates its default LBPH recognizer. Default is a new instance.</summary>
+    /// <summary>Gets or sets a value indicating whether detections without a recognized identity are discarded.</summary>
+    public bool RequireRecognition { get; set; }
+
+    /// <summary>Gets or sets the options used to create the optional LBPH face recognizer.</summary>
     public OpenCVLBPHFaceRecognizerOptions RecognizerOptions { get; set; } = new();
 }

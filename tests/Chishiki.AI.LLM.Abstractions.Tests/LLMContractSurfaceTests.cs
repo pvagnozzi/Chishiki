@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Covers record and option surface behavior for the LLM abstractions project.
 // Created:     2026-06-10
-// Modified:    2026-06-10
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -17,6 +17,7 @@ namespace Chishiki.AI.LLM.Abstractions.Tests;
 /// <summary>Provides coverage for immutable contract records and enum values in the LLM abstraction layer.</summary>
 public sealed class LLMContractSurfaceTests
 {
+    /// <summary>Verifies the expected behavior for the “Chat Options Preserve Configured Inference Values” scenario.</summary>
     [Test]
     public void ChatOptions_PreserveConfiguredInferenceValues()
     {
@@ -41,6 +42,7 @@ public sealed class LLMContractSurfaceTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “Embedding Options Preserve Configured Dimensions And Model” scenario.</summary>
     [Test]
     public void EmbeddingOptions_PreserveConfiguredDimensionsAndModel()
     {
@@ -57,6 +59,7 @@ public sealed class LLMContractSurfaceTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “Chat Response Preserves Optional Metadata And Usage” scenario.</summary>
     [Test]
     public void ChatResponse_PreservesOptionalMetadataAndUsage()
     {
@@ -77,6 +80,7 @@ public sealed class LLMContractSurfaceTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “Rag Records Preserve Document Metadata Sources And Scores” scenario.</summary>
     [Test]
     public void RagRecords_PreserveDocumentMetadataSourcesAndScores()
     {
@@ -104,6 +108,7 @@ public sealed class LLMContractSurfaceTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “Chat Role Contains Expected Stable Enum Members” scenario.</summary>
     [Test]
     public void ChatRole_ContainsExpectedStableEnumMembers()
     {

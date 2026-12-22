@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Tests for LinuxSerialConnectionFactory.
 // Created:     2026-07-14
-// Modified:    2026-08-10
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -24,6 +24,7 @@ namespace Chishiki.Serial.Linux.Tests;
 [TestFixture]
 public sealed class LinuxSerialConnectionFactoryTests
 {
+    /// <summary>Verifies the expected behavior for the “Create Connection Returns Closed Connection With Correct Options” scenario.</summary>
     [Test]
     public void CreateConnectionReturnsClosedConnectionWithCorrectOptions()
     {
@@ -36,6 +37,7 @@ public sealed class LinuxSerialConnectionFactoryTests
         Assert.That(connection.IsOpen, Is.False);
     }
 
+    /// <summary>Verifies the expected behavior for the “Create Connection With Unsupported Parity Throws” scenario.</summary>
     [Test]
     public void CreateConnectionWithUnsupportedParityThrows()
     {
@@ -48,6 +50,7 @@ public sealed class LinuxSerialConnectionFactoryTests
                   .With.Property("ParamName").EqualTo("options"));
     }
 
+    /// <summary>Verifies the expected behavior for the “Create Connection With Null Port Name Throws” scenario.</summary>
     [Test]
     public void CreateConnectionWithNullPortNameThrows()
     {
@@ -59,6 +62,7 @@ public sealed class LinuxSerialConnectionFactoryTests
             Throws.InstanceOf<ArgumentException>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Constructor With Null Logger Factory Throws” scenario.</summary>
     [Test]
     public void ConstructorWithNullLoggerFactoryThrows()
     {
@@ -67,6 +71,7 @@ public sealed class LinuxSerialConnectionFactoryTests
             Throws.TypeOf<ArgumentNullException>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Get Available Ports Returns Sorted Non Null List” scenario.</summary>
     [Test]
     [SupportedOSPlatform("linux")]
     public void GetAvailablePortsReturnsSortedNonNullList()
@@ -78,6 +83,7 @@ public sealed class LinuxSerialConnectionFactoryTests
         Assert.That(ports, Is.Not.Null);
     }
 
+    /// <summary>Verifies the expected behavior for the “Add Linux Serial Registers Factory In DI” scenario.</summary>
     [Test]
     public void AddLinuxSerialRegistersFactoryInDI()
     {
@@ -92,6 +98,7 @@ public sealed class LinuxSerialConnectionFactoryTests
         Assert.That(factory, Is.InstanceOf<LinuxSerialConnectionFactory>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Add Linux Serial Is Idempotent” scenario.</summary>
     [Test]
     public void AddLinuxSerialIsIdempotent()
     {
@@ -106,6 +113,7 @@ public sealed class LinuxSerialConnectionFactoryTests
         Assert.That(factories, Has.Count.EqualTo(1));
     }
 
+    /// <summary>Verifies the expected behavior for the “Create Connection Returns Unix Serial Port Connection Instance” scenario.</summary>
     [Test]
     public void CreateConnectionReturnsUnixSerialPortConnectionInstance()
     {

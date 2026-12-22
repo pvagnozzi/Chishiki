@@ -1,9 +1,9 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        AzureOpenAILLMServiceCollectionExtensions.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: IServiceCollection extension methods for registering Azure OpenAI-backed LLM services via Semantic Kernel.
 // Created:     2026-05-10
-// Modified:    2026-05-10
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -11,10 +11,7 @@
 
 using Azure.Identity;
 using Chishiki.AI.LLM.Abstractions;
-using Chishiki.AI.LLM.SemanticKernel.Chat;
-using Chishiki.AI.LLM.SemanticKernel.Embedding;
 using Chishiki.AI.LLM.SemanticKernel.Providers;
-using Chishiki.AI.LLM.SemanticKernel.Rag;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.SemanticKernel;
 
@@ -49,27 +46,8 @@ public static class AzureOpenAILLMServiceCollectionExtensions
             kernelBuilder.AddAzureOpenAIEmbeddingGenerator(options.EmbeddingModelId, options.Endpoint, options.ApiKey!);
         }
 
-        RegisterCoreServices(services, options.ChatModelId, "azure-openai");
+        SemanticKernelServiceRegistration.RegisterCoreServices(services, options.ChatModelId, "azure-openai");
         return services;
     }
 
-    private static void RegisterCoreServices(IServiceCollection services, string defaultModelId, string providerName)
-    {
-        services.AddTransient<SKChatClient>();
-        services.AddTransient<SKEmbeddingClient>();
-        services.AddTransient<SKRagClient>();
-
-        services.AddTransient<SKLLMClient>(sp => new SKLLMClient(
-            sp.GetRequiredService<SKChatClient>(),
-            sp.GetRequiredService<SKEmbeddingClient>(),
-            sp.GetRequiredService<SKRagClient>(),
-            defaultModelId,
-            providerName,
-            sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<SKLLMClient>>()));
-
-        services.AddTransient<ILLMClient>(sp => sp.GetRequiredService<SKLLMClient>());
-        services.AddTransient<ILLMChatClient>(sp => sp.GetRequiredService<SKLLMClient>());
-        services.AddTransient<ILLMEmbeddingClient>(sp => sp.GetRequiredService<SKLLMClient>());
-        services.AddTransient<ILLMRagClient>(sp => sp.GetRequiredService<SKLLMClient>());
-    }
 }

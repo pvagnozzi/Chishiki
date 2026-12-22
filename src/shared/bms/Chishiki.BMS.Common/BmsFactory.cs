@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Default IBmsFactory base — protocol implementations override CreateMaster/CreateSlave.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -21,6 +21,7 @@ namespace Chishiki.BMS.Common;
 /// </summary>
 public abstract class BmsFactory : IBmsFactory
 {
+    /// <summary>Stores logger factory for this type's operations.</summary>
     private readonly ILoggerFactory? _loggerFactory;
 
     /// <summary>Gets the logger factory for use by sub-factories.</summary>

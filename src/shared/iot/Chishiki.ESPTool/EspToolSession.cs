@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Represents an active ESP ROM bootloader session over a serial connection.
 // Created:     2026-06-09
-// Modified:    2026-06-10
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -22,13 +22,18 @@ namespace Chishiki.ESPTool;
 /// <summary>Represents an active ESP ROM bootloader session bound to a single serial connection.</summary>
 public sealed class EspToolSession : Disposable
 {
+    /// <summary>Stores secure download mode flag for this type's operations.</summary>
     private const uint SecureDownloadModeFlag = 1u << 2;
 
+    /// <summary>Stores sync payload for this type's operations.</summary>
     private static readonly byte[] SyncPayload = CreateSyncPayload();
 
+    /// <summary>Stores serial connection factory for this type's operations.</summary>
     private readonly ISerialConnectionFactory _serialConnectionFactory;
 
+    /// <summary>Stores chip definition for this type's operations.</summary>
     private EspChipDefinition _chipDefinition;
+    /// <summary>Stores transport for this type's operations.</summary>
     private EspProtocolTransport _transport;
 
     /// <summary>Initializes a new instance of the <see cref="EspToolSession"/> class.</summary>

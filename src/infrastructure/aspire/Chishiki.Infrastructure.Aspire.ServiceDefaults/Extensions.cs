@@ -1,9 +1,9 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        Extensions.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Aspire ServiceDefaults extension methods — registers OTel, health checks, resilience, and service discovery.
 // Created:     2026-04-26
-// Modified:    2026-05-04
+// Modified:    2026-12-19
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -29,7 +29,9 @@ namespace Microsoft.Extensions.Hosting;
 /// <summary>Provides extension methods that configure shared Aspire service defaults.</summary>
 public static class Extensions
 {
+    /// <summary>Stores health endpoint path for this type's operations.</summary>
     private const string HealthEndpointPath = "/health";
+    /// <summary>Stores aliveness endpoint path for this type's operations.</summary>
     private const string AlivenessEndpointPath = "/alive";
 
     /// <summary>
@@ -53,8 +55,7 @@ public static class Extensions
             _ = http.AddServiceDiscovery();
         });
 
-        // Uncomment the following to restrict the allowed schemes for service discovery.
-        _ = builder.Services.Configure<ServiceDiscoveryOptions>(options => options.AllowedSchemes = ["https"]);
+        _ = builder.Services.Configure<ServiceDiscoveryOptions>(options => options.AllowedSchemes = ["https", "http"]);
 
         return builder;
     }
@@ -72,11 +73,12 @@ public static class Extensions
         });
 
         _ = builder.Services.AddOpenTelemetry()
-            .WithMetrics(metrics => _ = metrics.AddAspNetCoreInstrumentation()
+            .WithMetrics(metrics => _ = metrics.AddMeter("Chishiki.Ingestion", "Chishiki.Security.*")
+                    .AddAspNetCoreInstrumentation()
                     .AddHttpClientInstrumentation()
                     .AddRuntimeInstrumentation()
                     .AddPrometheusExporter())
-            .WithTracing(tracing => _ = tracing.AddSource(builder.Environment.ApplicationName)
+            .WithTracing(tracing => _ = tracing.AddSource(builder.Environment.ApplicationName, "Chishiki.Ingestion", "Chishiki.Security.*")
                     .AddAspNetCoreInstrumentation(tracing =>
                         // Exclude health check requests from tracing
                         tracing.Filter = context =>
@@ -128,19 +130,11 @@ public static class Extensions
     /// <returns>The same <paramref name="app"/> for chaining.</returns>
     public static WebApplication MapDefaultEndpoints(this WebApplication app)
     {
-        // Adding health checks endpoints to applications in non-development environments has security implications.
-        // See https://aka.ms/dotnet/aspire/healthchecks for details before enabling these endpoints in non-development environments.
-        if (app.Environment.IsDevelopment())
+        _ = app.MapHealthChecks(HealthEndpointPath);
+        _ = app.MapHealthChecks(AlivenessEndpointPath, new HealthCheckOptions
         {
-            // All health checks must pass for app to be considered ready to accept traffic after starting
-            _ = app.MapHealthChecks(HealthEndpointPath);
-
-            // Only health checks tagged with the "live" tag must pass for app to be considered alive
-            _ = app.MapHealthChecks(AlivenessEndpointPath, new HealthCheckOptions
-            {
-                Predicate = r => r.Tags.Contains("live")
-            });
-        }
+            Predicate = r => r.Tags.Contains("live")
+        });
 
         // Expose /metrics endpoint for Prometheus scraping
         var endpointConventionBuilder = app.MapPrometheusScrapingEndpoint();

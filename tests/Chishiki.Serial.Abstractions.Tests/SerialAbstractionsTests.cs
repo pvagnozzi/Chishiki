@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Covers focused tests for the Chishiki.Serial.Abstractions contracts and DTOs.
 // Created:     2026-06-10
-// Modified:    2026-06-10
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -18,6 +18,7 @@ namespace Chishiki.Serial.Abstractions.Tests;
 [TestFixture]
 public sealed class SerialAbstractionsTests
 {
+    /// <summary>Verifies the default values exposed by serial connection options.</summary>
     [Test]
     public void SerialConnectionOptionsExposeExpectedDefaults()
     {
@@ -37,6 +38,7 @@ public sealed class SerialAbstractionsTests
         Assert.That(options.NewLine, Is.EqualTo("\n"));
     }
 
+    /// <summary>Verifies serial event arguments retain their supplied values.</summary>
     [Test]
     public void SerialEventArgsRetainSuppliedValues()
     {
@@ -57,6 +59,7 @@ public sealed class SerialAbstractionsTests
         Assert.That(textArgs.Text, Is.EqualTo("ready"));
     }
 
+    /// <summary>Verifies serial enum members retain their expected contract values.</summary>
     [Test]
     public void SerialEnumsPreserveExpectedContractValues()
     {

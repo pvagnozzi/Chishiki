@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: EF Core implementation of a full CRUD repository using DbContext.
 // Created:     2026-05-04
-// Modified:    2026-06-05
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -166,27 +166,51 @@ internal sealed partial class EFCoreRepository<TKey, TEntity>(DbContext context,
 
     #region Log Messages
 
+    /// <summary>Records the structured log add diagnostic.</summary>
+    /// <param name="logger">The logger argument.</param>
+    /// <param name="entityType">The entity type argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "Add entity '{EntityType}'")]
     private static partial void LogAdd(ILogger logger, Type entityType);
 
+    /// <summary>Records the structured log update diagnostic.</summary>
+    /// <param name="logger">The logger argument.</param>
+    /// <param name="entityType">The entity type argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "Update entity '{EntityType}'")]
     private static partial void LogUpdate(ILogger logger, Type entityType);
 
+    /// <summary>Records the structured log delete diagnostic.</summary>
+    /// <param name="logger">The logger argument.</param>
+    /// <param name="entityType">The entity type argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "Delete entity '{EntityType}'")]
     private static partial void LogDelete(ILogger logger, Type entityType);
 
+    /// <summary>Records the structured log delete by id diagnostic.</summary>
+    /// <param name="logger">The logger argument.</param>
+    /// <param name="entityType">The entity type argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "DeleteById entity '{EntityType}'")]
     private static partial void LogDeleteById(ILogger logger, Type entityType);
 
+    /// <summary>Records the structured log add range diagnostic.</summary>
+    /// <param name="logger">The logger argument.</param>
+    /// <param name="entityType">The entity type argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "AddRange entity '{EntityType}'")]
     private static partial void LogAddRange(ILogger logger, Type entityType);
 
+    /// <summary>Records the structured log update range diagnostic.</summary>
+    /// <param name="logger">The logger argument.</param>
+    /// <param name="entityType">The entity type argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "UpdateRange entity '{EntityType}'")]
     private static partial void LogUpdateRange(ILogger logger, Type entityType);
 
+    /// <summary>Records the structured log delete range diagnostic.</summary>
+    /// <param name="logger">The logger argument.</param>
+    /// <param name="entityType">The entity type argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "DeleteRange entity '{EntityType}'")]
     private static partial void LogDeleteRange(ILogger logger, Type entityType);
 
+    /// <summary>Records the structured log delete range by id diagnostic.</summary>
+    /// <param name="logger">The logger argument.</param>
+    /// <param name="entityType">The entity type argument.</param>
     [LoggerMessage(Level = LogLevel.Debug, Message = "DeleteRangeById entity '{EntityType}'")]
     private static partial void LogDeleteRangeById(ILogger logger, Type entityType);
 

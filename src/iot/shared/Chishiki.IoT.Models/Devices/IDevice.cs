@@ -21,6 +21,8 @@ public interface IDevice : IIoTEntity, IIoTNamed
     /// </summary>
     string DeviceId { get; }
 
-    /// <summary>Gets the device model linked to this device instance.</summary>
+    /// <summary>
+    /// Gets the device model linked to this device instance.
+    /// </summary>
     IDeviceModel Model { get; }
 }

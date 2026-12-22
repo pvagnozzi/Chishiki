@@ -3,14 +3,14 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: YOLO-specific concrete implementation of OnnxDetector with NMS and standard YOLO output parsing.
 // Created:     2025-01-01
-// Modified:    2025-01-01
+// Modified:    2026-10-18
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
 using Chishiki.Vision.Abstraction;
-using Chishiki.Vision.Abstraction.Detectors.Objects;
+using Chishiki.Vision.Abstraction.Detectors;
 using Chishiki.Vision.OpenCV.Detectors.Objects;
 using Microsoft.Extensions.Logging;
 using Microsoft.ML.OnnxRuntime;
@@ -33,7 +33,7 @@ namespace Chishiki.Vision.Onnx.Detector.Objects;
 public sealed partial class YoloDetector(OnnxObjectDetectorOptions options, ILogger<YoloDetector> logger) : OnnxObjectDetector(options, logger)
 {
     /// <inheritdoc/>
-    protected override async Task<DenseTensor<float>> PreprocessAsync(Mat frame, CancellationToken cancellationToken)
+    protected override Task<DenseTensor<float>> PreprocessAsync(Mat frame, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -74,11 +74,11 @@ public sealed partial class YoloDetector(OnnxObjectDetectorOptions options, ILog
         }
 
         LogPreprocessingCompleted();
-        return await Task.FromResult(tensor);
+        return Task.FromResult(tensor);
     }
 
     /// <inheritdoc/>
-    protected override async Task<IReadOnlyList<ObjectDetection>> PostprocessAsync(
+    protected override Task<IReadOnlyList<Detection>> PostprocessAsync(
         IDisposableReadOnlyCollection<DisposableNamedOnnxValue> outputs,
         Mat originalFrame,
         CancellationToken cancellationToken)
@@ -92,7 +92,7 @@ public sealed partial class YoloDetector(OnnxObjectDetectorOptions options, ILog
 
         // 2. Parse YOLO output format: [batch, num_detections, 85] or [batch, 84, num_detections]
         //    Standard format: [x_center, y_center, width, height, confidence, class0_prob, class1_prob, ...]
-        var detections = new List<ObjectDetection>();
+        var detections = new List<Detection>();
 
         // Assume shape: [1, num_anchors, num_classes + 5]
         var numDetections = outputTensor.Dimensions[1];
@@ -132,31 +132,29 @@ public sealed partial class YoloDetector(OnnxObjectDetectorOptions options, ILog
                 continue;
             }
 
-            // Convert from center coords to top-left coords
-            var x1 = (int)(xCenter - (width / 2));
-            var y1 = (int)(yCenter - (height / 2));
-            var w = (int)width;
-            var h = (int)height;
+            var scaleX = originalFrame.Width / (float)Options.InputWidth;
+            var scaleY = originalFrame.Height / (float)Options.InputHeight;
+            var left = Math.Clamp((int)((xCenter - (width / 2)) * scaleX), 0, originalFrame.Width - 1);
+            var top = Math.Clamp((int)((yCenter - (height / 2)) * scaleY), 0, originalFrame.Height - 1);
+            var right = Math.Clamp((int)((xCenter + (width / 2)) * scaleX), left + 1, originalFrame.Width);
+            var bottom = Math.Clamp((int)((yCenter + (height / 2)) * scaleY), top + 1, originalFrame.Height);
+            var label = (uint)bestClassId < (uint)(Options.ClassNames?.Count ?? 0)
+                ? Options.ClassNames![bestClassId]
+                : bestClassId.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-            detections.Add(new ObjectDetection(
-                bestClassId,
-                finalScore,
-                new Rect(new Abstraction.Models.Point(x1, y1), new Abstraction.Models.Size(w, h))));
+            detections.Add(new Detection(new Rect(left, top, right - left, bottom - top), finalScore)
+            {
+                Label = label
+            });
         }
 
         // 3. Apply Non-Maximum Suppression
         var nmsDetections = detections.ApplyNms(Options.IouThreshold);
 
         LogPostprocessingCompleted(nmsDetections.Count);
-        return await Task.FromResult(nmsDetections.Take(Options.MaxDetections).ToList().AsReadOnly());
+        return Task.FromResult<IReadOnlyList<Detection>>(
+            nmsDetections.Take(Options.MaxDetections).ToList().AsReadOnly());
     }
-
-    /// <summary>
-    /// Applies Non-Maximum Suppression (NMS) to filter overlapping detections.
-    /// </summary>
-    /// <param name="image">The image for which to create an empty detection result.</param>
-    /// <returns>An empty detection result.</returns>
-    protected override ObjectDetectionResult CreateEmptyResult(IImage image) => new(image);
 
     // -------------------------------------------------------------------------
     // Compile-time logging
@@ -179,6 +177,7 @@ public sealed partial class YoloDetector(OnnxObjectDetectorOptions options, ILog
     private partial void LogPostprocessingCompleted(int detectionCount);
 }
 
+/// <summary>Provides non-maximum suppression helpers for YOLO detections.</summary>
 public static class YoloDetectorExtensions
 {
     /// <summary>
@@ -187,7 +186,7 @@ public static class YoloDetectorExtensions
     /// <param name="detections">The list of candidate detections.</param>
     /// <param name="iouThreshold">The IoU threshold for suppression.</param>
     /// <returns>A filtered list of detections after NMS.</returns>
-    public static List<ObjectDetection> ApplyNms(this List<ObjectDetection> detections, float iouThreshold)
+    public static List<Detection> ApplyNms(this List<Detection> detections, float iouThreshold)
     {
         if (detections.Count == 0)
         {
@@ -196,7 +195,7 @@ public static class YoloDetectorExtensions
 
         // Sort by score descending
         var sorted = detections.OrderByDescending(d => d.Score).ToList();
-        var keep = new List<ObjectDetection>();
+        var keep = new List<Detection>();
 
         while (sorted.Count > 0)
         {

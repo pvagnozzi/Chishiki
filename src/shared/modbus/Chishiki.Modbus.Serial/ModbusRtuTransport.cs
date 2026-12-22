@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Modbus RTU transport over ISerialConnection.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-12-19
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -19,14 +19,16 @@ namespace Chishiki.Modbus.Serial;
 /// Modbus RTU transport implemented over an <see cref="ISerialConnection"/>.
 /// Handles CRC-16 framing, inter-frame delay detection, and broadcast suppression.
 /// </summary>
-public sealed class ModbusRtuTransport : IModbusTransport
+public sealed class ModbusRtuTransport : Disposable, IModbusTransport
 {
     #region Fields
 
+    /// <summary>Stores serial for this type's operations.</summary>
     private readonly ISerialConnection _serial;
+    /// <summary>Stores options for this type's operations.</summary>
     private readonly ModbusRtuOptions _options;
+    /// <summary>Stores lock for this type's operations.</summary>
     private readonly SemaphoreSlim _lock = new(1, 1);
-    private bool _disposed;
 
     #endregion
 
@@ -132,14 +134,8 @@ public sealed class ModbusRtuTransport : IModbusTransport
     #region IDisposable
 
     /// <inheritdoc/>
-    public void Dispose()
+    protected override void DisposeManaged()
     {
-        if (_disposed)
-        {
-            return;
-        }
-
-        _disposed = true;
         _lock.Dispose();
         _serial.Dispose();
     }

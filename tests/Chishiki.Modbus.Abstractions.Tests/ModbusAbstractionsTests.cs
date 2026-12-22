@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Tests for Modbus abstractions DTOs, enums, and exception types.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -18,6 +18,7 @@ namespace Chishiki.Modbus.Abstractions.Tests;
 [TestFixture]
 public sealed class ModbusAbstractionsTests
 {
+    /// <summary>Verifies the expected behavior for the “Modbus Options Have Expected Defaults” scenario.</summary>
     [Test]
     public void ModbusOptionsHaveExpectedDefaults()
     {
@@ -34,6 +35,7 @@ public sealed class ModbusAbstractionsTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “Modbus Exception With Slave Code Has Expected Message” scenario.</summary>
     [Test]
     public void ModbusExceptionWithSlaveCodeHasExpectedMessage()
     {
@@ -49,6 +51,7 @@ public sealed class ModbusAbstractionsTests
         Assert.That(ex.Message, Does.Contain("0x02")); // IllegalDataAddress = 0x02
     }
 
+    /// <summary>Verifies the expected behavior for the “Modbus Exception With Message Preserves Inner Exception” scenario.</summary>
     [Test]
     public void ModbusExceptionWithMessagePreservesInnerException()
     {
@@ -59,6 +62,7 @@ public sealed class ModbusAbstractionsTests
         Assert.That(ex.InnerException, Is.SameAs(inner));
     }
 
+    /// <summary>Verifies the expected behavior for the “Function Code Enum Values Match Specification” scenario.</summary>
     [Test]
     public void FunctionCodeEnumValuesMatchSpecification()
     {
@@ -76,6 +80,7 @@ public sealed class ModbusAbstractionsTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “Exception Code Enum Values Match Specification” scenario.</summary>
     [Test]
     public void ExceptionCodeEnumValuesMatchSpecification()
     {
@@ -89,6 +94,7 @@ public sealed class ModbusAbstractionsTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “Transport Mode Enum Has Three Values” scenario.</summary>
     [Test]
     public void TransportModeEnumHasThreeValues()
     {

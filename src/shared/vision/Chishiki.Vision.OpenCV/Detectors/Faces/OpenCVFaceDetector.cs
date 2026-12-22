@@ -3,66 +3,46 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: OpenCV-based detector for faces with optional identity recognition.
 // Created:     2026-06-07
-// Modified:    2026-07-16
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
 using Chishiki.Vision.Abstraction;
+using Chishiki.Vision.Abstraction.Detectors;
 using Chishiki.Vision.Abstraction.Detectors.Faces;
 using Chishiki.Vision.Abstraction.Recognizers;
 using Microsoft.Extensions.Logging;
 using OpenCvSharp;
 using LogLevel = Microsoft.Extensions.Logging.LogLevel;
-using VisionRect = Chishiki.Vision.Abstraction.Models.Rect;
 using OpenCvRect = OpenCvSharp.Rect;
+using VisionRect = Chishiki.Vision.Abstraction.Models.Rect;
 
 namespace Chishiki.Vision.OpenCV.Detectors.Faces;
 
 /// <summary>Detects faces in frames by combining an OpenCV cascade classifier with an optional recognition step.</summary>
-/// <remarks>Initializes a new <see cref="OpenCVFaceDetector"/> with the supplied options, recognizer, and logger.</remarks>
-/// <param name="options">Detector configuration options.</param>
-/// <param name="logger">Logger used for diagnostics.</param>
-public partial class OpenCVFaceDetector : OpenCVDetector<FaceDetectionResult, FaceDetection, OpenCVFaceDetectorOptions>, IFaceDetector
+/// <remarks>The optional recognizer is created from the configured model path.</remarks>
+public partial class OpenCVFaceDetector : OpenCVDetector, IFaceDetector
 {
+    /// <summary>Gets the cascade classifier used to detect faces.</summary>
     private readonly CascadeClassifier _cascadeClassifier;
 
-    private readonly IRecognizer<RecognizerOptions, RecognitionResult>? _recognizer;
+    /// <summary>Gets the optional recognizer used to identify detected faces.</summary>
+    private readonly OpenCVLBPHFaceRecognizer? _recognizer;
 
-    private readonly bool _ownsRecognizer;
+    /// <summary>Gets the strongly typed face detector options.</summary>
+    public new OpenCVFaceDetectorOptions Options => (OpenCVFaceDetectorOptions)base.Options;
 
-    /// <summary>Initializes a new <see cref="OpenCVFaceDetector"/> with a default LBPH recognizer when configured.</summary>
-    /// <param name="options">Detector configuration options.</param>
-    /// <param name="logger">Logger used for diagnostics.</param>
-    public OpenCVFaceDetector(OpenCVFaceDetectorOptions options, ILogger<OpenCVFaceDetector> logger)
-        : this(options, CreateDefaultRecognizer(options, logger), logger, ownsRecognizer: !string.IsNullOrWhiteSpace(options.RecognizerOptions.ModelPath))
-    {
-    }
-
-    /// <summary>Initializes a new <see cref="OpenCVFaceDetector"/> with an explicit face recognizer.</summary>
-    /// <param name="options">Detector configuration options.</param>
-    /// <param name="recognizer">Recognizer used to enrich candidate detections with identities.</param>
-    /// <param name="logger">Logger used for diagnostics.</param>
+    /// <summary>Initializes a face detector with the supplied options and logger.</summary>
+    /// <param name="options">The detector configuration options.</param>
+    /// <param name="logger">The logger used for diagnostics.</param>
     public OpenCVFaceDetector(
         OpenCVFaceDetectorOptions options,
-        IRecognizer<RecognizerOptions, RecognitionResult>? recognizer,
         ILogger<OpenCVFaceDetector> logger)
-        : this(options, recognizer, logger, ownsRecognizer: false)
-    {
-    }
-
-    private OpenCVFaceDetector(
-        OpenCVFaceDetectorOptions options,
-        IRecognizer<RecognizerOptions, RecognitionResult>? recognizer,
-        ILogger<OpenCVFaceDetector> logger,
-        bool ownsRecognizer)
         : base(options, logger)
     {
         ArgumentNullException.ThrowIfNull(options);
-
-        _recognizer = recognizer;
-        _ownsRecognizer = ownsRecognizer;
 
         var cascadeModelPath = Path.GetFullPath(options.CascadeModelPath);
         if (!File.Exists(cascadeModelPath))
@@ -73,15 +53,33 @@ public partial class OpenCVFaceDetector : OpenCVDetector<FaceDetectionResult, Fa
         _cascadeClassifier = new CascadeClassifier(cascadeModelPath);
         if (_cascadeClassifier.Empty())
         {
+            _cascadeClassifier.Dispose();
             throw new InvalidOperationException($"The face cascade model '{cascadeModelPath}' could not be loaded.");
+        }
+
+        try
+        {
+            _recognizer = CreateDefaultRecognizer(options, logger);
+            if (options.RequireRecognition && _recognizer is null)
+            {
+                throw new InvalidOperationException(
+                    "Face recognition is required, but no recognition model path was configured.");
+            }
+
+            if (_recognizer is null)
+            {
+                LogRecognitionDisabled(logger);
+            }
+        }
+        catch
+        {
+            _cascadeClassifier.Dispose();
+            throw;
         }
     }
 
     /// <inheritdoc/>
-    protected override FaceDetectionResult CreateEmptyResult(IImage image) => new(image);
-
-    /// <inheritdoc/>
-    protected override async Task<FaceDetectionResult> ProcessFrameAsync(IImage originalImage, Mat image, CancellationToken cancellationToken = default)
+    protected override async Task<DetectionResult> ProcessFrameAsync(IImage originalImage, Mat image, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
         CheckDisposed();
@@ -102,7 +100,8 @@ public partial class OpenCVFaceDetector : OpenCVDetector<FaceDetectionResult, Fa
             var faceRegions = _cascadeClassifier.DetectMultiScale(grayscale, Options.ScaleFactor, Options.MinNeighbors, HaarDetectionTypes.ScaleImage, minSize, maxSize);
             LogFacesDetected(Logger, faceRegions.Length);
 
-            var detections = new List<FaceDetection>(faceRegions.Length);
+            var detections = new List<Detection>(faceRegions.Length);
+            var recognizedCount = 0;
             foreach (var faceRegion in faceRegions)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -113,19 +112,22 @@ public partial class OpenCVFaceDetector : OpenCVDetector<FaceDetectionResult, Fa
                     continue;
                 }
 
-                detections.Add(new FaceDetection(
+                if (recognition.HasRecognition)
+                {
+                    recognizedCount++;
+                }
+
+                detections.Add(new Detection(
                     new VisionRect(faceRegion.X, faceRegion.Y, faceRegion.Width, faceRegion.Height),
                     CalculateDetectionScore(faceRegion, image.Size()),
-                    recognition.LabelId,
-                    recognition.Identity,
-                    recognition.HasRecognition ? recognition.Score : null,
-                    recognition.Distance,
-                    faceRegion.Width * (double)faceRegion.Height));
+                    faceRegion.Width * (double)faceRegion.Height)
+                {
+                    Label = recognition.LabelId ?? "Face"
+                });
             }
 
-            var recognizedCount = detections.Count(static detection => detection.HasRecognition);
             LogDetectionCompleted(Logger, detections.Count, recognizedCount);
-            return new FaceDetectionResult(originalImage, detections: detections);
+            return new DetectionResult(originalImage, detections: detections);
         }
         catch (OperationCanceledException)
         {
@@ -139,58 +141,36 @@ public partial class OpenCVFaceDetector : OpenCVDetector<FaceDetectionResult, Fa
     }
 
     /// <inheritdoc/>
-    protected override Mat DrawDetection(Mat image, FaceDetection detection, Scalar color)
+    protected override async ValueTask DisposeManagedAsync(CancellationToken cancellationToken = default)
     {
-        image = base.DrawDetection(image, detection, color);
-        if (!detection.HasRecognition)
-        {
-            return image;
-        }
-
-        var label = !string.IsNullOrWhiteSpace(detection.Identity)
-            ? detection.Identity
-            : $"Label {detection.LabelId}";
-        var textOriginY = detection.Rect.Y > 16 ? detection.Rect.Y - 6 : detection.Rect.Y + detection.Rect.Height + 16;
-        Cv2.PutText(
-            image,
-            label,
-            new Point(detection.Rect.X, textOriginY),
-            HersheyFonts.HersheySimplex,
-            0.55,
-            color,
-            Math.Max(1, Options.HighlightThickness - 1),
-            LineTypes.AntiAlias);
-
-        return image;
-    }
-
-    /// <inheritdoc/>
-    protected override void DisposeManaged()
-    {
+        cancellationToken.ThrowIfCancellationRequested();
         _cascadeClassifier.Dispose();
-        if (_ownsRecognizer)
+        if (_recognizer is not null)
         {
-            _recognizer?.Dispose();
+            await _recognizer.DisposeAsync();
         }
 
-        base.DisposeManaged();
+        await base.DisposeManagedAsync(cancellationToken);
     }
 
     #region Private Helpers
-    private async Task<FaceRecognitionResult> RecognizeFaceAsync(Mat image, OpenCvRect region, CancellationToken cancellationToken)
+    /// <summary>Recognizes a detected face region when a recognizer is configured.</summary>
+    /// <param name="image">The frame containing the detected face.</param>
+    /// <param name="region">The detected face region.</param>
+    /// <param name="cancellationToken">Token to observe for cancellation.</param>
+    /// <returns>The recognition result for the face region.</returns>
+    private async Task<Recognition> RecognizeFaceAsync(Mat image, OpenCvRect region, CancellationToken cancellationToken)
     {
         if (_recognizer is null)
         {
-            return new FaceRecognitionResult();
+            return new Recognition(new Detection(new VisionRect(0, 0, region.Width, region.Height)));
         }
 
         try
         {
             using var face = new Mat(image, region);
             using var faceImage = new OpenCVImage(face.Clone());
-            var raw = await _recognizer.RecognizeAsync(faceImage, cancellationToken);
-            return raw as FaceRecognitionResult
-                ?? new FaceRecognitionResult(labelId: int.TryParse(raw.LabelId, out var id) ? id : null, score: raw.Score, distance: raw.Distance);
+            return await _recognizer.RecognizeAsync(faceImage, cancellationToken);
         }
         catch (OperationCanceledException)
         {
@@ -199,15 +179,23 @@ public partial class OpenCVFaceDetector : OpenCVDetector<FaceDetectionResult, Fa
         catch (Exception ex)
         {
             LogCandidateRecognitionFailed(Logger, region.X, region.Y, region.Width, region.Height, ex);
-            return new FaceRecognitionResult();
+            throw;
         }
     }
 
+    /// <summary>Creates the optional recognizer when a model path is configured.</summary>
+    /// <param name="options">The detector options containing the recognizer configuration.</param>
+    /// <param name="logger">The logger used by the recognizer.</param>
+    /// <returns>The configured recognizer, or <see langword="null"/> when no model path is configured.</returns>
     private static OpenCVLBPHFaceRecognizer? CreateDefaultRecognizer(OpenCVFaceDetectorOptions options, ILogger logger) =>
         !string.IsNullOrWhiteSpace(options.RecognizerOptions.ModelPath)
             ? new OpenCVLBPHFaceRecognizer(options.RecognizerOptions, logger)
             : null;
 
+    /// <summary>Calculates a confidence score from the face region's share of the frame.</summary>
+    /// <param name="region">The detected face region.</param>
+    /// <param name="imageSize">The dimensions of the source frame.</param>
+    /// <returns>A normalized confidence score between zero and one.</returns>
     private static float CalculateDetectionScore(OpenCvRect region, Size imageSize)
     {
         var imageArea = Math.Max(1.0, imageSize.Width * (double)imageSize.Height);
@@ -236,6 +224,8 @@ public partial class OpenCVFaceDetector : OpenCVDetector<FaceDetectionResult, Fa
     /// <summary>Emitted when the detector fails unexpectedly while processing a frame.</summary>
     [LoggerMessage(Level = LogLevel.Error, Message = "Face detection failed.")]
     private static partial void LogDetectionFailed(ILogger logger, Exception exception);
-    public override void Reset() => throw new NotImplementedException();
+
+    /// <inheritdoc/>
+    public override void Reset() => CheckDisposed();
     #endregion
 }

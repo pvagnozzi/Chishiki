@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Defines chip-specific ROM bootloader protocol behavior.
 // Created:     2026-06-09
-// Modified:    2026-06-09
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -16,8 +16,10 @@ namespace Chishiki.ESPTool.Chips;
 /// <summary>Provides chip-specific protocol configuration and payload builders.</summary>
 internal abstract class EspChipDefinition
 {
+    /// <summary>Stores sector size for this type's operations.</summary>
     private const uint SectorSize = 4096;
 
+    /// <summary>Stores definitions for this type's operations.</summary>
     private static readonly IReadOnlyDictionary<EspChipTarget, EspChipDefinition> Definitions = new Dictionary<EspChipTarget, EspChipDefinition>
     {
         [EspChipTarget.GenericRom] = new GenericRomChipDefinition(),

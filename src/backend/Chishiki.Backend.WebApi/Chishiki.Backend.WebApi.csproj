@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+ <PropertyGroup>
+ <TargetFramework>net11.0</TargetFramework>
+ <ImplicitUsings>enable</ImplicitUsings>
+ <Nullable>enable</Nullable>
+ <GenerateDocumentationFile>true</GenerateDocumentationFile>
+ </PropertyGroup>
+
+ <ItemGroup>
+ <PackageReference Include="Microsoft.AspNetCore.OpenApi"/>
+ <PackageReference Include="Keycloak.AuthServices.Authentication" />
+ <PackageReference Include="Keycloak.AuthServices.Authorization" />
+ </ItemGroup>
+
+ <ItemGroup>
+ <ProjectReference Include="..\..\infrastructure\aspire\Chishiki.Infrastructure.Aspire.ServiceDefaults\Chishiki.Infrastructure.Aspire.ServiceDefaults.csproj" />
+ <ProjectReference Include="..\..\agents\core\Chishiki.Agent.Core\Chishiki.Agent.Core.csproj" />
+ <ProjectReference Include="..\..\agents\core\Chishiki.Agent.Providers\Chishiki.Agent.Providers.csproj" />
+ </ItemGroup>
+
+</Project>

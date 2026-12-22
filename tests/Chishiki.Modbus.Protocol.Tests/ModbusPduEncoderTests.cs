@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Tests for ModbusPduEncoder — request building.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -18,6 +18,7 @@ namespace Chishiki.Modbus.Protocol.Tests;
 [TestFixture]
 public sealed class ModbusPduEncoderTests
 {
+    /// <summary>Verifies the expected behavior for the “Read Coils Builds Correct Five Byte Request” scenario.</summary>
     [Test]
     public void ReadCoilsBuildsCorrectFiveByteRequest()
     {
@@ -27,6 +28,7 @@ public sealed class ModbusPduEncoderTests
         Assert.That(pdu, Is.EqualTo(new byte[] { 0x01, 0x00, 0xA0, 0x00, 0x1C }));
     }
 
+    /// <summary>Verifies the expected behavior for the “Read Holding Registers Builds Correct Request” scenario.</summary>
     [Test]
     public void ReadHoldingRegistersBuildsCorrectRequest()
     {
@@ -35,6 +37,7 @@ public sealed class ModbusPduEncoderTests
         Assert.That(pdu, Is.EqualTo(new byte[] { 0x03, 0x00, 0x6B, 0x00, 0x03 }));
     }
 
+    /// <summary>Verifies the expected behavior for the “Write Single Coil On Produces FF00” scenario.</summary>
     [Test]
     public void WriteSingleCoilOnProducesFF00()
     {
@@ -43,6 +46,7 @@ public sealed class ModbusPduEncoderTests
         Assert.That(pdu, Is.EqualTo(new byte[] { 0x05, 0x00, 0xAC, 0xFF, 0x00 }));
     }
 
+    /// <summary>Verifies the expected behavior for the “Write Single Coil Off Produces0000” scenario.</summary>
     [Test]
     public void WriteSingleCoilOffProduces0000()
     {
@@ -51,6 +55,7 @@ public sealed class ModbusPduEncoderTests
         Assert.That(pdu, Is.EqualTo(new byte[] { 0x05, 0x00, 0xAC, 0x00, 0x00 }));
     }
 
+    /// <summary>Verifies the expected behavior for the “Write Single Register Builds Correct Request” scenario.</summary>
     [Test]
     public void WriteSingleRegisterBuildsCorrectRequest()
     {
@@ -59,6 +64,7 @@ public sealed class ModbusPduEncoderTests
         Assert.That(pdu, Is.EqualTo(new byte[] { 0x06, 0x00, 0x01, 0x00, 0x03 }));
     }
 
+    /// <summary>Verifies the expected behavior for the “Write Multiple Registers Builds Correct Request” scenario.</summary>
     [Test]
     public void WriteMultipleRegistersBuildsCorrectRequest()
     {
@@ -78,6 +84,7 @@ public sealed class ModbusPduEncoderTests
         }));
     }
 
+    /// <summary>Verifies the expected behavior for the “Write Multiple Coils Packs Bits Correctly” scenario.</summary>
     [Test]
     public void WriteMultipleCoilsPacksBitsCorrectly()
     {
@@ -100,18 +107,22 @@ public sealed class ModbusPduEncoderTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “Read Coils Throws For Zero Count” scenario.</summary>
     [Test]
     public void ReadCoilsThrowsForZeroCount() =>
         Assert.That(() => ModbusPduEncoder.ReadCoils(0, 0), Throws.TypeOf<ArgumentOutOfRangeException>());
 
+    /// <summary>Verifies the expected behavior for the “Write Multiple Registers Throws For Empty Values” scenario.</summary>
     [Test]
     public void WriteMultipleRegistersThrowsForEmptyValues() =>
         Assert.That(() => ModbusPduEncoder.WriteMultipleRegisters(0, []), Throws.TypeOf<ArgumentOutOfRangeException>());
 
+    /// <summary>Verifies the expected behavior for the “Write Multiple Registers Throws For Null Values” scenario.</summary>
     [Test]
     public void WriteMultipleRegistersThrowsForNullValues() =>
         Assert.That(() => ModbusPduEncoder.WriteMultipleRegisters(0, null!), Throws.TypeOf<ArgumentNullException>());
 
+    /// <summary>Verifies the expected behavior for the “Mask Write Register Builds Seven Byte Request” scenario.</summary>
     [Test]
     public void MaskWriteRegisterBuildsSevenByteRequest()
     {

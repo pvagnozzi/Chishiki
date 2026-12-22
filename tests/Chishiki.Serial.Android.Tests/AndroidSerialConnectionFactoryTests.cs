@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Tests for AndroidSerialConnectionFactory (requires Android device or emulator).
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -28,6 +28,7 @@ namespace Chishiki.Serial.Android.Tests;
 [SupportedOSPlatform("android21.0")]
 public sealed class AndroidSerialConnectionFactoryTests
 {
+    /// <summary>Verifies the constructor with null logger factory throws scenario.</summary>
     [Test]
     public void ConstructorWithNullLoggerFactoryThrows()
     {
@@ -38,6 +39,7 @@ public sealed class AndroidSerialConnectionFactoryTests
             Throws.TypeOf<ArgumentNullException>());
     }
 
+    /// <summary>Verifies the constructor with null usb manager throws scenario.</summary>
     [Test]
     public void ConstructorWithNullUsbManagerThrows()
     {
@@ -46,6 +48,7 @@ public sealed class AndroidSerialConnectionFactoryTests
             Throws.TypeOf<ArgumentNullException>());
     }
 
+    /// <summary>Verifies the get available ports with no devices returns empty list scenario.</summary>
     [Test]
     public void GetAvailablePortsWithNoDevicesReturnsEmptyList()
     {
@@ -57,6 +60,7 @@ public sealed class AndroidSerialConnectionFactoryTests
         Assert.That(ports, Is.Not.Null);
     }
 
+    /// <summary>Verifies the create connection with null port name throws scenario.</summary>
     [Test]
     public void CreateConnectionWithNullPortNameThrows()
     {
@@ -69,6 +73,7 @@ public sealed class AndroidSerialConnectionFactoryTests
             Throws.InstanceOf<ArgumentException>());
     }
 
+    /// <summary>Verifies the create connection with null options throws scenario.</summary>
     [Test]
     public void CreateConnectionWithNullOptionsThrows()
     {
@@ -80,6 +85,7 @@ public sealed class AndroidSerialConnectionFactoryTests
             Throws.TypeOf<ArgumentNullException>());
     }
 
+    /// <summary>Verifies the create connection returns closed instance scenario.</summary>
     [Test]
     public void CreateConnectionReturnsClosedInstance()
     {
@@ -93,6 +99,7 @@ public sealed class AndroidSerialConnectionFactoryTests
         Assert.That(connection.Options, Is.SameAs(options));
     }
 
+    /// <summary>Verifies the android connection does not support hardware signals scenario.</summary>
     [Test]
     public void AndroidConnectionDoesNotSupportHardwareSignals()
     {

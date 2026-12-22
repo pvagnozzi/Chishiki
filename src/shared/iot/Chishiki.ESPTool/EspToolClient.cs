@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Provides the public entry point for ESP ROM bootloader sessions.
 // Created:     2026-06-09
-// Modified:    2026-06-09
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -18,6 +18,7 @@ namespace Chishiki.ESPTool;
 /// <param name="serialConnectionFactory">The serial connection factory used to create serial sessions.</param>
 public sealed class EspToolClient(ISerialConnectionFactory serialConnectionFactory)
 {
+    /// <summary>Stores serial connection factory for this type's operations.</summary>
     private readonly ISerialConnectionFactory _serialConnectionFactory = serialConnectionFactory ?? throw new ArgumentNullException(nameof(serialConnectionFactory));
 
     /// <summary>Opens a serial session, enters the ROM bootloader, synchronizes communication, and optionally detects the connected chip.</summary>

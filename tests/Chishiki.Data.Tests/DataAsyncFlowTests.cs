@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Covers data seeding flows, repository extension helpers, and async query paging behavior.
 // Created:     2026-06-10
-// Modified:    2026-06-12
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -26,6 +26,8 @@ namespace Chishiki.Data.Tests;
 [TestFixture]
 public sealed class DataAsyncFlowTests
 {
+    /// <summary>Verifies the expected behavior for the “Repository List Async Wraps Expression In Specification” scenario.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
     public async Task RepositoryListAsyncWrapsExpressionInSpecification()
     {
@@ -47,6 +49,8 @@ public sealed class DataAsyncFlowTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “Unit Of Work List Async Uses Read Only Repository And Disposes It” scenario.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
     public async Task UnitOfWorkListAsyncUsesReadOnlyRepositoryAndDisposesIt()
     {
@@ -64,6 +68,8 @@ public sealed class DataAsyncFlowTests
         repository.Received(1).Dispose();
     }
 
+    /// <summary>Verifies the expected behavior for the “Repository Paged List Async Wraps Expression In Paged Specification” scenario.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
     public async Task RepositoryPagedListAsyncWrapsExpressionInPagedSpecification()
     {
@@ -87,6 +93,8 @@ public sealed class DataAsyncFlowTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “Insert And Delete Repository Extension Helpers Call Expected Repository Methods” scenario.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
     public async Task InsertAndDeleteRepositoryExtensionHelpersCallExpectedRepositoryMethods()
     {
@@ -114,6 +122,8 @@ public sealed class DataAsyncFlowTests
         Assert.That(callbackEntity, Is.SameAs(entities[0]));
     }
 
+    /// <summary>Verifies the expected behavior for the “To Paged List Async Applies Default Ordering By Entity Id” scenario.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
     public async Task ToPagedListAsyncAppliesDefaultOrderingByEntityId()
     {
@@ -129,6 +139,8 @@ public sealed class DataAsyncFlowTests
         Assert.That(result.Items.Select(entity => entity.Id), Is.EqualTo([1, 2]));
     }
 
+    /// <summary>Verifies the expected behavior for the “To Paged List With Select Async Projects Paged Items With Index” scenario.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
     public async Task ToPagedListWithSelectAsyncProjectsPagedItemsWithIndex()
     {
@@ -151,17 +163,20 @@ public sealed class DataAsyncFlowTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “Data Seeder Seed Data Async Swallows Seed Entities Exception” scenario.</summary>
+    /// <returns>The asynchronous assertion operation.</returns>
     [Test]
-    public Task DataSeederSeedDataAsyncSwallowsSeedEntitiesException()
+    public async Task DataSeederSeedDataAsyncSwallowsSeedEntitiesException()
     {
         var unitOfWork = Substitute.For<IUnitOfWork>();
         var logger = Substitute.For<ILogger<DataSeeder>>();
         var sut = new ThrowingDataSeeder(unitOfWork, logger);
 
-        Assert.DoesNotThrowAsync(async () => await sut.SeedDataAsync());
-        return Task.CompletedTask;
+        await Assert.DoesNotThrowAsync(async () => await sut.SeedDataAsync());
     }
 
+    /// <summary>Verifies the expected behavior for the “Data Seeder Seed Entity Async Adds Entities And Saves Once” scenario.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
     public async Task DataSeederSeedEntityAsyncAddsEntitiesAndSavesOnce()
     {
@@ -183,6 +198,8 @@ public sealed class DataAsyncFlowTests
         await unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Data Seeder Seed Entity Async With Finder Returns Existing And Inserted Entities” scenario.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
     public async Task DataSeederSeedEntityAsyncWithFinderReturnsExistingAndInsertedEntities()
     {
@@ -215,6 +232,8 @@ public sealed class DataAsyncFlowTests
         await unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
+    /// <summary>Performs the create db context operation using the supplied arguments.</summary>
+    /// <returns>The operation result as TestDbContext.</returns>
     private static TestDbContext CreateDbContext()
     {
         var options = new DbContextOptionsBuilder<TestDbContext>()
@@ -223,40 +242,82 @@ public sealed class DataAsyncFlowTests
         return new TestDbContext(options);
     }
 
+    /// <summary>Defines the test db context contract and implementation members.</summary>
+    /// <param name="options">The options argument.</param>
     private sealed class TestDbContext(DbContextOptions<TestDbContext> options) : DbContext(options)
     {
+        /// <summary>Gets entities.</summary>
         public DbSet<TestEntity> Entities => Set<TestEntity>();
     }
 
+    /// <summary>Represents a test entity with score and audit fields.</summary>
     public sealed class TestEntity : IEntity<int>
     {
+        /// <summary>Gets the entity identifier.</summary>
         public int Id { get; init; }
+
+        /// <summary>Gets the entity name.</summary>
         public string Name { get; init; } = string.Empty;
+
+        /// <summary>Gets the entity score.</summary>
         public int Score { get; init; }
+
+        /// <summary>Gets the entity creation timestamp.</summary>
         public DateTimeOffset CreatedAt { get; init; }
+
+        /// <summary>Gets the entity's most recent update timestamp.</summary>
         public DateTimeOffset UpdatedAt { get; init; }
     }
 
+    /// <summary>Represents an entity used to verify data-seeding behavior.</summary>
     public sealed class SeedEntity : IEntity<int>
     {
+        /// <summary>Gets the entity identifier.</summary>
         public int Id { get; init; }
+
+        /// <summary>Gets the entity name.</summary>
         public string Name { get; init; } = string.Empty;
+
+        /// <summary>Gets the entity creation timestamp.</summary>
         public DateTimeOffset CreatedAt { get; init; }
+
+        /// <summary>Gets the entity's most recent update timestamp.</summary>
         public DateTimeOffset UpdatedAt { get; init; }
     }
 
+    /// <summary>Defines the throwing data seeder contract and implementation members.</summary>
+    /// <param name="unitOfWork">The unit of work argument.</param>
+    /// <param name="logger">The logger argument.</param>
     private sealed class ThrowingDataSeeder(IUnitOfWork unitOfWork, ILogger<DataSeeder> logger) : DataSeeder(unitOfWork, logger)
     {
+        /// <inheritdoc />
+        /// <param name="cancellationToken">Token observed to cancel the operation.</param>
+        /// <returns>The operation result as Task.</returns>
         protected override Task SeedEntitiesAsync(CancellationToken cancellationToken = default) => throw new InvalidOperationException("boom");
     }
 
+    /// <summary>Defines the test data seeder contract and implementation members.</summary>
+    /// <param name="unitOfWork">The unit of work argument.</param>
+    /// <param name="logger">The logger argument.</param>
     private sealed class TestDataSeeder(IUnitOfWork unitOfWork, ILogger<DataSeeder> logger) : DataSeeder(unitOfWork, logger)
     {
+        /// <inheritdoc />
+        /// <param name="cancellationToken">Token observed to cancel the operation.</param>
+        /// <returns>The operation result as Task.</returns>
         protected override Task SeedEntitiesAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
+        /// <summary>Performs the seed entities direct async operation using the supplied arguments.</summary>
+        /// <param name="entities">The entities argument.</param>
+        /// <param name="cancellationToken">Token observed to cancel the operation.</param>
+        /// <returns>The operation result as Task.</returns>
         public Task SeedEntitiesDirectAsync(IEnumerable<SeedEntity> entities, CancellationToken cancellationToken = default) =>
             SeedEntityAsync<int, SeedEntity>(entities, cancellationToken);
 
+        /// <summary>Performs the seed entities direct async operation using the supplied arguments.</summary>
+        /// <param name="entities">The entities argument.</param>
+        /// <param name="finder">The finder argument.</param>
+        /// <param name="cancellationToken">Token observed to cancel the operation.</param>
+        /// <returns>The operation result as Task&lt;IList&lt;SeedEntity&gt;&gt;.</returns>
         public Task<IList<SeedEntity>> SeedEntitiesDirectAsync(IEnumerable<SeedEntity> entities, Func<SeedEntity, SeedEntity, bool> finder, CancellationToken cancellationToken = default) =>
             SeedEntityAsync<int, SeedEntity>(entities, finder, cancellationToken);
     }

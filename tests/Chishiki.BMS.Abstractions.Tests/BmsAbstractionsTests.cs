@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Tests for BMS abstractions — options, enums, flags, snapshot.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -14,9 +14,11 @@ using NUnit.Framework;
 
 namespace Chishiki.BMS.Abstractions.Tests;
 
+/// <summary>Contains tests for Bms Abstractions.</summary>
 [TestFixture]
 public sealed class BmsAbstractionsTests
 {
+    /// <summary>Verifies the expected behavior for the “Bms Options Have Expected Defaults” scenario.</summary>
     [Test]
     public void BmsOptionsHaveExpectedDefaults()
     {
@@ -32,6 +34,7 @@ public sealed class BmsAbstractionsTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “Bms Exception Preserves Protocol And Message” scenario.</summary>
     [Test]
     public void BmsExceptionPreservesProtocolAndMessage()
     {
@@ -41,6 +44,7 @@ public sealed class BmsAbstractionsTests
         Assert.That(ex.Message, Is.EqualTo("checksum failed"));
     }
 
+    /// <summary>Verifies the expected behavior for the “Bms Exception Preserves Inner Exception” scenario.</summary>
     [Test]
     public void BmsExceptionPreservesInnerException()
     {
@@ -50,13 +54,14 @@ public sealed class BmsAbstractionsTests
         Assert.That(ex.InnerException, Is.SameAs(inner));
     }
 
+    /// <summary>Verifies the expected behavior for the “Bms Snapshot Computed Properties Are Derived” scenario.</summary>
     [Test]
     public void BmsSnapshotComputedPropertiesAreDerived()
     {
         var snap = new BmsSnapshot
         {
-            PackVoltageV  = 51.2f,
-            PackCurrentA  = 10f,
+            PackVoltageV = 51.2f,
+            PackCurrentA = 10f,
             CellVoltagesV = [3.200f, 3.250f, 3.180f],
             TemperaturesC = [25f, 28f],
         };
@@ -71,6 +76,7 @@ public sealed class BmsAbstractionsTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “Bms Snapshot Empty Cell List Returns Zero” scenario.</summary>
     [Test]
     public void BmsSnapshotEmptyCellListReturnsZero()
     {
@@ -85,6 +91,7 @@ public sealed class BmsAbstractionsTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “Bms Alarm Flags Are Flag Enum” scenario.</summary>
     [Test]
     public void BmsAlarmFlagsAreFlagEnum()
     {
@@ -95,6 +102,7 @@ public sealed class BmsAbstractionsTests
         Assert.That(flags.HasFlag(BmsAlarmFlags.SocLow), Is.False);
     }
 
+    /// <summary>Verifies the expected behavior for the “Bms Mosfet State Composes Correctly” scenario.</summary>
     [Test]
     public void BmsMosfetStateComposesCorrectly()
     {
@@ -104,6 +112,7 @@ public sealed class BmsAbstractionsTests
         Assert.That((both & BmsMosfetState.DischargeOn) != 0, Is.True);
     }
 
+    /// <summary>Verifies the expected behavior for the “Bms Protocol Enum Has Four Variants” scenario.</summary>
     [Test]
     public void BmsProtocolEnumHasFourVariants()
     {
@@ -112,6 +121,7 @@ public sealed class BmsAbstractionsTests
         Assert.That(values, Has.Length.EqualTo(4));
     }
 
+    /// <summary>Verifies the expected behavior for the “Bms Snapshot Is Record” scenario.</summary>
     [Test]
     public void BmsSnapshotIsRecord()
     {

@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Tests for the Modbus RTU CRC-16/ARC implementation.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-11-22
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -19,6 +19,9 @@ namespace Chishiki.Modbus.Protocol.Tests;
 public sealed class Crc16Tests
 {
     // Known-good CRC-16/ARC vectors verified against the reference implementation.
+    /// <summary>Verifies the expected behavior for the “Compute Known Vectors” scenario.</summary>
+    /// <param name="expectedCrc">The expected CRC-16/ARC value.</param>
+    /// <param name="data">The bytes for which to calculate the CRC.</param>
     [Test]
     [TestCase(new byte[] { 0x01, 0x03, 0x00, 0x00, 0x00, 0x0A }, (ushort)0xCDC5)]
     [TestCase(new byte[] { 0x01, 0x06, 0x00, 0x01, 0x00, 0x03 }, (ushort)0x0B98)]
@@ -30,6 +33,7 @@ public sealed class Crc16Tests
         Assert.That(crc, Is.EqualTo(expectedCrc));
     }
 
+    /// <summary>Verifies the expected behavior for the “Compute Empty Data Returns Initial Value” scenario.</summary>
     [Test]
     public void ComputeEmptyDataReturnsInitialValue()
     {
@@ -39,6 +43,7 @@ public sealed class Crc16Tests
         Assert.That(crc, Is.EqualTo((ushort)0xFFFF));
     }
 
+    /// <summary>Verifies the expected behavior for the “Is Valid Returns True For Correct Frame” scenario.</summary>
     [Test]
     public void IsValidReturnsTrueForCorrectFrame()
     {
@@ -48,6 +53,7 @@ public sealed class Crc16Tests
         Assert.That(Crc16.IsValid(frame), Is.True);
     }
 
+    /// <summary>Verifies the expected behavior for the “Is Valid Returns False For Corrupted Byte” scenario.</summary>
     [Test]
     public void IsValidReturnsFalseForCorruptedByte()
     {
@@ -57,6 +63,7 @@ public sealed class Crc16Tests
         Assert.That(Crc16.IsValid(frame), Is.False);
     }
 
+    /// <summary>Verifies the expected behavior for the “Is Valid Returns False For Frame Too Short” scenario.</summary>
     [Test]
     public void IsValidReturnsFalseForFrameTooShort()
     {
@@ -65,6 +72,7 @@ public sealed class Crc16Tests
         Assert.That(Crc16.IsValid(frame), Is.False);
     }
 
+    /// <summary>Verifies the expected behavior for the “Append Writes Correct Crc Bytes To Buffer” scenario.</summary>
     [Test]
     public void AppendWritesCorrectCrcBytesToBuffer()
     {
@@ -75,6 +83,7 @@ public sealed class Crc16Tests
         Assert.That(data[7], Is.EqualTo((byte)0xCD)); // high byte
     }
 
+    /// <summary>Verifies the expected behavior for the “Append Throws When Buffer Too Small” scenario.</summary>
     [Test]
     public void AppendThrowsWhenBufferTooSmall()
     {
@@ -83,6 +92,7 @@ public sealed class Crc16Tests
         Assert.That(() => Crc16.Append(data, 2), Throws.ArgumentException);
     }
 
+    /// <summary>Verifies the expected behavior for the “Round Trip Build And Validate” scenario.</summary>
     [Test]
     public void RoundTripBuildAndValidate()
     {

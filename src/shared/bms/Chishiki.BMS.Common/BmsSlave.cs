@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Abstract base class for BMS slave implementations.
 // Created:     2026-07-14
-// Modified:    2026-08-10
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -25,7 +25,9 @@ public abstract class BmsSlave : Disposable, IBmsSlave
     /// <summary>Gets the underlying byte-exchange transport.</summary>
     protected IBmsTransport Transport { get; }
 
+    /// <summary>Stores data for this type's operations.</summary>
     private BmsSnapshot _data = new();
+    /// <summary>Stores is listening for this type's operations.</summary>
     private bool _isListening;
 
     #endregion
@@ -67,6 +69,11 @@ public abstract class BmsSlave : Disposable, IBmsSlave
     /// <inheritdoc/>
     public async Task ListenAsync(CancellationToken cancellationToken = default)
     {
+        if (Transport is not IBmsListenerTransport)
+        {
+            throw new NotSupportedException("The transport does not support BMS slave operations.");
+        }
+
         _isListening = true;
         try
         {
@@ -106,6 +113,19 @@ public abstract class BmsSlave : Disposable, IBmsSlave
     /// the current <see cref="Data"/> snapshot, and sends the response.
     /// </summary>
     protected abstract Task ProcessOneRequestAsync(CancellationToken cancellationToken);
+
+    /// <summary>Receives a request from the listener transport.</summary>
+    /// <param name="cancellationToken">Token to observe for cancellation.</param>
+    /// <returns>The received request bytes.</returns>
+    protected Task<byte[]> ReceiveRequestAsync(CancellationToken cancellationToken) =>
+        ((IBmsListenerTransport)Transport).ReceiveAsync(cancellationToken);
+
+    /// <summary>Sends a response through the listener transport.</summary>
+    /// <param name="response">The response bytes.</param>
+    /// <param name="cancellationToken">Token to observe for cancellation.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    protected Task SendResponseAsync(byte[] response, CancellationToken cancellationToken) =>
+        ((IBmsListenerTransport)Transport).SendAsync(response, cancellationToken);
 
     #endregion
 

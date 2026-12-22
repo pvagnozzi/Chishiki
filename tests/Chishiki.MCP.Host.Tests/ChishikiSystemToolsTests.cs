@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Covers the deterministic system metadata and capability MCP tools via reflection-based activation.
 // Created:     2026-06-10
-// Modified:    2026-06-10
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -20,6 +20,8 @@ namespace Chishiki.MCP.Host.Tests;
 /// <summary>Provides focused unit tests for the internal Chishiki system MCP tools.</summary>
 public sealed class ChishikiSystemToolsTests
 {
+    /// <summary>Verifies the expected behavior for the “Get Server Info Async Returns Expected Metadata Payload” scenario.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
     public async Task GetServerInfoAsync_ReturnsExpectedMetadataPayload()
     {
@@ -39,6 +41,8 @@ public sealed class ChishikiSystemToolsTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “List Capabilities Async Returns Available System Capability And Planned Capabilities” scenario.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
     public async Task ListCapabilitiesAsync_ReturnsAvailableSystemCapabilityAndPlannedCapabilities()
     {
@@ -57,20 +61,24 @@ public sealed class ChishikiSystemToolsTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “Get Server Info Async When Canceled Throws Operation Canceled Exception” scenario.</summary>
+    /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
-    public void GetServerInfoAsync_WhenCanceled_ThrowsOperationCanceledException()
+    public async Task GetServerInfoAsync_WhenCanceled_ThrowsOperationCanceledException()
     {
         var instance = CreateToolInstance();
         var method = instance.GetType().GetMethod("GetServerInfoAsync")!;
         using var cts = new CancellationTokenSource();
         cts.Cancel();
 
-        var exception = Assert.ThrowsAsync<OperationCanceledException>(async () =>
+        var exception = await Assert.ThrowsAsync<OperationCanceledException>(async () =>
             _ = await InvokeAsync(method, instance, cts.Token));
 
         Assert.That(exception, Is.Not.Null);
     }
 
+    /// <summary>Performs the create tool instance operation using the supplied arguments.</summary>
+    /// <returns>The operation result as object.</returns>
     private static object CreateToolInstance()
     {
         var services = new ServiceCollection()
@@ -81,6 +89,11 @@ public sealed class ChishikiSystemToolsTests
         return ActivatorUtilities.CreateInstance(services, toolType);
     }
 
+    /// <summary>Performs the invoke async operation using the supplied arguments.</summary>
+    /// <param name="method">The method argument.</param>
+    /// <param name="instance">The instance argument.</param>
+    /// <param name="cancellationToken">Token observed to cancel the operation.</param>
+    /// <returns>The operation result as Task&lt;string&gt;.</returns>
     private static async Task<string> InvokeAsync(MethodInfo method, object instance, CancellationToken cancellationToken)
     {
         try

@@ -11,7 +11,7 @@
 
 namespace Chishiki.Vision.Abstraction.Monitors;
 
-/// <summary>Configuration options describing a video source that should be created and managed by <see cref="IVideoSourceMonitorManager"/>.</summary>
+/// <summary>Configuration options describing a video source that should be created and managed by <see cref="IVideoMonitorManager"/>.</summary>
 public sealed class ManagedVideoSourceOptions
 {
     /// <summary>Gets the configuration section containing the managed video sources.</summary>
@@ -30,5 +30,5 @@ public sealed class ManagedVideoSourceOptions
     public string? FilePath { get; set; }
 
     /// <summary>Gets or sets the monitor options applied to the created video source monitor.</summary>
-    public VideoSourceMonitorOptions MonitorOptions { get; set; } = new();
+    public VideoMonitorOptions MonitorOptions { get; set; } = new();
 }

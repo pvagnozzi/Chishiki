@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Android serial connection via USB Host API (UsbManager).
 // Created:     2026-07-14
-// Modified:    2026-07-15
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -57,15 +57,25 @@ internal sealed class AndroidSerialConnection : SerialConnection
 
     #region Fields
 
+    /// <summary>Stores usb manager for this type's operations.</summary>
     private readonly UsbManager _usbManager;
+    /// <summary>Stores device for this type's operations.</summary>
     private UsbDevice? _device;
+    /// <summary>Stores connection for this type's operations.</summary>
     private UsbDeviceConnection? _connection;
+    /// <summary>Stores in endpoint for this type's operations.</summary>
     private UsbEndpoint? _inEndpoint;
+    /// <summary>Stores out endpoint for this type's operations.</summary>
     private UsbEndpoint? _outEndpoint;
+    /// <summary>Stores read cts for this type's operations.</summary>
     private CancellationTokenSource? _readCts;
+    /// <summary>Stores receive buffer for this type's operations.</summary>
     private readonly List<byte> _receiveBuffer = [];
+    /// <summary>Stores claimed interface for this type's operations.</summary>
     private UsbInterface? _claimedInterface;
+    /// <summary>Stores write lock for this type's operations.</summary>
     private readonly SemaphoreSlim _writeLock = new(1, 1);
+    /// <summary>Stores is open for this type's operations.</summary>
     private bool _isOpen;
 
     #endregion
@@ -416,6 +426,7 @@ internal sealed class AndroidSerialConnection : SerialConnection
 
     #region Private Helpers
 
+    /// <summary>Performs the ensure open operation using the supplied arguments.</summary>
     private void EnsureOpen()
     {
         if (!_isOpen)
@@ -424,6 +435,10 @@ internal sealed class AndroidSerialConnection : SerialConnection
         }
     }
 
+    /// <summary>Performs the find device operation using the supplied arguments.</summary>
+    /// <param name="usbManager">The usb manager argument.</param>
+    /// <param name="deviceName">The device name argument.</param>
+    /// <returns>The operation result as UsbDevice?.</returns>
     private static UsbDevice? FindDevice(UsbManager usbManager, string deviceName)
     {
         if (usbManager.DeviceList is not { } list)
@@ -436,6 +451,9 @@ internal sealed class AndroidSerialConnection : SerialConnection
             .FirstOrDefault(d => d.DeviceName == deviceName);
     }
 
+    /// <summary>Performs the find bulk endpoints operation using the supplied arguments.</summary>
+    /// <param name="device">The device argument.</param>
+    /// <returns>The operation result as (UsbEndpoint? inEndpoint, UsbEndpoint? outEndpoint, UsbInterface? iface).</returns>
     private static (UsbEndpoint? inEndpoint, UsbEndpoint? outEndpoint, UsbInterface? iface) FindBulkEndpoints(UsbDevice device)
     {
         UsbEndpoint? inEndpoint = null;
@@ -478,6 +496,10 @@ internal sealed class AndroidSerialConnection : SerialConnection
         return (inEndpoint, outEndpoint, foundInterface);
     }
 
+    /// <summary>Performs the write bulk operation using the supplied arguments.</summary>
+    /// <param name="buffer">The buffer argument.</param>
+    /// <param name="offset">The offset argument.</param>
+    /// <param name="count">The count argument.</param>
     private void WriteBulk(byte[] buffer, int offset, int count)
     {
         if (_connection is null || _outEndpoint is null)
@@ -505,6 +527,9 @@ internal sealed class AndroidSerialConnection : SerialConnection
         }
     }
 
+    /// <summary>Performs the read loop async operation using the supplied arguments.</summary>
+    /// <param name="cancellationToken">Token observed to cancel the operation.</param>
+    /// <returns>The operation result as Task.</returns>
     private async Task ReadLoopAsync(CancellationToken cancellationToken)
     {
         var buffer = new byte[BulkBufferSize];

@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Tests for SerialPortConnection option-mapping and closed-port guard behaviour.
 // Created:     2026-06-10
-// Modified:    2026-07-14
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -27,6 +27,7 @@ public sealed class SerialPortConnectionTests
 {
     #region Configuration Mapping
 
+    /// <summary>Verifies the expected behavior for the “Create And Configure Serial Port Maps All Options To System Serial Port” scenario.</summary>
     [Test]
     public void CreateAndConfigureSerialPortMapsAllOptionsToSystemSerialPort()
     {
@@ -65,6 +66,9 @@ public sealed class SerialPortConnectionTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “Create And Configure Serial Port Maps Parity Correctly” scenario.</summary>
+    /// <param name="expectedParity">The expected platform parity value.</param>
+    /// <param name="serialParity">The serial parity setting.</param>
     [Test]
     [TestCase(SerialParity.None, Parity.None)]
     [TestCase(SerialParity.Odd, Parity.Odd)]
@@ -82,6 +86,9 @@ public sealed class SerialPortConnectionTests
         Assert.That(port.Parity, Is.EqualTo(expectedParity));
     }
 
+    /// <summary>Verifies the expected behavior for the “Create And Configure Serial Port Maps Stop Bits Correctly” scenario.</summary>
+    /// <param name="serialStopBits">The serial stop-bit setting.</param>
+    /// <param name="expectedStopBits">The expected platform stop-bits value.</param>
     [Test]
     [TestCase(SerialStopBits.One, StopBits.One)]
     [TestCase(SerialStopBits.Two, StopBits.Two)]
@@ -97,6 +104,9 @@ public sealed class SerialPortConnectionTests
         Assert.That(port.StopBits, Is.EqualTo(expectedStopBits));
     }
 
+    /// <summary>Verifies the expected behavior for the “Create And Configure Serial Port Maps Handshake Correctly” scenario.</summary>
+    /// <param name="expectedHandshake">The expected platform handshake value.</param>
+    /// <param name="serialHandshake">The serial handshake setting.</param>
     [Test]
     [TestCase(SerialHandshake.None, Handshake.None)]
     [TestCase(SerialHandshake.XOnXOff, Handshake.XOnXOff)]
@@ -113,6 +123,7 @@ public sealed class SerialPortConnectionTests
         Assert.That(port.Handshake, Is.EqualTo(expectedHandshake));
     }
 
+    /// <summary>Verifies the expected behavior for the “Create And Configure Serial Port Throws For Unsupported Parity” scenario.</summary>
     [Test]
     public void CreateAndConfigureSerialPortThrowsForUnsupportedParity()
     {
@@ -125,6 +136,7 @@ public sealed class SerialPortConnectionTests
                   .With.InnerException.Property("ParamName").EqualTo("options"));
     }
 
+    /// <summary>Verifies the expected behavior for the “Create And Configure Serial Port Throws For Unsupported Stop Bits” scenario.</summary>
     [Test]
     public void CreateAndConfigureSerialPortThrowsForUnsupportedStopBits()
     {
@@ -137,6 +149,7 @@ public sealed class SerialPortConnectionTests
                   .With.InnerException.Property("ParamName").EqualTo("options"));
     }
 
+    /// <summary>Verifies the expected behavior for the “Create And Configure Serial Port Throws For Unsupported Handshake” scenario.</summary>
     [Test]
     public void CreateAndConfigureSerialPortThrowsForUnsupportedHandshake()
     {
@@ -153,6 +166,7 @@ public sealed class SerialPortConnectionTests
 
     #region Constructor Guards
 
+    /// <summary>Verifies the expected behavior for the “Serial Connection Constructor With Null Port Name Throws” scenario.</summary>
     [Test]
     public void SerialConnectionConstructorWithNullPortNameThrows()
     {
@@ -166,6 +180,7 @@ public sealed class SerialPortConnectionTests
                   .With.InnerException.TypeOf<ArgumentNullException>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Serial Connection Constructor With Null Options Throws” scenario.</summary>
     [Test]
     public void SerialConnectionConstructorWithNullOptionsThrows()
     {
@@ -178,6 +193,7 @@ public sealed class SerialPortConnectionTests
                   .With.InnerException.TypeOf<ArgumentNullException>());
     }
 
+    /// <summary>Verifies the expected behavior for the “Serial Connection Constructor With Null Logger Throws” scenario.</summary>
     [Test]
     public void SerialConnectionConstructorWithNullLoggerThrows()
     {
@@ -194,6 +210,7 @@ public sealed class SerialPortConnectionTests
 
     #region Closed-Port Guards
 
+    /// <summary>Verifies the expected behavior for the “Closed Connection Null Buffer Throws Before Port Access” scenario.</summary>
     [Test]
     public void ClosedConnectionNullBufferThrowsBeforePortAccess()
     {
@@ -208,6 +225,7 @@ public sealed class SerialPortConnectionTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “Closed Connection Properties Are Consistently False” scenario.</summary>
     [Test]
     public void ClosedConnectionPropertiesAreConsistentlyFalse()
     {
@@ -226,6 +244,7 @@ public sealed class SerialPortConnectionTests
         });
     }
 
+    /// <summary>Verifies the expected behavior for the “Options Property Returns Supplied Options” scenario.</summary>
     [Test]
     public void OptionsPropertyReturnsSuppliedOptions()
     {
@@ -235,6 +254,7 @@ public sealed class SerialPortConnectionTests
         Assert.That(conn.Options, Is.SameAs(options));
     }
 
+    /// <summary>Verifies the expected behavior for the “Event Raisers Fire Expected Events” scenario.</summary>
     [Test]
     public void EventRaisersFireExpectedEvents()
     {
@@ -273,6 +293,10 @@ public sealed class SerialPortConnectionTests
 
     #region Reflection Helpers
 
+    /// <summary>Performs the invoke create and configure operation using the supplied arguments.</summary>
+    /// <param name="portName">The port name argument.</param>
+    /// <param name="options">The options argument.</param>
+    /// <returns>The operation result as SerialPort.</returns>
     private static SerialPort InvokeCreateAndConfigure(string portName, SerialConnectionOptions options)
     {
         var method = typeof(SerialPortConnection).GetMethod(
@@ -283,6 +307,8 @@ public sealed class SerialPortConnectionTests
         return (SerialPort)method.Invoke(null, [portName, options])!;
     }
 
+    /// <summary>Performs the get stub constructor operation using the supplied arguments.</summary>
+    /// <returns>The operation result as ConstructorInfo.</returns>
     private static ConstructorInfo GetStubConstructor() =>
         typeof(StubSerialConnection).GetConstructor(
             BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public,
@@ -291,6 +317,9 @@ public sealed class SerialPortConnectionTests
             null)
         ?? throw new InvalidOperationException("StubSerialConnection constructor not found.");
 
+    /// <summary>Performs the create stub connection operation using the supplied arguments.</summary>
+    /// <param name="options">The options argument.</param>
+    /// <returns>The operation result as StubSerialConnection.</returns>
     private static StubSerialConnection CreateStubConnection(SerialConnectionOptions? options = null)
     {
         options ??= new SerialConnectionOptions { PortName = "COM42" };
@@ -308,40 +337,117 @@ public sealed class SerialPortConnectionTests
         Microsoft.Extensions.Logging.ILogger<SerialConnection> logger)
         : SerialConnection(portName, options, logger)
     {
+        /// <summary>Gets is open.</summary>
         public override bool IsOpen => false;
+        /// <summary>Gets or sets dtr enable.</summary>
         public override bool DtrEnable { get => false; set { } }
+        /// <summary>Gets or sets rts enable.</summary>
         public override bool RtsEnable { get => false; set { } }
+        /// <summary>Gets cts holding.</summary>
         public override bool CtsHolding => false;
+        /// <summary>Gets dsr holding.</summary>
         public override bool DsrHolding => false;
+        /// <summary>Gets cd holding.</summary>
         public override bool CdHolding => false;
+        /// <summary>Gets bytes to read.</summary>
         public override int BytesToRead => 0;
+        /// <summary>Gets bytes to write.</summary>
         public override int BytesToWrite => 0;
 
+        /// <summary>Performs the fire data operation using the supplied arguments.</summary>
+        /// <param name="data">The data argument.</param>
         public void FireData(byte[] data) => RaiseDataReceived(data);
+        /// <summary>Performs the fire text operation using the supplied arguments.</summary>
+        /// <param name="text">The text argument.</param>
         public void FireText(string text) => RaiseTextReceived(text);
+        /// <summary>Performs the fire error operation using the supplied arguments.</summary>
+        /// <param name="msg">The msg argument.</param>
+        /// <param name="ex">The ex argument.</param>
         public void FireError(string msg, Exception? ex = null) => RaiseErrorReceived(msg, ex);
+        /// <summary>Performs the fire signal operation using the supplied arguments.</summary>
+        /// <param name="cts">The cts argument.</param>
+        /// <param name="dsr">The dsr argument.</param>
+        /// <param name="cd">The cd argument.</param>
         public void FireSignal(bool cts, bool dsr, bool cd) => RaiseSignalChanged(cts, dsr, cd);
 
+        /// <inheritdoc />
         protected override void OpenCore() => throw new InvalidOperationException("Stub port.");
+        /// <inheritdoc />
+        /// <param name="ct">Token observed to cancel the operation.</param>
+        /// <returns>The operation result as Task.</returns>
         protected override Task OpenCoreAsync(CancellationToken ct) => throw new InvalidOperationException("Stub port.");
+        /// <inheritdoc />
         protected override void CloseCore() { }
+        /// <inheritdoc />
+        /// <param name="ct">Token observed to cancel the operation.</param>
+        /// <returns>The operation result as Task.</returns>
         protected override Task CloseCoreAsync(CancellationToken ct) => Task.CompletedTask;
+        /// <inheritdoc />
+        /// <param name="b">The b argument.</param>
+        /// <param name="o">The o argument.</param>
+        /// <param name="c">The c argument.</param>
+        /// <returns>The operation result as int.</returns>
         protected override int ReadCore(byte[] b, int o, int c) => throw new InvalidOperationException("Stub port.");
+        /// <inheritdoc />
+        /// <param name="b">The b argument.</param>
+        /// <param name="o">The o argument.</param>
+        /// <param name="c">The c argument.</param>
+        /// <param name="ct">Token observed to cancel the operation.</param>
+        /// <returns>The operation result as Task&lt;int&gt;.</returns>
         protected override Task<int> ReadCoreAsync(byte[] b, int o, int c, CancellationToken ct) => throw new InvalidOperationException("Stub port.");
+        /// <inheritdoc />
+        /// <returns>The operation result as string.</returns>
         protected override string ReadExistingCore() => throw new InvalidOperationException("Stub port.");
+        /// <inheritdoc />
+        /// <param name="ct">Token observed to cancel the operation.</param>
+        /// <returns>The operation result as Task&lt;string&gt;.</returns>
         protected override Task<string> ReadExistingCoreAsync(CancellationToken ct) => throw new InvalidOperationException("Stub port.");
+        /// <inheritdoc />
+        /// <returns>The operation result as string.</returns>
         protected override string ReadLineCore() => throw new InvalidOperationException("Stub port.");
+        /// <inheritdoc />
+        /// <param name="ct">Token observed to cancel the operation.</param>
+        /// <returns>The operation result as Task&lt;string&gt;.</returns>
         protected override Task<string> ReadLineCoreAsync(CancellationToken ct) => throw new InvalidOperationException("Stub port.");
+        /// <inheritdoc />
+        /// <param name="b">The b argument.</param>
+        /// <param name="o">The o argument.</param>
+        /// <param name="c">The c argument.</param>
         protected override void WriteCore(byte[] b, int o, int c) => throw new InvalidOperationException("Stub port.");
+        /// <inheritdoc />
+        /// <param name="b">The b argument.</param>
+        /// <param name="o">The o argument.</param>
+        /// <param name="c">The c argument.</param>
+        /// <param name="ct">Token observed to cancel the operation.</param>
+        /// <returns>The operation result as Task.</returns>
         protected override Task WriteCoreAsync(byte[] b, int o, int c, CancellationToken ct) => throw new InvalidOperationException("Stub port.");
+        /// <inheritdoc />
+        /// <param name="t">The t argument.</param>
         protected override void WriteTextCore(string t) => throw new InvalidOperationException("Stub port.");
+        /// <inheritdoc />
+        /// <param name="t">The t argument.</param>
+        /// <param name="ct">Token observed to cancel the operation.</param>
+        /// <returns>The operation result as Task.</returns>
         protected override Task WriteTextCoreAsync(string t, CancellationToken ct) => throw new InvalidOperationException("Stub port.");
+        /// <inheritdoc />
+        /// <param name="t">The t argument.</param>
         protected override void WriteLineCore(string t) => throw new InvalidOperationException("Stub port.");
+        /// <inheritdoc />
+        /// <param name="t">The t argument.</param>
+        /// <param name="ct">Token observed to cancel the operation.</param>
+        /// <returns>The operation result as Task.</returns>
         protected override Task WriteLineCoreAsync(string t, CancellationToken ct) => throw new InvalidOperationException("Stub port.");
+        /// <inheritdoc />
         protected override void FlushCore() => throw new InvalidOperationException("Stub port.");
+        /// <inheritdoc />
+        /// <param name="ct">Token observed to cancel the operation.</param>
+        /// <returns>The operation result as Task.</returns>
         protected override Task FlushCoreAsync(CancellationToken ct) => throw new InvalidOperationException("Stub port.");
+        /// <inheritdoc />
         protected override void DiscardInBufferCore() => throw new InvalidOperationException("Stub port.");
+        /// <inheritdoc />
         protected override void DiscardOutBufferCore() => throw new InvalidOperationException("Stub port.");
+        /// <inheritdoc />
         protected override void CancelPendingOperationsCore() => throw new InvalidOperationException("Stub port.");
     }
 

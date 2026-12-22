@@ -1,18 +1,16 @@
 <Project>
 
-  <!--
-    ══════════════════════════════════════════════════════════════════════════
-    Chishiki — Directory.Build.props
-    Proprietà condivise da tutti i progetti (override consentito per progetto).
-    Le versioni dei pacchetti NuGet sono centralizzate in Directory.Packages.props.
-    ══════════════════════════════════════════════════════════════════════════
-  -->
+  <!-- Shared project properties; project-level values can override these defaults. -->
 
   <PropertyGroup>
-    <!-- Analisi aggiuntive Roslyn abilitate su tutti i progetti -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <AnalysisMode>Minimum</AnalysisMode>
-    <!-- Impedisce l'uso accidentale di BinaryFormatter (obsoleto) -->
     <EnableUnsafeBinaryFormatterSerialization>false</EnableUnsafeBinaryFormatterSerialization>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Daikin.Data.Abstractions'">
+    <BaseIntermediateOutputPath>obj\Daikin.Data.Abstractions\</BaseIntermediateOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj\**</DefaultItemExcludes>
   </PropertyGroup>
 
 </Project>

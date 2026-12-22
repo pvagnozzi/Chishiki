@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: IBmsTransport backed by ISerialConnection — used by all protocol implementations.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-12-19
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -19,14 +19,16 @@ namespace Chishiki.BMS.Common;
 /// After sending a command frame, reads bytes until the inter-frame silence expires,
 /// indicating a complete response.
 /// </summary>
-public sealed class BmsSerialTransport : IBmsTransport
+public sealed class BmsSerialTransport : Disposable, IBmsTransport, IBmsListenerTransport
 {
     #region Fields
 
+    /// <summary>Stores serial for this type's operations.</summary>
     private readonly ISerialConnection _serial;
+    /// <summary>Stores options for this type's operations.</summary>
     private readonly BmsOptions _options;
+    /// <summary>Stores lock for this type's operations.</summary>
     private readonly SemaphoreSlim _lock = new(1, 1);
-    private bool _disposed;
 
     #endregion
 
@@ -90,15 +92,42 @@ public sealed class BmsSerialTransport : IBmsTransport
         }
     }
 
+    /// <inheritdoc/>
+    public async Task<byte[]> ReceiveAsync(CancellationToken cancellationToken = default)
+    {
+        await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            return await ReadResponseAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    /// <inheritdoc/>
+    public async Task SendAsync(byte[] response, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(response);
+        await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await _serial.WriteAsync(response, 0, response.Length, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
     #endregion
 
     #region IDisposable
 
     /// <inheritdoc/>
-    public void Dispose()
+    protected override void DisposeManaged()
     {
-        if (_disposed) return;
-        _disposed = true;
         _lock.Dispose();
         _serial.Dispose();
     }
@@ -107,6 +136,7 @@ public sealed class BmsSerialTransport : IBmsTransport
 
     #region Private Helpers
 
+    /// <summary>Reads a response until the inter-frame silence or response deadline.</summary>
     private async Task<byte[]> ReadResponseAsync(CancellationToken cancellationToken)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -117,7 +147,15 @@ public sealed class BmsSerialTransport : IBmsTransport
 
         // Wait for the first byte.
         var single = new byte[1];
-        var n = await _serial.ReadAsync(single, 0, 1, timeout.Token).ConfigureAwait(false);
+        int n;
+        try
+        {
+            n = await _serial.ReadAsync(single, 0, 1, timeout.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new BmsException(Protocol, "BMS response timed out (no data received).", ex);
+        }
         if (n == 0)
         {
             throw new BmsException(Protocol, "BMS response timed out (no data received).");
@@ -128,7 +166,7 @@ public sealed class BmsSerialTransport : IBmsTransport
         // Read remaining bytes until inter-frame silence.
         while (totalRead < buffer.Length)
         {
-            using var silenceCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            using var silenceCts = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token);
             silenceCts.CancelAfter(_options.InterFrameDelay);
 
             try
@@ -137,14 +175,25 @@ public sealed class BmsSerialTransport : IBmsTransport
                     .ReadAsync(buffer, totalRead, buffer.Length - totalRead, silenceCts.Token)
                     .ConfigureAwait(false);
 
-                if (n == 0) break;
+                if (n == 0)
+                    break;
                 totalRead += n;
+            }
+            catch (OperationCanceledException ex) when (
+                timeout.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+            {
+                throw new BmsException(Protocol, "BMS response timed out before completion.", ex);
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
                 // Inter-frame silence elapsed — response is complete.
                 break;
             }
+        }
+
+        if (totalRead == buffer.Length)
+        {
+            throw new BmsException(Protocol, "BMS response exceeds the maximum supported size.");
         }
 
         return buffer[..totalRead];

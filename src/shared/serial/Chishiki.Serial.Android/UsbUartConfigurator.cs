@@ -1,10 +1,9 @@
 // -----------------------------------------------------------------------------
 // File:        UsbUartConfigurator.cs
 // Author:      Piergiorgio Vagnozzi
-// Description: Applies UART parameters to common USB-serial chips via USB control
-//              transfers (CDC ACM, Silicon Labs CP210x, WCH CH340/CH341, FTDI FT232).
+// Description: Applies UART parameters to supported USB-serial chips.
 // Created:     2026-07-15
-// Modified:    2026-07-15
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -52,16 +51,24 @@ internal static class UsbUartConfigurator
 {
     #region Constants
 
+    /// <summary>Stores vid ftdi for this type's operations.</summary>
     private const int VidFtdi = 0x0403;
+    /// <summary>Stores vid cp210x for this type's operations.</summary>
     private const int VidCp210x = 0x10C4;
+    /// <summary>Stores vid ch340 for this type's operations.</summary>
     private const int VidCh340 = 0x1A86;
 
+    /// <summary>Stores timeout ms for this type's operations.</summary>
     private const int TimeoutMs = 1000;
 
     // bmRequestType values
+    /// <summary>Stores host to device vendor device for this type's operations.</summary>
     private const UsbAddressing HostToDeviceVendorDevice = (UsbAddressing)0x40;
+    /// <summary>Stores device to host vendor device for this type's operations.</summary>
     private const UsbAddressing DeviceToHostVendorDevice = (UsbAddressing)0xC0;
+    /// <summary>Stores host to device class iface for this type's operations.</summary>
     private const UsbAddressing HostToDeviceClassIface = (UsbAddressing)0x21;
+    /// <summary>Stores host to device vendor iface for this type's operations.</summary>
     private const UsbAddressing HostToDeviceVendorIface = (UsbAddressing)0x41;
 
     #endregion
@@ -106,6 +113,12 @@ internal static class UsbUartConfigurator
 
     #region CDC ACM
 
+    /// <summary>Performs the try configure cdc acm operation using the supplied arguments.</summary>
+    /// <param name="connection">The connection argument.</param>
+    /// <param name="device">The device argument.</param>
+    /// <param name="claimedInterface">The claimed interface argument.</param>
+    /// <param name="options">The options argument.</param>
+    /// <returns>The operation result as bool.</returns>
     private static bool TryConfigureCdcAcm(
         UsbDeviceConnection connection,
         UsbDevice device,
@@ -181,6 +194,10 @@ internal static class UsbUartConfigurator
 
     #region CP210x (Silicon Labs)
 
+    /// <summary>Performs the configure cp210x operation using the supplied arguments.</summary>
+    /// <param name="connection">The connection argument.</param>
+    /// <param name="claimedInterface">The claimed interface argument.</param>
+    /// <param name="options">The options argument.</param>
     private static void ConfigureCp210x(
         UsbDeviceConnection connection,
         UsbInterface claimedInterface,
@@ -228,6 +245,9 @@ internal static class UsbUartConfigurator
 
     #region CH340 / CH341 (WCH)
 
+    /// <summary>Performs the configure ch340 operation using the supplied arguments.</summary>
+    /// <param name="connection">The connection argument.</param>
+    /// <param name="options">The options argument.</param>
     private static void ConfigureCh340(
         UsbDeviceConnection connection,
         SerialConnectionOptions options)
@@ -311,6 +331,10 @@ internal static class UsbUartConfigurator
 
     #region FTDI FT232
 
+    /// <summary>Performs the configure ftdi operation using the supplied arguments.</summary>
+    /// <param name="connection">The connection argument.</param>
+    /// <param name="claimedInterface">The claimed interface argument.</param>
+    /// <param name="options">The options argument.</param>
     private static void ConfigureFtdi(
         UsbDeviceConnection connection,
         UsbInterface claimedInterface,
@@ -396,6 +420,9 @@ internal static class UsbUartConfigurator
 
     #region Helpers
 
+    /// <summary>Performs the to le bytes32 operation using the supplied arguments.</summary>
+    /// <param name="value">The value argument.</param>
+    /// <returns>The operation result as byte[].</returns>
     private static byte[] ToLeBytes32(int value) =>
     [
         (byte)(value & 0xFF),

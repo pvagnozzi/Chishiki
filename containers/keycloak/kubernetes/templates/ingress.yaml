@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: chishiki-keycloak
+  labels:
+    app.kubernetes.io/name: chishiki-keycloak
+    app.kubernetes.io/instance: {{ .Release.Name | quote }}
+    app.kubernetes.io/part-of: chishiki
+    app.kubernetes.io/managed-by: {{ .Release.Service | quote }}
+  annotations:
+    cert-manager.io/issuer: chishiki-keycloak-acme
+spec:
+  ingressClassName: {{ required "ingressClassName is required" .Values.ingressClassName | quote }}
+  tls:
+    - hosts:
+        - {{ required "hostname is required" .Values.hostname | quote }}
+      secretName: chishiki-keycloak-tls
+  rules:
+    - host: {{ .Values.hostname | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ required "service.name is required" .Values.service.name | quote }}
+                port:
+                  number: {{ .Values.service.port }}

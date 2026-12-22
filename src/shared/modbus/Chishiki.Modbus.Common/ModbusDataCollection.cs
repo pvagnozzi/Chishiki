@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Thread-safe default implementation of IModbusDataCollection<T>.
 // Created:     2026-07-14
-// Modified:    2026-08-10
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -15,12 +15,15 @@ namespace Chishiki.Modbus.Common;
 
 /// <summary>
 /// Default thread-safe array-backed implementation of <see cref="IModbusDataCollection{T}"/>.
+/// Range reads and writes are performed under a single lock.
 /// </summary>
 /// <typeparam name="T"><see cref="bool"/> for coils/discrete inputs; <see cref="ushort"/> for registers.</typeparam>
 #pragma warning disable CA1711 // 'Collection' suffix is intentional domain vocabulary for Modbus data registers
 public sealed class ModbusDataCollection<T> : IModbusDataCollection<T>
 {
+    /// <summary>Stores data for this type's operations.</summary>
     private readonly T[] _data;
+    /// <summary>Stores lock for this type's operations.</summary>
     private readonly Lock _lock = new();
 
     /// <summary>Initialises a collection with <paramref name="size"/> zero-initialised entries.</summary>
@@ -87,7 +90,7 @@ public sealed class ModbusDataCollection<T> : IModbusDataCollection<T>
             return;
         }
 
-        ValidateRange(startAddress, (ushort)values.Length);
+        ValidateRange(startAddress, values.Length);
 
         lock (_lock)
         {
@@ -95,6 +98,7 @@ public sealed class ModbusDataCollection<T> : IModbusDataCollection<T>
         }
     }
 
+    /// <summary>Validates an individual address against the collection bounds.</summary>
     private void ValidateAddress(ushort address)
     {
         if (address >= _data.Length)
@@ -105,13 +109,14 @@ public sealed class ModbusDataCollection<T> : IModbusDataCollection<T>
         }
     }
 
-    private void ValidateRange(ushort startAddress, ushort count)
+    /// <summary>Validates a range without narrowing the value count.</summary>
+    private void ValidateRange(ushort startAddress, int count)
     {
-        if (startAddress + count > _data.Length)
+        if (count > _data.Length - startAddress)
         {
             throw new ArgumentOutOfRangeException(
                 nameof(count),
-                $"Range [{startAddress}..{startAddress + count - 1}] exceeds collection size {_data.Length}.");
+                $"Range [{startAddress}..{(long)startAddress + count - 1}] exceeds collection size {_data.Length}.");
         }
     }
 }

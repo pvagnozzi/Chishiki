@@ -1,10 +1,9 @@
 // -----------------------------------------------------------------------------
 // File:        SerialPortConnection.cs
 // Author:      Piergiorgio Vagnozzi
-// Description: Concrete SerialConnection implementation for desktop platforms
-//              (Windows, Linux, macOS) backed by System.IO.Ports.SerialPort.
+// Description: Implements desktop serial connections using System.IO.Ports.SerialPort.
 // Created:     2026-07-14
-// Modified:    2026-07-14
+// Modified:    2026-12-12
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -248,6 +247,9 @@ public abstract class SerialPortConnection : SerialConnection
             NewLine = options.NewLine
         };
 
+    /// <summary>Performs the on port data received operation using the supplied arguments.</summary>
+    /// <param name="sender">The sender argument.</param>
+    /// <param name="e">The e argument.</param>
     private void OnPortDataReceived(object? sender, System.IO.Ports.SerialDataReceivedEventArgs e)
     {
         if (e.EventType == SerialData.Eof)
@@ -288,12 +290,18 @@ public abstract class SerialPortConnection : SerialConnection
         }
     }
 
+    /// <summary>Performs the on port error received operation using the supplied arguments.</summary>
+    /// <param name="sender">The sender argument.</param>
+    /// <param name="e">The e argument.</param>
     private void OnPortErrorReceived(object? sender, SerialErrorReceivedEventArgs e)
     {
         var message = e.EventType.ToString();
         RaiseErrorReceived(message);
     }
 
+    /// <summary>Performs the on port pin changed operation using the supplied arguments.</summary>
+    /// <param name="sender">The sender argument.</param>
+    /// <param name="e">The e argument.</param>
     private void OnPortPinChanged(object? sender, SerialPinChangedEventArgs e)
     {
         try

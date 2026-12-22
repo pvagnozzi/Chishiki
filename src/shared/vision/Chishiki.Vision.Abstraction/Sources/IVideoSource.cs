@@ -9,10 +9,12 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
+using Chishiki.Logging;
+
 namespace Chishiki.Vision.Abstraction.Sources;
 
 /// <summary>Defines a disposable source capable of capturing image frames.</summary>
-public interface IVideoSource : IDisposable
+public interface IVideoSource : IDisposable, ILoggable
 {
     /// <summary> Gets the video source id. </summary>
     string VideoSourceId { get; }
