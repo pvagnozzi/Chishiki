@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "372a896b-cecf-44cb-a9d4-ad40ead72370",
+  "title": "Write ALL the following files exactly as specified.",
+  "objective": "Write ALL the following files exactly as specified.\n\nBASE = \"C:/work/personal/Chishiki/src/shared/bms/Chishiki.BMS.Protocol\"\n\nFILE 1: BASE/Chishiki.BMS.Protocol.csproj\n```xml\n<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n    <ImplicitUsings>enable</ImplicitUsings>\n    <Nullable>enable</Nullable>\n    <GenerateDocumentationFile>true</GenerateDocumentationFile>\n  </PropertyGroup>\n  <ItemGroup>\n    <ProjectReference Include=\"..\\Chishiki.BMS.Abstractions\\Chishiki.BMS.Abstractions.csproj\" />\n  </ItemGroup>\n</Project>\n```\n\nFILE 2: BASE/BmsChecksum.cs  — checksum helpers used by all protocol framing implementations\n// -----------------------------------------------------------------------------\n// File:        BmsChecksum.cs\n// Author:      Piergiorgio Vagnozzi\n// Description: Checksum algorithms used by Daly, JK, Pylontech, and Seplos BMS protocols.\n// Created:     2026-07-14\n// Modified:    2026-07-14\n// -----------------------------------------------------------------------------\n// Copyright (c) Piergiorgio Vagnozzi. All rights reserved.\n// Licensed under the MIT License. See LICENSE in the project root for license information.\n// -----------------------------------------------------------------------------\n\n\nImplement:\n1. static byte Daly(ReadOnlySpan<byte> data)\n   Sum of all bytes in the range, return low byte.\n2. static byte LRC(ReadOnlySpan<byte> data)\n   Compute Modbus-style LRC: 0x100 - (sum of bytes & 0xFF).\n3. static uint Sum32(ReadOnlySpan<byte> data)\n   Simple 32-bit unsigned sum of all bytes.\n4. static ushort Pylontech(ReadOnlySpan<byte> data)\n   Pylontech LENGTH checksum: sum nibbles of each byte (Dlenid) — actually a special 16-bit CRC.\n   Implement the Pylontech checksum: sum all bytes, take bitwise NOT of (sum & 0xFFFF), add 1, return low 16 bits.\n   Formula: chksum = ~(sum(bytes)) & 0xFFFF + 1; return (ushort)chksum;\n5. static bool VerifyDaly(ReadOnlySpan<byte> frame)\n   Returns true when frame.Length >= 2 and the last byte equals Daly(frame[..^1]).\n\nFull file content with full XML docs and standard repo header.\n\nFILE 3: BASE/DalyProtocol.cs\nWrite a static class that handles Daly BMS framing.\n- const byte StartByte = 0xA5\n- const byte HostAddress = 0x40\n- const byte BmsAddress = 0x01\n\nMethods:\n- static byte[] BuildRequest(byte command, byte deviceAddress = 0x40, byte dataLen = 8, byte[]? data = null)\n  Builds: [0xA5][deviceAddress][command][dataLen][data padded to dataLen][checksum]\n  checksum = Daly sum of bytes 1..^1 (address + cmd + len + data)\n\n- static byte[] UnwrapResponse(ReadOnlySpan<byte> frame, byte command)\n  Validates: starts with 0xA5, command byte matches, checksum valid.\n  Throws BmsException(BmsProtocol.Daly, ...) on any failure.\n  Returns: data bytes (frame[4..^1]).\n\n- static float ReadCellVoltage(byte hi, byte lo) => (hi << 8 | lo) / 1000f;\n- static float ReadPackVoltage(byte hi, byte lo) => (hi << 8 | lo) / 10f;\n- static float ReadCurrent(byte hi, byte lo) => ((hi << 8 | lo) - 30000) / 10f;\n- static float ReadSoc(byte hi, byte lo) => (hi << 8 | lo) / 1000f;\n- static float ReadTemperature(byte hi, byte lo) => (hi << 8 | lo) - 40f;\n\nCommand constants:\n- const byte CmdReadCellVoltages = 0x90\n- const byte CmdReadTemperatures = 0x91\n- const byte CmdReadStatusInfo   = 0x92\n- const byte CmdReadAlarms       = 0x93\n- const byte CmdReadCellInfo     = 0x94\n- const byte CmdReadMosfetStatus = 0x96\n- const byte CmdSetChargeMosfet  = 0x44\n- const byte CmdSetDischargeMosfet = 0x45\n- const byte CmdSetBalancing     = 0x46\n\nFull repo header + XML docs.\n\nFILE 4: BASE/JkProtocol.cs\nWrite a static class for JKBMS (Jikong) framing.\nProtocol uses 0x4E 0x57 header.\nFrame: [0x4E][0x57][lenHi][lenLo][termHi][termMid-hi][termMid-lo][termLo][cmd][source][transport][data...][rec3][rec2][rec1][rec0][0x68][chk3][chk2][chk1][chk0]\nChecksum = sum of all bytes from start to end-4 (before CRC32 bytes), stored as 4-byte big-endian.\n\nMethods:\n- static byte[] BuildRequest(byte command, byte[] data, uint terminalNo = 0)\n  Build full JK request frame.\n- static byte[] UnwrapResponse(ReadOnlySpan<byte> frame, byte expectedCommand)\n  Validate header, length, end byte 0x68, checksum. Returns data bytes. Throws BmsException on failure.\n\nConstants:\n- const byte CmdGetDeviceInfo = 0x03\n- const byte CmdGetBmsInfo    = 0x06\n- const byte CmdSetValue      = 0x02\n- const byte SourceBT         = 0x02\n- const byte SourceRS485      = 0x03\n\nFull repo header + XML docs.\n\nFILE 5: BASE/PylontechProtocol.cs\nWrite a static class for Pylontech RS485 BMS protocol (PYLON V2.8).\n\nFrame: [SOI=0x7E][VER=0x20][ADR][CID1][CID2][LENGTH_hi][LENGTH_lo][INFO...][CHKSUM_hi][CHKSUM_lo][EOI=0x0D]\n\nLENGTH encoding:\n  lenid = len(INFO)\n  lchksum = ~((lenid & 0xF) + ((lenid >> 4) & 0xF) + ((lenid >> 8) & 0xF)) & 0xF + 1\n  LENGTH = (lchksum << 12) | lenid   as 16-bit big-endian\n\nCHKSUM: sum of all bytes from VER through INFO, take ~sum & 0xFFFF + 1.\n\nConstants:\n- const byte SOI = 0x7E, EOI = 0x0D, VER = 0x20\n- const byte CID1_RTN  = 0x46  (return message)\n- const byte CID1_CMD  = 0x25  (command to battery)\n- const byte RTN_GetAnalogValues = 0x42  // CID2 values for reads\n- const byte RTN_GetAlarmInfo    = 0x44\n- const byte RTN_GetSystemParam  = 0x47\n- const byte RTN_GetProtocolVersion = 0x4F\n- const byte CMD_SetChargeLimit  = 0x92\n- const byte CMD_SetDischargeLimit = 0x93\n\nMethods:\n- static byte[] BuildRequest(byte address, byte cid1, byte cid2, byte[]? info = null)\n- static byte[] UnwrapResponse(ReadOnlySpan<byte> frame, byte expectedCid2)\n  Validate SOI, EOI, checksum, RTN code (INFO[0] == 0x00). Returns INFO[1..].\n\nFull repo header + XML docs.\n\nFILE 6: BASE/SeplosProtocol.cs\nWrite a static class for Seplos BMS protocol.\n\nSeplos uses ASCII or Binary protocol variant. Implement the Binary variant.\nFrame: [0x7E][VER=0x10][ADR][CID1][CID2][LENID_hi][LENID_lo][INFO...][CHKSUM_hi][CHKSUM_lo][0x0D]\n\nChecksum: sum of bytes VER..INFO, ~(sum) & 0xFFFF + 1 (same as Pylontech).\n\nConstants:\n- const byte SOI = 0x7E, EOI = 0x0D, VER = 0x10\n- const byte CID1_RTN = 0x00\n- const byte CID1_CMD = 0x46\n- const byte CMD_GetTelemetry = 0x42\n- const byte CMD_GetAlarmInfo = 0x44\n- const byte CMD_GetTeleParam = 0x47\n- const byte CMD_SetMosfet    = 0x9B\n\nMethods:\n- static byte[] BuildRequest(byte address, byte cid1, byte cid2, byte[]? info = null)\n- static byte[] UnwrapResponse(ReadOnlySpan<byte> frame, byte expectedCid2)\n  Validate SOI, EOI, checksum, RTN code. Returns INFO.\n\nFull repo header + XML docs.\n\nAfter writing all 6 files, run:\n  cd \"C:/work/personal/Chishiki\" && dotnet build \"C:/work/personal/Chishiki/src/shared/bms/Chishiki.BMS.Protocol/Chishiki.BMS.Protocol.csproj\" -c Debug\nto verify 0 errors.",
+  "status": "failed",
+  "createdAt": "2026-08-08T19:48:55.050Z",
+  "updatedAt": "2026-08-08T19:49:16.499Z",
+  "runs": [
+    {
+      "runId": "f2026ff5",
+      "mode": "single",
+      "agent": "worker",
+      "status": "failed",
+      "startedAt": "2026-08-08T19:49:16.499Z",
+      "completedAt": "2026-08-08T19:49:16.499Z"
+    }
+  ],
+  "decisions": [],
+  "artifacts": [
+    {
+      "kind": "output",
+      "path": "C:\\work\\personal\\Chishiki\\.pi-subagents\\artifacts\\f2026ff5_worker_0_output.md"
+    },
+    {
+      "kind": "other",
+      "path": "C:\\work\\personal\\Chishiki\\.pi-subagents\\artifacts\\f2026ff5_worker_0_transcript.jsonl",
+      "description": "Child transcript"
+    }
+  ],
+  "receipts": [],
+  "cwd": "C:\\work\\personal\\Chishiki",
+  "ownerSessionId": "C:\\Users\\piergiorgio.vagnozzi\\.pi\\agent\\sessions\\--C--work-personal-Chishiki--\\2026-08-08T13-57-20-916Z_019fe1a9-f994-7f39-9b91-a9b935e4e0ed.jsonl",
+  "summary": "Subagent process terminated by signal SIGTERM.\n\nOutput artifact: C:\\work\\personal\\Chishiki\\.pi-subagents\\artifacts\\f2026ff5_worker_0_output.md",
+  "acceptance": {
+    "status": "rejected",
+    "evidenceStatus": "rejected",
+    "explicit": false,
+    "effectiveAcceptance": {
+      "level": "checked",
+      "explicit": false,
+      "inferredReason": [
+        "write-capable worker/task"
+      ],
+      "criteria": [
+        {
+          "id": "criterion-1",
+          "must": "Implement the requested change without widening scope",
+          "evidence": [
+            "changed-files",
+            "tests-added",
+            "commands-run",
+            "residual-risks",
+            "no-staged-files"
+          ],
+          "severity": "required"
+        }
+      ],
+      "evidence": [
+        "changed-files",
+        "tests-added",
+        "commands-run",
+        "residual-risks",
+        "no-staged-files"
+      ],
+      "verify": [],
+      "stopRules": []
+    },
+    "inferredReason": [
+      "write-capable worker/task"
+    ],
+    "criteria": [
+      {
+        "id": "criterion-1",
+        "must": "Implement the requested change without widening scope",
+        "evidence": [
+          "changed-files",
+          "tests-added",
+          "commands-run",
+          "residual-risks",
+          "no-staged-files"
+        ],
+        "severity": "required"
+      }
+    ],
+    "runtimeChecks": [
+      {
+        "id": "attestation",
+        "status": "failed",
+        "message": "Structured acceptance report not found."
+      }
+    ],
+    "verifyRuns": [],
+    "childReportParseError": "Structured acceptance report not found."
+  }
+}

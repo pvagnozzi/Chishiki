@@ -1,11 +1,15 @@
 ---
 description: 'Markdown guidelines and content creation standards for blog posts'
-applyTo: '**/*.md'
+applyTo: '**/blog/**/*.md, **/posts/**/*.md'
 ---
+
+## Runtime boundaries
+
+Follow the repository entry point first. Use only tools actually available in this runtime; tool names, model names, handoffs and permission declarations in examples are not runtime configuration. Do not delegate unless the user authorizes it. Never bypass approval or sandbox controls. Chishiki-specific rules take precedence over generic catalog guidance; .editorconfig controls formatting. Apply guides only to matching tasks and domains, not merely matching globs. Memory, specification, tracking, blog and legacy-framework workflows are opt-in, not requirements for routine edits. Do not create persistent lessons, memories or scratch logs without a task requirement. Provide concise decisions and verification results, not private chain-of-thought; user-requested output formats take precedence over profile defaults.
 
 # Markdown Content Rules
 
-The following markdown content rules are enforced in the validators:
+Use this guide only for blog posts targeting a publishing system that requires the metadata below. It does not apply to repository documentation, instructions, profiles or skills. Verify the actual publishing schema; do not assume validators or `/categories.txt` exist.
 
 1. **Headings**: Use appropriate heading levels (H2, H3, etc.) to structure your content. Do not use an H1 heading, as this will be generated based on the title.
 2. **Lists**: Use bullet points or numbered lists for lists. Ensure proper indentation and spacing.
@@ -13,7 +17,7 @@ The following markdown content rules are enforced in the validators:
 4. **Links**: Use proper markdown syntax for links. Ensure that links are valid and accessible.
 5. **Images**: Use proper markdown syntax for images. Include alt text for accessibility.
 6. **Tables**: Use markdown tables for tabular data. Ensure proper formatting and alignment.
-7. **Line Length**: Limit line length to 400 characters for readability.
+7. **Line Length**: Follow `.editorconfig` and the publishing system's confirmed limits.
 8. **Whitespace**: Use appropriate whitespace to separate sections and improve readability.
 9. **Front Matter**: Include YAML front matter at the beginning of the file with required metadata fields.
 
@@ -27,7 +31,7 @@ Follow these guidelines for formatting and structuring your markdown content:
 - **Links**: Use `[link text](URL)` for links. Ensure that the link text is descriptive and the URL is valid.
 - **Images**: Use `![alt text](image URL)` for images. Include a brief description of the image in the alt text.
 - **Tables**: Use `|` to create tables. Ensure that columns are properly aligned and headers are included.
-- **Line Length**: Break lines at 80 characters to improve readability. Use soft line breaks for long paragraphs.
+- **Line Length**: Follow `.editorconfig`; wrap prose where useful without breaking links or code.
 - **Whitespace**: Use blank lines to separate sections and improve readability. Avoid excessive whitespace.
 
 ## Validation Checklist

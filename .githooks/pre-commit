@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+
+bash .githooks/agent-assets-check --check-index
+
+engine_project="tools/Chishiki.CSharpSave/Chishiki.CSharpSave.csproj"
+solution="Chishiki.slnx"
+csharp_files=()
+
+while IFS= read -r -d '' file; do
+  if [[ "$file" =~ (^|/)(bin|obj)(/|$) ]]; then
+    continue
+  fi
+
+  if ! git diff --quiet -- "$file"; then
+    echo "Cannot process staged C# file with unstaged changes: $file" >&2
+    echo "Stage or discard its unstaged changes, then retry the commit." >&2
+    exit 1
+  fi
+
+  csharp_files+=("$file")
+done < <(git diff --cached --name-only --diff-filter=ACMR -z -- '*.cs')
+
+if [[ -f "$engine_project" ]]; then
+  for file in "${csharp_files[@]}"; do
+    echo "Formatting and documenting $file"
+    dotnet run --project "$engine_project" --verbosity quiet -- --file "$repo_root/$file"
+    git add -- "$file"
+  done
+elif ((${#csharp_files[@]})); then
+  echo "C# save engine not found; formatting staged C# files with dotnet format."
+  for ((offset = 0; offset < ${#csharp_files[@]}; offset += 40)); do
+    batch=("${csharp_files[@]:offset:40}")
+    dotnet format whitespace "$solution" --no-restore --verbosity quiet --include "${batch[@]}"
+    git add -- "${batch[@]}"
+  done
+fi

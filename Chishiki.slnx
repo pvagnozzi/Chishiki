@@ -4,35 +4,277 @@
   <Folder Name="/docs/">
     <File Path="docs/implementation-plan.md" />
   </Folder>
+  <Folder Name="/infrastructure/" />
 
-  <Folder Name="/solution/" />
+  <Folder Name="/solution/">
+    <File Path=".editorconfig" />
+  </Folder>
 
   <Folder Name="/solution/instructions/">
     <File Path=".github/copilot-instructions.md" />
   </Folder>
 
-  <!-- ── src/mcp ── MCP Servers ────────────────────────────────────────── -->
+  <Folder Name="/solution/pi/">
+    <File Path=".ai/skills/chishiki-repo-conventions/SKILL.md" />
+  </Folder>
+
+  <Folder Name="/solution/pi/references/">
+    <File Path=".ai/project-reference.md" />
+    <File Path=".ai/instructions/chishiki-conventions.instructions.md" />
+  </Folder>
+
+  <!-- ── src/infrastructure ── Aspire AppHost + ServiceDefaults ────────── -->
+  <Folder Name="/src/infrastructure/">
+    <File Path="src/infrastructure/README.md" />
+  </Folder>
+
+  <Folder Name="/src/infrastructure/aspire/">
+    <Project Path="src/infrastructure/aspire/Chishiki.Infrastructure.Aspire.AppHost/Chishiki.Infrastructure.Aspire.AppHost.csproj" Id="8d7af370-13e2-489c-a9f9-5ea2a62bcf2c" />
+    <Project Path="src/infrastructure/aspire/Chishiki.Infrastructure.Aspire.ServiceDefaults/Chishiki.Infrastructure.Aspire.ServiceDefaults.csproj" Id="4ad9e74a-4e4e-464a-9b6e-f66aa6fbb8a5" />
+  </Folder>
+
+  <!-- ── src/iot ── IoT applications ──────────────────────────────────── -->
+  <Folder Name="/src/iot/" />
+
+  <Folder Name="/src/iot/backend/" />
+
+  <Folder Name="/src/iot/frontend/" />
+
+  <Folder Name="/src/iot/shared/">
+    <Project Path="src/iot/shared/Chishiki.IoT.Backend/Chishiki.IoT.Backend.csproj" Id="a0d3d39a-48aa-4cc4-bb34-e7b557021c1a" />
+    <Project Path="src/iot/shared/Chishiki.IoT.Models/Chishiki.IoT.Models.csproj" Id="fa987955-d569-4657-b022-386ffa9134a3" />
+  </Folder>
+
+  <!-- ── src/mcp ── MCP Servers ──────────────────────────────────────── -->
   <Folder Name="/src/mcp/">
     <File Path="src/mcp/README.md" />
     <Project Path="src/mcp/Chishiki.MCP.Host/Chishiki.MCP.Host.csproj" Id="d99ae567-f48e-46e3-87bc-14ae40f35dc2" />
   </Folder>
-  <Folder Name="/src/" />
 
-  <!-- ── src/infrastructure ── Aspire AppHost + ServiceDefaults ──────── -->
-  <Folder Name="/src/infrastructure/">
-    <File Path="src/infrastructure/README.md" />
-    <Project Path="src/infrastructure/aspire/Chishiki.Infrastructure.Aspire.AppHost/Chishiki.Infrastructure.Aspire.AppHost.csproj" />
-    <Project Path="src/infrastructure/aspire/Chishiki.Infrastructure.Aspire.ServiceDefaults/Chishiki.Infrastructure.Aspire.ServiceDefaults.csproj" />
+  <!-- ── src/agents ── Agent runtime ─────────────────────────────────── -->
+  <Folder Name="/src/" />
+  <Folder Name="/src/agents/" />
+  <Folder Name="/src/agents/core/">
+    <Project Path="src/agents/core/Chishiki.Agent.Abstractions/Chishiki.Agent.Abstractions.csproj" />
+    <Project Path="src/agents/core/Chishiki.Agent.Core/Chishiki.Agent.Core.csproj" />
+    <Project Path="src/agents/core/Chishiki.Agent.Providers/Chishiki.Agent.Providers.csproj" />
+  </Folder>
+  <Folder Name="/src/agents/plugins/">
+    <Project Path="src/agents/plugins/Chishiki.Agent.Plugins.CodeAnalysis/Chishiki.Agent.Plugins.CodeAnalysis.csproj" />
+    <Project Path="src/agents/plugins/Chishiki.Agent.Plugins.Sdk/Chishiki.Agent.Plugins.Sdk.csproj" />
+  </Folder>
+  <Folder Name="/src/agents/ui/" />
+
+  <Folder Name="/src/backend/">
+    <Project Path="src/backend/Chishiki.Backend.WebApi/Chishiki.Backend.WebApi.csproj" />
+  </Folder>
+
+  <Folder Name="/src/cluster/" />
+  <Folder Name="/src/security/" />
+
+  <Folder Name="/src/security/vulnerability/">
+    <Project Path="src/security/vulnerability/Chishiki.Security.Vulnerability.Normalization.Host/Chishiki.Security.Vulnerability.Normalization.Host.csproj" />
+    <Project Path="src/security/vulnerability/Chishiki.Security.Vulnerability.Host/Chishiki.Security.Vulnerability.Host.csproj" />
+    <Project Path="src/security/vulnerability/Chishiki.Security.Vulnerability.Models/Chishiki.Security.Vulnerability.Models.csproj" />
+    <Project Path="src/security/vulnerability/Chishiki.Security.Vulnerability.Persistence/Chishiki.Security.Vulnerability.Persistence.csproj" />
   </Folder>
 
   <!-- ── src/shared ── Cross-cutting Primitives ───────────────────────── -->
   <Folder Name="/src/shared/">
     <File Path="src/shared/README.md" />
   </Folder>
-  <Folder Name="/src/shared/core/">
-    <Project Path="src/shared/core/Chishiki.Core/Chishiki.Core.csproj" Id="c90e4349-3920-452e-bdfc-9e7913596ff6" />
-    <Project Path="src/shared/core/Chishiki.Data.EFCore/Chishiki.Data.EFCore.csproj" Id="3d6b1185-b409-44e9-931b-912b9d392394" />
-    <Project Path="src/shared/core/Chishiki.Data/Chishiki.Data.csproj" Id="50d94f6a-16fb-4cab-a1ca-e78305be1052" />
+
+  <Folder Name="/src/shared/ai/">
+    <Project Path="src/shared/ai/Chishiki.AI.LLM.Abstractions/Chishiki.AI.LLM.Abstractions.csproj" Id="fdcb9f9c-a699-4b8c-b849-01905178992b" />
+    <Project Path="src/shared/ai/Chishiki.AI.LLM.SemanticKernel/Chishiki.AI.LLM.SemanticKernel.csproj" Id="625f0fbd-5c67-4b63-a34a-c10cd56f1d89" />
+    <Project Path="src/shared/ai/Chishiki.AI.LLM/Chishiki.AI.LLM.csproj" />
   </Folder>
 
+  <Folder Name="/src/shared/core/">
+    <Project Path="src/shared/core/Chishiki.Microservices.Kafka/Chishiki.Microservices.Kafka.csproj" />
+    <Project Path="src/shared/core/Chishiki.Microservices/Chishiki.Microservices.csproj" />
+    <Project Path="src/shared/core/Chishiki.Core/Chishiki.Core.csproj" Id="c90e4349-3920-452e-bdfc-9e7913596ff6" />
+    <Project Path="src/shared/core/Chishiki.Storage.Minio/Chishiki.Storage.Minio.csproj" />
+    <Project Path="src/shared/core/Chishiki.Data.EFCore/Chishiki.Data.EFCore.csproj" Id="3d6b1185-b409-44e9-931b-912b9d392394" />
+    <Project Path="src/shared/core/Chishiki.Data/Chishiki.Data.csproj" Id="50d94f6a-16fb-4cab-a1ca-e78305be1052" />
+    <Project Path="src/shared/core/Chishiki.Mapping/Chishiki.Mapping.csproj" Id="19db25c1-89e9-4354-b4cd-236688e100a1" />
+    <Project Path="src/shared/core/Chishiki.Messaging/Chishiki.Messaging.csproj" Id="a3155434-8cf7-4f5f-87c6-6d384c4cb58b" />
+    <Project Path="src/shared/core/Chishiki.Models/Chishiki.Models.csproj" Id="93047d1b-5071-4eac-a7f1-35f9ec80228f" />
+    <Project Path="src/shared/core/Chishiki.Script/Chishiki.Script.csproj" Id="9a78e969-67f9-4da0-aefb-c536398d6ee4" />
+    <Project Path="src/shared/core/Chishiki.Services.Abstraction/Chishiki.Services.Abstraction.csproj" />
+    <Project Path="src/shared/core/Chishiki.Web.Client/Chishiki.Web.Client.csproj" Id="56342f06-435e-41c4-881f-5eb9641fb78b" />
+    <Project Path="src/shared/core/Chishiki.Web.Server/Chishiki.Web.Server.csproj" Id="d4f8c4b1-3f71-4f8b-aec0-820230aca28f" />
+  </Folder>
+
+  <Folder Name="/src/shared/devops/">
+    <File Path="src/shared/devops/README.md" />
+    <Project Path="src/shared/devops/Chishiki.DevOps.Core/Chishiki.DevOps.Core.csproj" />
+    <Project Path="src/shared/devops/Chishiki.DevOps.GitHub/Chishiki.DevOps.GitHub.csproj" />
+    <Project Path="src/shared/devops/Chishiki.DevOps.AzureDevOps/Chishiki.DevOps.AzureDevOps.csproj" />
+  </Folder>
+
+  <Folder Name="/src/shared/iot/">
+    <Project Path="src/shared/iot/Chishiki.ESPTool/Chishiki.ESPTool.csproj" />
+  </Folder>
+
+  <Folder Name="/src/shared/orleans/">
+    <Project Path="src/shared/orleans/Chishiki.Orleans.Contracts/Chishiki.Orleans.Contracts.csproj" Id="b1000001-0000-0000-0000-000000000001" />
+    <Project Path="src/shared/orleans/Chishiki.Orleans.Grains/Chishiki.Orleans.Grains.csproj" Id="b1000002-0000-0000-0000-000000000002" />
+    <Project Path="src/shared/orleans/Chishiki.Orleans.Silo/Chishiki.Orleans.Silo.csproj" Id="eaf53b03-befa-4374-bc27-f360dacf14c8" />
+  </Folder>
+
+  <Folder Name="/src/shared/serial/">
+    <Project Path="src/shared/serial/Chishiki.Serial.Abstractions/Chishiki.Serial.Abstractions.csproj" />
+    <Project Path="src/shared/serial/Chishiki.Serial.Common/Chishiki.Serial.Common.csproj" />
+    <Project Path="src/shared/serial/Chishiki.Serial.Linux/Chishiki.Serial.Linux.csproj" />
+    <Project Path="src/shared/serial/Chishiki.Serial.MacOs/Chishiki.Serial.MacOs.csproj" />
+    <Project Path="src/shared/serial/Chishiki.Serial.Windows/Chishiki.Serial.Windows.csproj" />
+  </Folder>
+
+  <Folder Name="/src/shared/modbus/">
+    <Project Path="src/shared/modbus/Chishiki.Modbus.Abstractions/Chishiki.Modbus.Abstractions.csproj" />
+    <Project Path="src/shared/modbus/Chishiki.Modbus.Common/Chishiki.Modbus.Common.csproj" />
+    <Project Path="src/shared/modbus/Chishiki.Modbus.Protocol/Chishiki.Modbus.Protocol.csproj" />
+    <Project Path="src/shared/modbus/Chishiki.Modbus.Serial/Chishiki.Modbus.Serial.csproj" />
+    <Project Path="src/shared/modbus/Chishiki.Modbus.Tcp/Chishiki.Modbus.Tcp.csproj" />
+  </Folder>
+
+  <Folder Name="/src/shared/bms/">
+    <Project Path="src/shared/bms/Chishiki.BMS.Abstractions/Chishiki.BMS.Abstractions.csproj" />
+    <Project Path="src/shared/bms/Chishiki.BMS.Common/Chishiki.BMS.Common.csproj" />
+    <Project Path="src/shared/bms/Chishiki.BMS.Daly/Chishiki.BMS.Daly.csproj" />
+    <Project Path="src/shared/bms/Chishiki.BMS.JK/Chishiki.BMS.JK.csproj" />
+    <Project Path="src/shared/bms/Chishiki.BMS.Protocol/Chishiki.BMS.Protocol.csproj" />
+    <Project Path="src/shared/bms/Chishiki.BMS.Pylontech/Chishiki.BMS.Pylontech.csproj" />
+    <Project Path="src/shared/bms/Chishiki.BMS.Seplos/Chishiki.BMS.Seplos.csproj" />
+  </Folder>
+
+  <Folder Name="/src/shared/training/" />
+
+  <Folder Name="/src/shared/vision/">
+    <Project Path="src/shared/vision/Chishiki.Vision.Abstraction/Chishiki.Vision.Abstraction.csproj" Id="829c151a-5761-486c-8c04-f9fde6ec8ea2" />
+    <Project Path="src/shared/vision/Chishiki.Vision.Common/Chishiki.Vision.Common.csproj" Id="845e4b43-cf57-4764-92b8-8d5d0e46d193" />
+    <Project Path="src/shared/vision/Chishiki.Vision.OpenCV/Chishiki.Vision.OpenCV.csproj" Id="9b57dc50-7d0c-4d63-9fd0-39f372d37164" />
+  </Folder>
+  <Folder Name="/src/testsuite/">
+    <Project Path="src/testsuite/Chishiki.TestSuite.Core/Chishiki.TestSuite.Core.csproj" />
+  </Folder>
+
+  <!-- ── tests ── Unit / integration tests (grouped by domain) ────────── -->
+  <Folder Name="/tests/" />
+
+  <Folder Name="/tests/ai/">
+    <Project Path="tests/Chishiki.AI.LLM.Abstractions.Tests/Chishiki.AI.LLM.Abstractions.Tests.csproj" />
+    <Project Path="tests/Chishiki.AI.LLM.SemanticKernel.Tests/Chishiki.AI.LLM.SemanticKernel.Tests.csproj" />
+  </Folder>
+
+  <Folder Name="/tests/agents/">
+    <Project Path="tests/Chishiki.Agent.Core.Tests/Chishiki.Agent.Core.Tests.csproj" />
+    <Project Path="tests/Chishiki.Agent.Ingestion.Tests/Chishiki.Agent.Ingestion.Tests.csproj" />
+  </Folder>
+
+  <Folder Name="/tests/core/">
+    <Project Path="tests/Chishiki.Core.Tests/Chishiki.Core.Tests.csproj" />
+    <Project Path="tests/Chishiki.Data.EFCore.Tests/Chishiki.Data.EFCore.Tests.csproj" />
+    <Project Path="tests/Chishiki.Data.Tests/Chishiki.Data.Tests.csproj" />
+    <Project Path="tests/Chishiki.Mapping.Tests/Chishiki.Mapping.Tests.csproj" />
+    <Project Path="tests/Chishiki.Messaging.Tests/Chishiki.Messaging.Tests.csproj" />
+  </Folder>
+
+  <Folder Name="/tests/devops/">
+    <Project Path="tests/Chishiki.DevOps.Tests/Chishiki.DevOps.Tests.csproj" />
+  </Folder>
+
+  <Folder Name="/tests/infrastructure/">
+    <Project Path="tests/Chishiki.Infrastructure.Aspire.AppHost.Tests/Chishiki.Infrastructure.Aspire.AppHost.Tests.csproj" />
+    <Project Path="tests/Chishiki.Infrastructure.Aspire.ServiceDefaults.Tests/Chishiki.Infrastructure.Aspire.ServiceDefaults.Tests.csproj" />
+  </Folder>
+  <Folder Name="/src/ingestion/documentation/">
+    <Project Path="src/ingestion/documentation/Chishiki.Ingestion.Documentation.Abstractions/Chishiki.Ingestion.Documentation.Abstractions.csproj" />
+    <Project Path="src/ingestion/documentation/Chishiki.Ingestion.Documentation.Http/Chishiki.Ingestion.Documentation.Http.csproj" />
+    <Project Path="src/ingestion/documentation/Chishiki.Ingestion.Documentation.Extraction/Chishiki.Ingestion.Documentation.Extraction.csproj" />
+    <Project Path="src/ingestion/documentation/Chishiki.Ingestion.Documentation.Pipeline/Chishiki.Ingestion.Documentation.Pipeline.csproj" />
+  </Folder>
+  <Folder Name="/tests/ingestion/">
+    <Project Path="tests/Chishiki.Ingestion.Documentation.Tests/Chishiki.Ingestion.Documentation.Tests.csproj" />
+  </Folder>
+
+  <Folder Name="/tests/iot/">
+    <Project Path="tests/Chishiki.ESPTool.Tests/Chishiki.ESPTool.Tests.csproj" Id="7bd7a715-e7c0-4da5-a1aa-74e384d1feba" />
+  </Folder>
+
+  <Folder Name="/tests/mcp/">
+    <Project Path="tests/Chishiki.MCP.Host.Tests/Chishiki.MCP.Host.Tests.csproj" />
+  </Folder>
+
+  <Folder Name="/tests/security/">
+    <Project Path="tests/Chishiki.Security.Vulnerability.Kafka.Tests/Chishiki.Security.Vulnerability.Kafka.Tests.csproj" />
+    <Project Path="tests/Chishiki.Microservices.Tests/Chishiki.Microservices.Tests.csproj" />
+    <Project Path="tests/Chishiki.Security.Vulnerability.Drivers.Abstractions.Tests/Chishiki.Security.Vulnerability.Drivers.Abstractions.Tests.csproj" />
+    <Project Path="tests/Chishiki.Security.Vulnerability.Drivers.Capec.Tests/Chishiki.Security.Vulnerability.Drivers.Capec.Tests.csproj" />
+    <Project Path="tests/Chishiki.Security.Vulnerability.Drivers.CertCc.Tests/Chishiki.Security.Vulnerability.Drivers.CertCc.Tests.csproj" />
+    <Project Path="tests/Chishiki.Security.Vulnerability.Drivers.Cwe.Tests/Chishiki.Security.Vulnerability.Drivers.Cwe.Tests.csproj" />
+    <Project Path="tests/Chishiki.Security.Vulnerability.Drivers.ExploitDb.Tests/Chishiki.Security.Vulnerability.Drivers.ExploitDb.Tests.csproj" />
+    <Project Path="tests/Chishiki.Security.Vulnerability.Drivers.MitreCve.Tests/Chishiki.Security.Vulnerability.Drivers.MitreCve.Tests.csproj" />
+    <Project Path="tests/Chishiki.Security.Vulnerability.Drivers.NvdGitHub.Tests/Chishiki.Security.Vulnerability.Drivers.NvdGitHub.Tests.csproj" />
+    <Project Path="tests/Chishiki.Security.Vulnerability.Drivers.Osv.Tests/Chishiki.Security.Vulnerability.Drivers.Osv.Tests.csproj" />
+    <Project Path="tests/Chishiki.Security.Vulnerability.Drivers.VulnCheck.Tests/Chishiki.Security.Vulnerability.Drivers.VulnCheck.Tests.csproj" />
+    <Project Path="tests/Chishiki.Security.Vulnerability.Ingestion.Tests/Chishiki.Security.Vulnerability.Ingestion.Tests.csproj" />
+  </Folder>
+
+  <Folder Name="/tests/serial/">
+    <Project Path="tests/Chishiki.Serial.Abstractions.Tests/Chishiki.Serial.Abstractions.Tests.csproj" />
+    <Project Path="tests/Chishiki.Serial.Common.Tests/Chishiki.Serial.Common.Tests.csproj" />
+    <Project Path="tests/Chishiki.Serial.Linux.Tests/Chishiki.Serial.Linux.Tests.csproj" />
+    <Project Path="tests/Chishiki.Serial.MacOs.Tests/Chishiki.Serial.MacOs.Tests.csproj" />
+    <Project Path="tests/Chishiki.Serial.Windows.Tests/Chishiki.Serial.Windows.Tests.csproj" />
+  </Folder>
+
+  <Folder Name="/tests/modbus/">
+    <Project Path="tests/Chishiki.Modbus.Abstractions.Tests/Chishiki.Modbus.Abstractions.Tests.csproj" />
+    <Project Path="tests/Chishiki.Modbus.Protocol.Tests/Chishiki.Modbus.Protocol.Tests.csproj" />
+    <Project Path="tests/Chishiki.Modbus.Serial.Tests/Chishiki.Modbus.Serial.Tests.csproj" />
+    <Project Path="tests/Chishiki.Modbus.Tcp.Tests/Chishiki.Modbus.Tcp.Tests.csproj" />
+  </Folder>
+
+  <Folder Name="/tests/bms/">
+    <Project Path="tests/Chishiki.BMS.Abstractions.Tests/Chishiki.BMS.Abstractions.Tests.csproj" />
+    <Project Path="tests/Chishiki.BMS.Daly.Tests/Chishiki.BMS.Daly.Tests.csproj" />
+    <Project Path="tests/Chishiki.BMS.Protocol.Tests/Chishiki.BMS.Protocol.Tests.csproj" />
+    <Project Path="tests/Chishiki.BMS.Pylontech.Tests/Chishiki.BMS.Pylontech.Tests.csproj" />
+    <Project Path="tests/Chishiki.BMS.Seplos.Tests/Chishiki.BMS.Seplos.Tests.csproj" />
+  </Folder>
+
+  <Folder Name="/tests/vision/">
+    <Project Path="tests/Chishiki.Vision.Abstraction.Tests/Chishiki.Vision.Abstraction.Tests.csproj" />
+    <Project Path="tests/Chishiki.Vision.Common.Tests/Chishiki.Vision.Common.Tests.csproj" />
+    <Project Path="tests/Chishiki.Vision.OpenCV.Tests/Chishiki.Vision.OpenCV.Tests.csproj" />
+  </Folder>
+
+  <Folder Name="/src/ingestion/agents/">
+    <Project Path="src/ingestion/agents/Chishiki.Agent.Ingestion/Chishiki.Agent.Ingestion.csproj" />
+  </Folder>
+  <Folder Name="/src/ingestion/security/vulnerability/">
+    <Project Path="src/ingestion/security/vulnerability/Chishiki.Security.Vulnerability.Kafka/Chishiki.Security.Vulnerability.Kafka.csproj" />
+    <Project Path="src/ingestion/security/vulnerability/Chishiki.Security.Vulnerability.Microservices/Chishiki.Security.Vulnerability.Microservices.csproj" />
+    <Project Path="src/ingestion/security/vulnerability/Chishiki.Security.Vulnerability.Drivers.Abstractions/Chishiki.Security.Vulnerability.Drivers.Abstractions.csproj" />
+    <Project Path="src/ingestion/security/vulnerability/Chishiki.Security.Vulnerability.Drivers.Capec/Chishiki.Security.Vulnerability.Drivers.Capec.csproj" />
+    <Project Path="src/ingestion/security/vulnerability/Chishiki.Security.Vulnerability.Drivers.CertCc/Chishiki.Security.Vulnerability.Drivers.CertCc.csproj" />
+    <Project Path="src/ingestion/security/vulnerability/Chishiki.Security.Vulnerability.Drivers.CisaKev/Chishiki.Security.Vulnerability.Drivers.CisaKev.csproj" />
+    <Project Path="src/ingestion/security/vulnerability/Chishiki.Security.Vulnerability.Drivers.Cwe/Chishiki.Security.Vulnerability.Drivers.Cwe.csproj" />
+    <Project Path="src/ingestion/security/vulnerability/Chishiki.Security.Vulnerability.Drivers.ExploitDb/Chishiki.Security.Vulnerability.Drivers.ExploitDb.csproj" />
+    <Project Path="src/ingestion/security/vulnerability/Chishiki.Security.Vulnerability.Drivers.GitHubAdvisory/Chishiki.Security.Vulnerability.Drivers.GitHubAdvisory.csproj" />
+    <Project Path="src/ingestion/security/vulnerability/Chishiki.Security.Vulnerability.Drivers.MitreCve/Chishiki.Security.Vulnerability.Drivers.MitreCve.csproj" />
+    <Project Path="src/ingestion/security/vulnerability/Chishiki.Security.Vulnerability.Drivers.Nvd/Chishiki.Security.Vulnerability.Drivers.Nvd.csproj" />
+    <Project Path="src/ingestion/security/vulnerability/Chishiki.Security.Vulnerability.Drivers.Osv/Chishiki.Security.Vulnerability.Drivers.Osv.csproj" />
+    <Project Path="src/ingestion/security/vulnerability/Chishiki.Security.Vulnerability.Drivers.VulnCheck/Chishiki.Security.Vulnerability.Drivers.VulnCheck.csproj" />
+    <Project Path="src/ingestion/security/vulnerability/Chishiki.Security.Vulnerability.Ingestion/Chishiki.Security.Vulnerability.Ingestion.csproj" />
+  </Folder>
+  <Folder Name="/src/security/analysis/">
+    <Project Path="src/security/Chishiki.Security.Formats/Chishiki.Security.Formats.csproj" />
+    <Project Path="src/security/Chishiki.Security.Analysis/Chishiki.Security.Analysis.csproj" />
+  </Folder>
+  <Folder Name="/src/ingestion/security/">
+    <Project Path="src/ingestion/security/Chishiki.Security.Ingestion/Chishiki.Security.Ingestion.csproj" />
+  </Folder>
 </Solution>

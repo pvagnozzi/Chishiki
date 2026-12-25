@@ -3,11 +3,15 @@ description: 'Guidelines for building C# applications'
 applyTo: '**/*.cs'
 ---
 
+## Runtime boundaries
+
+Follow the repository entry point first. Use only tools actually available in this runtime; tool names, model names, handoffs and permission declarations in examples are not runtime configuration. Do not delegate unless the user authorizes it. Never bypass approval or sandbox controls. Chishiki-specific rules take precedence over generic catalog guidance; .editorconfig controls formatting. Apply guides only to matching tasks and domains, not merely matching globs. Memory, specification, tracking, blog and legacy-framework workflows are opt-in, not requirements for routine edits. Do not create persistent lessons, memories or scratch logs without a task requirement. Provide concise decisions and verification results, not private chain-of-thought; user-requested output formats take precedence over profile defaults.
+
 # C# Development
 
 ## C# Instructions
-- Always use the latest version C#, currently C# 14 features.
-- Write clear and concise comments for each function.
+- Use the latest version of C# supported by the project; .NET 11 defaults to C# 15.
+- Provide complete XML documentation as required by Chishiki conventions. Add implementation comments only for non-obvious intent.
 
 ## General Instructions
 - Make only high confidence suggestions when reviewing code changes.
@@ -43,7 +47,7 @@ applyTo: '**/*.cs'
 
 - Declare variables non-nullable, and check for `null` at entry points.
 - Always use `is null` or `is not null` instead of `== null` or `!= null`.
-- Trust the C# null annotations and don't add null checks when the type system says a value cannot be null.
+- Use nullable annotations, but validate runtime inputs at public, serialization and external-system boundaries where callers can violate annotations.
 
 ## Data Access Patterns
 
@@ -79,7 +83,7 @@ applyTo: '**/*.cs'
 
 ## Logging and Monitoring
 
-- Guide the implementation of structured logging using Serilog or other providers.
+- Use Chishiki's `[LoggerMessage]` source-generated logging with the configured providers; do not introduce a provider or direct `logger.LogXxx(...)` calls without a task requirement.
 - Explain the logging levels and when to use each.
 - Demonstrate integration with Application Insights for telemetry collection.
 - Show how to implement custom telemetry and correlation IDs for request tracking.

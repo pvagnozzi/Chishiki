@@ -1,0 +1,16 @@
+<Project>
+
+  <!-- Shared project properties; project-level values can override these defaults. -->
+
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <AnalysisMode>Minimum</AnalysisMode>
+    <EnableUnsafeBinaryFormatterSerialization>false</EnableUnsafeBinaryFormatterSerialization>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Daikin.Data.Abstractions'">
+    <BaseIntermediateOutputPath>obj\Daikin.Data.Abstractions\</BaseIntermediateOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+</Project>

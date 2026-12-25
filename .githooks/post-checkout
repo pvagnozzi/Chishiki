@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+# Refresh on branch changes, not individual file restores.
+if [[ "${3:-0}" == 1 && -f .ai/project.md ]]; then
+  bash .githooks/agent-assets-check --refresh
+fi

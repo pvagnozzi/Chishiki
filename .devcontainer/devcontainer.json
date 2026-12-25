@@ -1,0 +1,62 @@
+{
+  "name": "Chishiki - .NET 11 and Aspire",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/dotnet:2": {
+      "version": "11.0.100"
+    },
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {
+      "moby": true
+    },
+    "ghcr.io/microsoft/aspire-devcontainer-feature/aspire:3": {},
+    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {
+      "version": "1.36",
+      "helm": "3",
+      "minikube": "none"
+    }
+  },
+  "remoteUser": "vscode",
+  "containerEnv": {
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "DOTNET_NOLOGO": "1",
+    "EnableWindowsTargeting": "true"
+  },
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "16gb",
+    "storage": "40gb"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csharp",
+        "ms-dotnettools.csdevkit",
+        "microsoft-aspire.aspire-vscode",
+        "ms-azuretools.vscode-containers",
+        "ms-kubernetes-tools.vscode-kubernetes-tools",
+        "ms-vscode.powershell",
+        "editorconfig.editorconfig",
+        "ms-vscode.vs-keybindings"
+      ]
+    }
+  },
+  "forwardPorts": [15264, 5010, 3000, 8180, 6333, 9090, 11434, 8080, 9000],
+  "portsAttributes": {
+    "15264": { "label": "Aspire Dashboard", "onAutoForward": "notify" },
+    "5010": { "label": "MCP Host", "onAutoForward": "notify" },
+    "3000": { "label": "Grafana", "onAutoForward": "silent" },
+    "8180": { "label": "Keycloak", "onAutoForward": "silent" },
+    "6333": { "label": "Qdrant", "onAutoForward": "silent" },
+    "9090": { "label": "Prometheus", "onAutoForward": "silent" },
+    "11434": { "label": "Ollama", "onAutoForward": "silent" },
+    "8080": { "label": "Kafka Console", "onAutoForward": "silent" },
+    "9000": { "label": "SeaweedFS S3 API", "onAutoForward": "silent" }
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "ignore"
+  },
+  "postCreateCommand": ["dotnet", "--info"]
+}

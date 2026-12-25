@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "id": "83746dd5-2c3b-4d0e-bd0c-498e194d80fe",
+  "title": "Write ALL the following files exactly as specified, using the write tool.",
+  "objective": "Write ALL the following files exactly as specified, using the write tool.\n\nBASE = \"C:/work/personal/Chishiki/src/shared/bms/Chishiki.BMS.Abstractions\"\n\nFILE 1: BASE/Chishiki.BMS.Abstractions.csproj\n```xml\n<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net10.0</TargetFramework>\n    <ImplicitUsings>enable</ImplicitUsings>\n    <Nullable>enable</Nullable>\n    <GenerateDocumentationFile>true</GenerateDocumentationFile>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageReference Include=\"Microsoft.Extensions.Logging.Abstractions\" />\n  </ItemGroup>\n</Project>\n```\n\nFILE 2: BASE/BmsProtocol.cs\n```csharp\n// -----------------------------------------------------------------------------\n// File:        BmsProtocol.cs\n// Author:      Piergiorgio Vagnozzi\n// Description: BMS protocol variant enumeration.\n// Created:     2026-07-14\n// Modified:    2026-07-14\n// -----------------------------------------------------------------------------\n// Copyright (c) Piergiorgio Vagnozzi. All rights reserved.\n// Licensed under the MIT License. See LICENSE in the project root for license information.\n// -----------------------------------------------------------------------------\n\nnamespace Chishiki.BMS.Abstractions;\n\n/// <summary>BMS communication protocol variant.</summary>\npublic enum BmsProtocol\n{\n    /// <summary>Daly BMS RS485/UART protocol.</summary>\n    Daly,\n    /// <summary>Jikong (JKBMS) protocol over UART or BLE.</summary>\n    JK,\n    /// <summary>Pylontech RS485 CAN-like protocol (US2000/US3000/UP2500 etc.).</summary>\n    Pylontech,\n    /// <summary>Seplos RS485 BMS protocol.</summary>\n    Seplos,\n}\n```\n\nFILE 3: BASE/BmsAlarmFlags.cs\n```csharp\n// -----------------------------------------------------------------------------\n// File:        BmsAlarmFlags.cs\n// Author:      Piergiorgio Vagnozzi\n// Description: [Flags] enum for BMS alarm conditions.\n// Created:     2026-07-14\n// Modified:    2026-07-14\n// -----------------------------------------------------------------------------\n// Copyright (c) Piergiorgio Vagnozzi. All rights reserved.\n// Licensed under the MIT License. See LICENSE in the project root for license information.\n// -----------------------------------------------------------------------------\n\nnamespace Chishiki.BMS.Abstractions;\n\n/// <summary>Bitfield of BMS alarm conditions (level-1 warnings).</summary>\n[Flags]\npublic enum BmsAlarmFlags : uint\n{\n    /// <summary>No alarms active.</summary>\n    None = 0,\n    /// <summary>Cell voltage too high.</summary>\n    CellOverVoltage = 1 << 0,\n    /// <summary>Cell voltage too low.</summary>\n    CellUnderVoltage = 1 << 1,\n    /// <summary>Pack voltage too high.</summary>\n    PackOverVoltage = 1 << 2,\n    /// <summary>Pack voltage too low.</summary>\n    PackUnderVoltage = 1 << 3,\n    /// <summary>Charge current too high.</summary>\n    ChargeOverCurrent = 1 << 4,\n    /// <summary>Discharge current too high.</summary>\n    DischargeOverCurrent = 1 << 5,\n    /// <summary>Cell or environment temperature too high during charging.</summary>\n    ChargingOverTemperature = 1 << 6,\n    /// <summary>Cell or environment temperature too low during charging.</summary>\n    ChargingUnderTemperature = 1 << 7,\n    /// <summary>Cell or environment temperature too high during discharging.</summary>\n    DischargingOverTemperature = 1 << 8,\n    /// <summary>Cell or environment temperature too low during discharging.</summary>\n    DischargingUnderTemperature = 1 << 9,\n    /// <summary>State of charge below low warning threshold.</summary>\n    SocLow = 1 << 10,\n    /// <summary>Imbalance between cells detected.</summary>\n    CellImbalance = 1 << 11,\n    /// <summary>MOS temperature too high.</summary>\n    MosOverTemperature = 1 << 12,\n    /// <summary>Internal communication error.</summary>\n    CommunicationError = 1 << 13,\n    /// <summary>Full charge detected (used as informational flag by some BMS).</summary>\n    FullCharge = 1 << 14,\n}\n```\n\nFILE 4: BASE/BmsProtectionFlags.cs\n```csharp\n// -----------------------------------------------------------------------------\n// File:        BmsProtectionFlags.cs\n// Author:      Piergiorgio Vagnozzi\n// Description: [Flags] enum for BMS protection-trip conditions.\n// Created:     2026-07-14\n// Modified:    2026-07-14\n// -----------------------------------------------------------------------------\n// Copyright (c) Piergiorgio Vagnozzi. All rights reserved.\n// Licensed under the MIT License. See LICENSE in the project root for license information.\n// -----------------------------------------------------------------------------\n\nnamespace Chishiki.BMS.Abstractions;\n\n/// <summary>Bitfield of active BMS protection trips (level-2 — FET shut-off).</summary>\n[Flags]\npublic enum BmsProtectionFlags : uint\n{\n    /// <summary>No protections active.</summary>\n    None = 0,\n    CellOverVoltageProtection    = 1 << 0,\n    CellUnderVoltageProtection   = 1 << 1,\n    PackOverVoltageProtection    = 1 << 2,\n    PackUnderVoltageProtection   = 1 << 3,\n    ChargeOverCurrentProtection  = 1 << 4,\n    DischargeOverCurrentProtection = 1 << 5,\n    ChargingOverTemperatureProtection  = 1 << 6,\n    ChargingUnderTemperatureProtection = 1 << 7,\n    DischargingOverTemperatureProtection  = 1 << 8,\n    DischargingUnderTemperatureProtection = 1 << 9,\n    ShortCircuitProtection       = 1 << 10,\n    MosOverTemperatureProtection = 1 << 11,\n}\n```\n\nFILE 5: BASE/BmsMosfetState.cs\n```csharp\n// -----------------------------------------------------------------------------\n// File:        BmsMosfetState.cs\n// Author:      Piergiorgio Vagnozzi\n// Description: Charge and discharge MOSFET state flags.\n// Created:     2026-07-14\n// Modified:    2026-07-14\n// -----------------------------------------------------------------------------\n// Copyright (c) Piergiorgio Vagnozzi. All rights reserved.\n// Licensed under the MIT License. See LICENSE in the project root for license information.\n// -----------------------------------------------------------------------------\n\nnamespace Chishiki.BMS.Abstractions;\n\n/// <summary>Desired or current state of the charge and discharge MOSFETs.</summary>\n[Flags]\npublic enum BmsMosfetState : byte\n{\n    /// <summary>Both FETs open (no charge, no discharge).</summary>\n    None = 0,\n    /// <summary>Charge MOSFET closed (charging allowed).</summary>\n    ChargeOn = 1 << 0,\n    /// <summary>Discharge MOSFET closed (discharging allowed).</summary>\n    DischargeOn = 1 << 1,\n    /// <summary>Both charge and discharge FETs closed.</summary>\n    BothOn = ChargeOn | DischargeOn,\n}\n```\n\nFILE 6: BASE/BmsSnapshot.cs\n```csharp\n// -----------------------------------------------------------------------------\n// File:        BmsSnapshot.cs\n// Author:      Piergiorgio Vagnozzi\n// Description: Immutable snapshot of full BMS state at a point in time.\n// Created:     2026-07-14\n// Modified:    2026-07-14\n// -----------------------------------------------------------------------------\n// Copyright (c) Piergiorgio Vagnozzi. All rights reserved.\n// Licensed under the MIT License. See LICENSE in the project root for license information.\n// -----------------------------------------------------------------------------\n\nnamespace Chishiki.BMS.Abstractions;\n\n/// <summary>\n/// Immutable, transport-agnostic snapshot of the complete BMS state.\n/// All physical quantities use SI units: volts, amperes, ampere-hours, watts, °C.\n/// </summary>\npublic sealed record BmsSnapshot\n{\n    #region Timestamp\n    /// <summary>UTC instant when this snapshot was captured.</summary>\n    public DateTimeOffset Timestamp { get; init; } = DateTimeOffset.UtcNow;\n    #endregion\n\n    #region Pack-level measurements\n    /// <summary>Total pack voltage in volts.</summary>\n    public float PackVoltageV { get; init; }\n    /// <summary>Pack current in amperes. Positive = charging, negative = discharging.</summary>\n    public float PackCurrentA { get; init; }\n    /// <summary>Instantaneous power in watts (derived from voltage × current).</summary>\n    public float PackPowerW => PackVoltageV * PackCurrentA;\n    #endregion\n\n    #region Capacity and state\n    /// <summary>State of charge, 0.0 (empty) … 1.0 (full).</summary>\n    public float StateOfCharge { get; init; }\n    /// <summary>State of health, 0.0 (dead) … 1.0 (new). Not all BMS report this.</summary>\n    public float StateOfHealth { get; init; } = 1f;\n    /// <summary>Remaining usable capacity in ampere-hours.</summary>\n    public float RemainingCapacityAh { get; init; }\n    /// <summary>Rated total capacity in ampere-hours.</summary>\n    public float TotalCapacityAh { get; init; }\n    /// <summary>Full charge / discharge cycle count.</summary>\n    public int CycleCount { get; init; }\n    #endregion\n\n    #region Cell-level measurements\n    /// <summary>Individual cell voltages in volts, indexed 0 … N-1.</summary>\n    public IReadOnlyList<float> CellVoltagesV { get; init; } = [];\n    /// <summary>Temperature sensor readings in °C, indexed 0 … M-1.</summary>\n    public IReadOnlyList<float> TemperaturesC { get; init; } = [];\n    /// <summary>Per-cell balance-active flags, same length as <see cref=\"CellVoltagesV\"/>.</summary>\n    public IReadOnlyList<bool> CellBalancing { get; init; } = [];\n    #endregion\n\n    #region Limits\n    /// <summary>Maximum charge current allowed by the BMS in amperes.</summary>\n    public float MaxChargeCurrentA { get; init; }\n    /// <summary>Maximum discharge current allowed by the BMS in amperes.</summary>\n    public float MaxDischargeCurrentA { get; init; }\n    /// <summary>Maximum charge voltage in volts.</summary>\n    public float MaxChargeVoltageV { get; init; }\n    /// <summary>Minimum discharge cut-off voltage in volts.</summary>\n    public float MinDischargeVoltageV { get; init; }\n    #endregion\n\n    #region Control state\n    /// <summary>Whether the charge MOSFET is currently on.</summary>\n    public bool ChargeMosfetOn { get; init; }\n    /// <summary>Whether the discharge MOSFET is currently on.</summary>\n    public bool DischargeMosfetOn { get; init; }\n    /// <summary>Whether active cell balancing is running.</summary>\n    public bool BalancingActive { get; init; }\n    #endregion\n\n    #region Alarms and protections\n    /// <summary>Active level-1 alarm conditions (warnings).</summary>\n    public BmsAlarmFlags Alarms { get; init; }\n    /// <summary>Active level-2 protection-trip conditions (FET shut-off).</summary>\n    public BmsProtectionFlags Protections { get; init; }\n    #endregion\n\n    #region Computed helpers\n    /// <summary>Highest single cell voltage in volts.</summary>\n    public float CellVoltageMaxV => CellVoltagesV.Count > 0 ? CellVoltagesV.Max() : 0f;\n    /// <summary>Lowest single cell voltage in volts.</summary>\n    public float CellVoltageMinV => CellVoltagesV.Count > 0 ? CellVoltagesV.Min() : 0f;\n    /// <summary>Voltage delta between highest and lowest cell.</summary>\n    public float CellVoltageDeltaV => CellVoltageMaxV - CellVoltageMinV;\n    /// <summary>Highest temperature reading in °C.</summary>\n    public float TemperatureMaxC => TemperaturesC.Count > 0 ? TemperaturesC.Max() : 0f;\n    #endregion\n}\n```\n\nFILE 7: BASE/BmsOptions.cs\n```csharp\n// -----------------------------------------------------------------------------\n// File:        BmsOptions.cs\n// Author:      Piergiorgio Vagnozzi\n// Description: Common BMS master polling options.\n// Created:     2026-07-14\n// Modified:    2026-07-14\n// -----------------------------------------------------------------------------\n// Copyright (c) Piergiorgio Vagnozzi. All rights reserved.\n// Licensed under the MIT License. See LICENSE in the project root for license information.\n// -----------------------------------------------------------------------------\n\nnamespace Chishiki.BMS.Abstractions;\n\n/// <summary>Common options for BMS master implementations.</summary>\npublic sealed class BmsOptions\n{\n    /// <summary>Gets the per-command response timeout. Default: 2 s.</summary>\n    public TimeSpan ResponseTimeout { get; init; } = TimeSpan.FromSeconds(2);\n    /// <summary>Gets the inter-byte silence that marks end-of-frame during reading. Default: 15 ms.</summary>\n    public TimeSpan InterFrameDelay { get; init; } = TimeSpan.FromMilliseconds(15);\n    /// <summary>Gets the number of retries after a failed command (0 = fail immediately). Default: 1.</summary>\n    public int Retries { get; init; } = 1;\n    /// <summary>Gets the delay between retry attempts. Default: 200 ms.</summary>\n    public TimeSpan RetryDelay { get; init; } = TimeSpan.FromMilliseconds(200);\n    /// <summary>Gets the device address on the bus (1–247; default 1).</summary>\n    public byte DeviceAddress { get; init; } = 1;\n}\n```\n\nFILE 8: BASE/BmsException.cs\n```csharp\n// -----------------------------------------------------------------------------\n// File:        BmsException.cs\n// Author:      Piergiorgio Vagnozzi\n// Description: Exception thrown by BMS master/slave on protocol or communication errors.\n// Created:     2026-07-14\n// Modified:    2026-07-14\n// -----------------------------------------------------------------------------\n// Copyright (c) Piergiorgio Vagnozzi. All rights reserved.\n// Licensed under the MIT License. See LICENSE in the project root for license information.\n// -----------------------------------------------------------------------------\n\nnamespace Chishiki.BMS.Abstractions;\n\n/// <summary>\n/// Thrown when a BMS command fails, returns an error code, or the\n/// transport encounters a framing/checksum error.\n/// </summary>\npublic sealed class BmsException : IOException\n{\n    /// <summary>BMS protocol that produced the error.</summary>\n    public BmsProtocol Protocol { get; }\n\n    /// <summary>Initialises a communication-level BMS exception.</summary>\n    public BmsException(BmsProtocol protocol, string message, Exception? innerException = null)\n        : base(message, innerException)\n    {\n        Protocol = protocol;\n    }\n}\n```\n\nFILE 9: BASE/IBmsTransport.cs\n```csharp\n// -----------------------------------------------------------------------------\n// File:        IBmsTransport.cs\n// Author:      Piergiorgio Vagnozzi\n// Description: Transport abstraction for BMS serial communication.\n// Created:     2026-07-14\n// Modified:    2026-07-14\n// -----------------------------------------------------------------------------\n// Copyright (c) Piergiorgio Vagnozzi. All rights reserved.\n// Licensed under the MIT License. See LICENSE in the project root for license information.\n// -----------------------------------------------------------------------------\n\nnamespace Chishiki.BMS.Abstractions;\n\n/// <summary>\n/// Abstracts the raw byte exchange layer used by all BMS protocol implementations.\n/// All BMS protocols follow the pattern: send a command frame, receive a response frame.\n/// </summary>\npublic interface IBmsTransport : IDisposable\n{\n    /// <summary>Gets the BMS protocol this transport encodes.</summary>\n    BmsProtocol Protocol { get; }\n    /// <summary>Gets whether the underlying serial connection is open.</summary>\n    bool IsConnected { get; }\n    /// <summary>Opens the underlying connection.</summary>\n    Task ConnectAsync(CancellationToken cancellationToken = default);\n    /// <summary>Closes the underlying connection.</summary>\n    Task DisconnectAsync(CancellationToken cancellationToken = default);\n    /// <summary>\n    /// Sends <paramref name=\"command\"/> and returns the raw response frame.\n    /// Implementations are responsible for all framing (start bytes, checksum, end byte).\n    /// </summary>\n    Task<byte[]> ExchangeAsync(byte[] command, CancellationToken cancellationToken = default);\n}\n```\n\nFILE 10: BASE/IBmsMaster.cs\n```csharp\n// -----------------------------------------------------------------------------\n// File:        IBmsMaster.cs\n// Author:      Piergiorgio Vagnozzi\n// Description: BMS master (client) interface — polls BMS for data and sends commands.\n// Created:     2026-07-14\n// Modified:    2026-07-14\n// -----------------------------------------------------------------------------\n// Copyright (c) Piergiorgio Vagnozzi. All rights reserved.\n// Licensed under the MIT License. See LICENSE in the project root for license information.\n// -----------------------------------------------------------------------------\n\nnamespace Chishiki.BMS.Abstractions;\n\n/// <summary>\n/// BMS master that polls a battery management system over a serial connection.\n/// One instance communicates with one BMS device.\n/// </summary>\npublic interface IBmsMaster : IDisposable\n{\n    /// <summary>Gets the BMS protocol used by this master.</summary>\n    BmsProtocol Protocol { get; }\n    /// <summary>Gets whether the transport is connected.</summary>\n    bool IsConnected { get; }\n\n    /// <summary>Opens the serial connection to the BMS.</summary>\n    Task ConnectAsync(CancellationToken cancellationToken = default);\n    /// <summary>Closes the serial connection.</summary>\n    Task DisconnectAsync(CancellationToken cancellationToken = default);\n\n    /// <summary>Reads a complete BMS snapshot (all measurements in one call).</summary>\n    Task<BmsSnapshot> ReadSnapshotAsync(CancellationToken cancellationToken = default);\n\n    /// <summary>Reads only cell voltages.</summary>\n    Task<IReadOnlyList<float>> ReadCellVoltagesAsync(CancellationToken cancellationToken = default);\n\n    /// <summary>Reads temperature sensor values.</summary>\n    Task<IReadOnlyList<float>> ReadTemperaturesAsync(CancellationToken cancellationToken = default);\n\n    /// <summary>Reads active alarm and protection flags.</summary>\n    Task<(BmsAlarmFlags Alarms, BmsProtectionFlags Protections)> ReadAlarmsAsync(CancellationToken cancellationToken = default);\n\n    /// <summary>Sets the charge and/or discharge MOSFET state.</summary>\n    Task SetMosfetStateAsync(BmsMosfetState state, CancellationToken cancellationToken = default);\n\n    /// <summary>Enables or disables active cell balancing.</summary>\n    Task SetBalancingAsync(bool enable, CancellationToken cancellationToken = default);\n}\n```\n\nFILE 11: BASE/IBmsSlave.cs\n```csharp\n// -----------------------------------------------------------------------------\n// File:        IBmsSlave.cs\n// Author:      Piergiorgio Vagnozzi\n// Description: BMS slave interface — exposes BMS data to an inverter or energy manager.\n// Created:     2026-07-14\n// Modified:    2026-07-14\n// -----------------------------------------------------------------------------\n// Copyright (c) Piergiorgio Vagnozzi. All rights reserved.\n// Licensed under the MIT License. See LICENSE in the project root for license information.\n// -----------------------------------------------------------------------------\n\nnamespace Chishiki.BMS.Abstractions;\n\n/// <summary>\n/// BMS slave that presents battery data to an inverter, charge controller, or\n/// energy management system. The slave listens for requests and responds\n/// using the configured BMS protocol framing.\n/// </summary>\npublic interface IBmsSlave : IDisposable\n{\n    /// <summary>Gets the BMS protocol this slave speaks.</summary>\n    BmsProtocol Protocol { get; }\n    /// <summary>Gets whether the slave is actively listening.</summary>\n    bool IsListening { get; }\n    /// <summary>Gets the mutable data store the slave reads when answering requests.</summary>\n    BmsSnapshot Data { get; set; }\n    /// <summary>\n    /// Starts the slave listen loop. Blocks until <paramref name=\"cancellationToken\"/> is cancelled.\n    /// </summary>\n    Task ListenAsync(CancellationToken cancellationToken = default);\n}\n```\n\nFILE 12: BASE/IBmsFactory.cs\n```csharp\n// -----------------------------------------------------------------------------\n// File:        IBmsFactory.cs\n// Author:      Piergiorgio Vagnozzi\n// Description: Factory interface for creating BMS masters, slaves, and transports.\n// Created:     2026-07-14\n// Modified:    2026-07-14\n// -----------------------------------------------------------------------------\n// Copyright (c) Piergiorgio Vagnozzi. All rights reserved.\n// Licensed under the MIT License. See LICENSE in the project root for license information.\n// -----------------------------------------------------------------------------\n\nusing Chishiki.Serial.Abstractions;\n\nnamespace Chishiki.BMS.Abstractions;\n\n/// <summary>Factory for creating protocol-specific BMS masters and slaves.</summary>\npublic interface IBmsFactory\n{\n    /// <summary>Creates a BMS transport over the supplied serial connection.</summary>\n    IBmsTransport CreateTransport(ISerialConnection serial, BmsOptions? options = null);\n    /// <summary>Creates a BMS master using the supplied transport.</summary>\n    IBmsMaster CreateMaster(IBmsTransport transport, BmsOptions? options = null);\n    /// <summary>Creates a BMS slave using the supplied transport.</summary>\n    IBmsSlave CreateSlave(IBmsTransport transport);\n}\n```\n\nWrite all 12 files. Verify with dotnet build after writing.",
+  "status": "completed",
+  "createdAt": "2026-08-08T19:44:24.384Z",
+  "updatedAt": "2026-08-08T19:48:54.768Z",
+  "runs": [
+    {
+      "runId": "29ca2423",
+      "mode": "single",
+      "agent": "worker",
+      "status": "completed",
+      "startedAt": "2026-08-08T19:48:54.768Z",
+      "completedAt": "2026-08-08T19:48:54.768Z",
+      "usage": {
+        "tokens": 8441
+      }
+    }
+  ],
+  "decisions": [],
+  "artifacts": [
+    {
+      "kind": "output",
+      "path": "C:\\work\\personal\\Chishiki\\.pi-subagents\\artifacts\\29ca2423_worker_0_output.md"
+    },
+    {
+      "kind": "other",
+      "path": "C:\\work\\personal\\Chishiki\\.pi-subagents\\artifacts\\29ca2423_worker_0_transcript.jsonl",
+      "description": "Child transcript"
+    }
+  ],
+  "receipts": [],
+  "cwd": "C:\\work\\personal\\Chishiki",
+  "ownerSessionId": "C:\\Users\\piergiorgio.vagnozzi\\.pi\\agent\\sessions\\--C--work-personal-Chishiki--\\2026-08-08T13-57-20-916Z_019fe1a9-f994-7f39-9b91-a9b935e4e0ed.jsonl",
+  "summary": "Build succeeds with 0 errors (only CS1591 missing-XML-doc warnings from enum members without `<summary>` in the task spec, and CA1711 which are advisory only — the naming convention is part of the spec). All 12 files are written and the project compiles.",
+  "acceptance": {
+    "status": "checked",
+    "evidenceStatus": "checked",
+    "explicit": false,
+    "effectiveAcceptance": {
+      "level": "checked",
+      "explicit": false,
+      "inferredReason": [
+        "write-capable worker/task"
+      ],
+      "criteria": [
+        {
+          "id": "criterion-1",
+          "must": "Implement the requested change without widening scope",
+          "evidence": [
+            "changed-files",
+            "tests-added",
+            "commands-run",
+            "residual-risks",
+            "no-staged-files"
+          ],
+          "severity": "required"
+        }
+      ],
+      "evidence": [
+        "changed-files",
+        "tests-added",
+        "commands-run",
+        "residual-risks",
+        "no-staged-files"
+      ],
+      "verify": [],
+      "stopRules": []
+    },
+    "inferredReason": [
+      "write-capable worker/task"
+    ],
+    "criteria": [
+      {
+        "id": "criterion-1",
+        "must": "Implement the requested change without widening scope",
+        "evidence": [
+          "changed-files",
+          "tests-added",
+          "commands-run",
+          "residual-risks",
+          "no-staged-files"
+        ],
+        "severity": "required"
+      }
+    ],
+    "runtimeChecks": [
+      {
+        "id": "criterion:criterion-1",
+        "status": "passed",
+        "message": "Required criterion 'criterion-1' satisfied."
+      },
+      {
+        "id": "evidence:changed-files",
+        "status": "passed",
+        "message": "changed-files evidence present."
+      },
+      {
+        "id": "evidence:tests-added",
+        "status": "not-applicable",
+        "message": "tests-added evidence explicitly reported as not applicable."
+      },
+      {
+        "id": "evidence:commands-run",
+        "status": "passed",
+        "message": "commands-run evidence present."
+      },
+      {
+        "id": "evidence:residual-risks",
+        "status": "passed",
+        "message": "residual-risks evidence present."
+      },
+      {
+        "id": "evidence:no-staged-files",
+        "status": "passed",
+        "message": "no-staged-files evidence present."
+      },
+      {
+        "id": "no-staged-files",
+        "status": "passed",
+        "message": "No staged files detected."
+      }
+    ],
+    "verifyRuns": [],
+    "childReport": {
+      "criteriaSatisfied": [
+        {
+          "id": "criterion-1",
+          "status": "satisfied",
+          "evidence": "Exactly 12 files written as specified — 1 csproj and 11 .cs files — plus a minimal ProjectReference fix required for IBmsFactory.cs to reference ISerialConnection. No other scope changes made."
+        }
+      ],
+      "changedFiles": [
+        "src/shared/bms/Chishiki.BMS.Abstractions/Chishiki.BMS.Abstractions.csproj",
+        "src/shared/bms/Chishiki.BMS.Abstractions/BmsProtocol.cs",
+        "src/shared/bms/Chishiki.BMS.Abstractions/BmsAlarmFlags.cs",
+        "src/shared/bms/Chishiki.BMS.Abstractions/BmsProtectionFlags.cs",
+        "src/shared/bms/Chishiki.BMS.Abstractions/BmsMosfetState.cs",
+        "src/shared/bms/Chishiki.BMS.Abstractions/BmsSnapshot.cs",
+        "src/shared/bms/Chishiki.BMS.Abstractions/BmsOptions.cs",
+        "src/shared/bms/Chishiki.BMS.Abstractions/BmsException.cs",
+        "src/shared/bms/Chishiki.BMS.Abstractions/IBmsTransport.cs",
+        "src/shared/bms/Chishiki.BMS.Abstractions/IBmsMaster.cs",
+        "src/shared/bms/Chishiki.BMS.Abstractions/IBmsSlave.cs",
+        "src/shared/bms/Chishiki.BMS.Abstractions/IBmsFactory.cs"
+      ],
+      "testsAddedOrUpdated": [],
+      "commandsRun": [
+        {
+          "command": "dotnet build src/shared/bms/Chishiki.BMS.Abstractions/Chishiki.BMS.Abstractions.csproj -c Debug",
+          "result": "passed",
+          "summary": "0 errors, 14 warnings (CS1591 missing XML docs on enum members without spec-required summaries; CA1711 naming advisory)"
+        }
+      ],
+      "validationOutput": [
+        "Compilazione completata. Avvisi: 14 Errori: 0",
+        "14 warnings: 8x CS1591 (missing XML doc on BmsProtectionFlags enum members not given summaries in the spec), 2x CA1711 (naming advisory — 'Flags' suffix on [Flags] enum, by-design per spec), others minor",
+        "Zero compilation errors"
+      ],
+      "residualRisks": [
+        "IBmsFactory.cs required adding a ProjectReference to Chishiki.Serial.Abstractions (missing from the task spec csproj). Added as a minimal fix to allow compilation.",
+        "BmsProtectionFlags enum members lack XML summaries (CS1591) because the task spec did not include them. Parent session may wish to add them.",
+        "CA1711: BmsAlarmFlags and BmsProtectionFlags type names end with 'Flags' — advisory warning, naming follows the spec intentionally."
+      ],
+      "noStagedFiles": true,
+      "diffSummary": "Created Chishiki.BMS.Abstractions project with 12 files: csproj (+ added Chishiki.Serial.Abstractions ProjectReference), BmsProtocol enum, BmsAlarmFlags [Flags] enum, BmsProtectionFlags [Flags] enum, BmsMosfetState [Flags] enum, BmsSnapshot immutable record, BmsOptions, BmsException, IBmsTransport, IBmsMaster, IBmsSlave, IBmsFactory.",
+      "reviewFindings": [
+        "no blockers — one necessary deviation: added ProjectReference to Chishiki.Serial.Abstractions in csproj because IBmsFactory.cs uses ISerialConnection which lives in that project; without it the build fails with CS0234/CS0246"
+      ],
+      "manualNotes": "The task spec csproj omitted the ProjectReference to Chishiki.Serial.Abstractions that IBmsFactory.cs needs for ISerialConnection. Added it as the minimum change to satisfy a compilable result."
+    }
+  }
+}

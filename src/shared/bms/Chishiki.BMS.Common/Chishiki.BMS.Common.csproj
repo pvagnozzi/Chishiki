@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\core\Chishiki.Core\Chishiki.Core.csproj" />
+    <ProjectReference Include="..\Chishiki.BMS.Abstractions\Chishiki.BMS.Abstractions.csproj" />
+    <ProjectReference Include="..\Chishiki.BMS.Protocol\Chishiki.BMS.Protocol.csproj" />
+    <ProjectReference Include="..\..\serial\Chishiki.Serial.Abstractions\Chishiki.Serial.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>

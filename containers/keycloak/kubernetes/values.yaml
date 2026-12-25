@@ -1,0 +1,7 @@
+hostname: ""
+acmeEmail: ""
+ingressClassName: traefik
+acmeServer: https://acme-staging-v02.api.letsencrypt.org/directory
+service:
+  name: keycloak-service
+  port: 8180

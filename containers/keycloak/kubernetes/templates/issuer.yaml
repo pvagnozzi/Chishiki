@@ -1,0 +1,19 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: chishiki-keycloak-acme
+  labels:
+    app.kubernetes.io/name: chishiki-keycloak
+    app.kubernetes.io/instance: {{ .Release.Name | quote }}
+    app.kubernetes.io/part-of: chishiki
+    app.kubernetes.io/managed-by: {{ .Release.Service | quote }}
+spec:
+  acme:
+    email: {{ required "acmeEmail is required" .Values.acmeEmail | quote }}
+    server: {{ required "acmeServer is required" .Values.acmeServer | quote }}
+    privateKeySecretRef:
+      name: chishiki-keycloak-acme-account
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: {{ required "ingressClassName is required" .Values.ingressClassName | quote }}

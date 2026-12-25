@@ -1,0 +1,13 @@
+{
+  "realm": "chishiki",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      { "name": "admin" },
+      { "name": "user" },
+      { "name": "agent-operator" },
+      { "name": "plugin-developer" },
+      { "name": "readonly" }
+    ]
+  }
+}

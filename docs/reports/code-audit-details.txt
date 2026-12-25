@@ -1,0 +1,5 @@
+Files: 584; declarations: 5199; missing XML documentation: 0
+HEADER PROBLEMS: 0
+MISSING DOCUMENTATION
+DUPLICATED METHOD BODIES (4+ statements)
+tests/Chishiki.BMS.Daly.Tests/DalyBmsMasterTests.cs:472 CreateMockTransport | tests/Chishiki.BMS.Pylontech.Tests/PylontechBmsMasterTests.cs:154 CreateMockTransport

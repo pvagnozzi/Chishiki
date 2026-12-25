@@ -5,7 +5,7 @@ consumed directly by VS 2026 / GitHub Copilot via `.mcp.json`.
 
 | Project | Port | `.mcp.json` key | Status |
 |---|---|---|---|
-| `Chishiki.MCP.Host` | 5010 | `hub` | ✅ Running |
+| `Chishiki.MCP.Host` | 5010 | `chishiki` | ✅ Running |
 
 ## Running locally
 

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: chishiki-keycloak-ingress
+description: Traefik ingress and cert-manager issuer for Chishiki Keycloak.
+type: application
+version: 0.1.0
+appVersion: "26.8.2"
