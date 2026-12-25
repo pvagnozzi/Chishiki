@@ -8,10 +8,9 @@
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
-using Microsoft.Extensions.Logging;
-
 using Chishiki.Data.Abstractions;
 using Chishiki.Data.Models;
+using Microsoft.Extensions.Logging;
 
 namespace Chishiki.Data;
 
@@ -20,7 +19,7 @@ namespace Chishiki.Data;
 /// This abstract class provides the template for factory implementations that create both read-only and mutable repositories.
 /// Implementations must provide type-specific instantiation logic via the abstract methods.
 /// </remarks>
-/// <seealso cref="Chishiki.Data.Abstractions.IRepositoryFactory" />
+/// <seealso cref="IRepositoryFactory" />
 public abstract class RepositoryFactory(IRepositoryMapper repositoryMapper, ILoggerFactory loggerFactory)
     : IRepositoryFactory
 {

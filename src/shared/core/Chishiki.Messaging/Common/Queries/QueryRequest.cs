@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        QueryRequest.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Base record for query requests with generic model support.
@@ -10,7 +10,6 @@
 // -----------------------------------------------------------------------------
 
 using Chishiki.Messaging.Abstractions.Queries;
-using Chishiki.Messaging.Common;
 
 namespace Chishiki.Messaging.Common.Queries;
 

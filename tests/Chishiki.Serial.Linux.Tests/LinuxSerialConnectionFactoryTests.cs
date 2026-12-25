@@ -12,7 +12,6 @@
 using System.Runtime.Versioning;
 using Chishiki.Serial.Abstractions;
 using Chishiki.Serial.Common;
-using Chishiki.Serial.Linux;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;
@@ -88,8 +87,8 @@ public sealed class LinuxSerialConnectionFactoryTests
     public void AddLinuxSerialRegistersFactoryInDI()
     {
         var services = new ServiceCollection();
-        services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
-        services.AddLinuxSerial();
+        _ = services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
+        _ = services.AddLinuxSerial();
 
         using var provider = services.BuildServiceProvider();
         var factory = provider.GetService<ISerialConnectionFactory>();
@@ -103,9 +102,9 @@ public sealed class LinuxSerialConnectionFactoryTests
     public void AddLinuxSerialIsIdempotent()
     {
         var services = new ServiceCollection();
-        services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
-        services.AddLinuxSerial();
-        services.AddLinuxSerial();
+        _ = services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
+        _ = services.AddLinuxSerial();
+        _ = services.AddLinuxSerial();
 
         using var provider = services.BuildServiceProvider();
         var factories = provider.GetServices<ISerialConnectionFactory>().ToList();

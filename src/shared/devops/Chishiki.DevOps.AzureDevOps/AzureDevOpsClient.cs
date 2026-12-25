@@ -136,7 +136,7 @@ public sealed partial class AzureDevOpsClient : DevOpsClientBase
         ArgumentException.ThrowIfNullOrWhiteSpace(continuationParameter);
         var currentQuery = query is null ? new Dictionary<string, string>() : new Dictionary<string, string>(query);
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        string? path = relativePath;
+        var path = relativePath;
         for (var page = 0; path is not null; page++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -164,7 +164,9 @@ public sealed partial class AzureDevOpsClient : DevOpsClientBase
                 currentQuery.Clear();
             }
             else
+            {
                 path = null;
+            }
         }
     }
 }

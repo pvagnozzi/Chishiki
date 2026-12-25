@@ -29,14 +29,14 @@ public static class OllamaLLMServiceCollectionExtensions
     {
         var options = new OllamaOptions();
         configure?.Invoke(options);
-        services.AddSingleton(options);
+        _ = services.AddSingleton(options);
 
         var endpoint = new Uri(options.Endpoint);
         var kernelBuilder = services.AddKernel();
 
 #pragma warning disable SKEXP0070
-        kernelBuilder.AddOllamaChatCompletion(options.ChatModelId, endpoint);
-        kernelBuilder.AddOllamaEmbeddingGenerator(options.EmbeddingModelId, endpoint);
+        _ = kernelBuilder.AddOllamaChatCompletion(options.ChatModelId, endpoint);
+        _ = kernelBuilder.AddOllamaEmbeddingGenerator(options.EmbeddingModelId, endpoint);
 #pragma warning restore SKEXP0070
 
         SemanticKernelServiceRegistration.RegisterCoreServices(services, options.ChatModelId, "ollama");

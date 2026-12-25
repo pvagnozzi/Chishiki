@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        SpecificationHelper.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Helper methods for mapping and converting specification query operators.
@@ -52,7 +52,8 @@ public static class SpecificationHelper
     public static object? GetAndCastType(this IPropertyFilter item)
     {
         var value = item.GetValue();
-        if (value is null) return null;
+        if (value is null)
+            return null;
 
         var isArray = value.Contains(ArraySeparator) || (item.FilterOperator == QueryOperator.In) ||
                       (item.FilterOperator == QueryOperator.NotIn);
@@ -70,19 +71,20 @@ public static class SpecificationHelper
     /// <exception cref="ArgumentOutOfRangeException">Thrown when type is not recognized.</exception>
     private static object? ConvertType(string? value, QueryValueType type, string? itemTypeValue)
     {
-        if (value is null) return null;
-        return type switch
-        {
-            QueryValueType.String => value,
-            QueryValueType.Integer => int.Parse(value, CultureInfo.InvariantCulture),
-            QueryValueType.Double => double.Parse(value, CultureInfo.InvariantCulture),
-            QueryValueType.Decimal => decimal.Parse(value, CultureInfo.InvariantCulture),
-            QueryValueType.DateTimeOffset => DateTimeOffset.Parse(value, CultureInfo.InvariantCulture),
-            QueryValueType.Boolean => bool.Parse(value),
-            QueryValueType.Guid => Guid.Parse(value),
-            QueryValueType.Enum => ConvertEnumType(value, itemTypeValue!),
-            _ => throw new ArgumentOutOfRangeException(nameof(type))
-        };
+        return value is null
+            ? null
+            : type switch
+            {
+                QueryValueType.String => value,
+                QueryValueType.Integer => int.Parse(value, CultureInfo.InvariantCulture),
+                QueryValueType.Double => double.Parse(value, CultureInfo.InvariantCulture),
+                QueryValueType.Decimal => decimal.Parse(value, CultureInfo.InvariantCulture),
+                QueryValueType.DateTimeOffset => DateTimeOffset.Parse(value, CultureInfo.InvariantCulture),
+                QueryValueType.Boolean => bool.Parse(value),
+                QueryValueType.Guid => Guid.Parse(value),
+                QueryValueType.Enum => ConvertEnumType(value, itemTypeValue!),
+                _ => throw new ArgumentOutOfRangeException(nameof(type))
+            };
     }
 
     /// <summary>Converts a string value to an enum type. .</summary>
@@ -97,13 +99,10 @@ public static class SpecificationHelper
 
         // Try to get the type directly
         // If not found, search in all loaded assemblies
-        var enumType = Type.GetType(itemTypeValue) ??
+        var enumType = (Type.GetType(itemTypeValue) ??
                        AppDomain.CurrentDomain.GetAssemblies()
                            .SelectMany(a => a.GetTypes())
-                           .FirstOrDefault(t => t.FullName == itemTypeValue || t.Name == itemTypeValue);
-
-        if (enumType == null)
-            throw new ArgumentException($"Invalid enum type: {itemTypeValue}");
+                           .FirstOrDefault(t => t.FullName == itemTypeValue || t.Name == itemTypeValue)) ?? throw new ArgumentException($"Invalid enum type: {itemTypeValue}");
 
         return Enum.Parse(enumType, value);
     }

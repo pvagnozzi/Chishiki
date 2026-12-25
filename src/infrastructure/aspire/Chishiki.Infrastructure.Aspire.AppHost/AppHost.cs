@@ -290,7 +290,7 @@ if (string.Equals(builder.Configuration["CHISHIKI_SECURITY_PROFILE"], "true", St
 
     if (kubernetes is not null)
     {
-        sonarqube.WithPersistentVolume(kubernetes.AddPersistentVolume("sonarqube-data"))
+        _ = sonarqube.WithPersistentVolume(kubernetes.AddPersistentVolume("sonarqube-data"))
             .WithPersistentVolume(kubernetes.AddPersistentVolume("sonarqube-logs"))
             .WithPersistentVolume(kubernetes.AddPersistentVolume("sonarqube-extensions"));
     }

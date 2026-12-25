@@ -59,10 +59,7 @@ public sealed class TcpModbusSlaveNetwork : Disposable
     /// <param name="dataStore">
     /// Optional data store. A default store is created automatically when <c>null</c>.
     /// </param>
-    public void AddSlave(byte unitId, IModbusSlaveDataStore? dataStore = null)
-    {
-        _stores[unitId] = dataStore ?? new ModbusSlaveDataStore();
-    }
+    public void AddSlave(byte unitId, IModbusSlaveDataStore? dataStore = null) => _stores[unitId] = dataStore ?? new ModbusSlaveDataStore();
 
     /// <summary>
     /// Starts listening for TCP connections and processes incoming Modbus requests
@@ -100,10 +97,7 @@ public sealed class TcpModbusSlaveNetwork : Disposable
     #region Dispose
 
     /// <inheritdoc/>
-    protected override void DisposeManaged()
-    {
-        _listener?.Stop();
-    }
+    protected override void DisposeManaged() => _listener?.Stop();
 
     #endregion
 

@@ -85,7 +85,7 @@ public sealed class VideoSourceMonitorManagerTests
         var manager = new VideoMonitorManager(NullLogger<VideoMonitorManager>.Instance);
         var failingMonitor = CreateMonitor("camera-4");
         var healthyMonitor = CreateMonitor("camera-5");
-        failingMonitor.StartAsync(Arg.Any<CancellationToken>()).Returns<Task>(_ => throw new InvalidOperationException("boom"));
+        _ = failingMonitor.StartAsync(Arg.Any<CancellationToken>()).Returns(_ => throw new InvalidOperationException("boom"));
 
         manager.Register(failingMonitor);
         manager.Register(healthyMonitor);
@@ -109,12 +109,12 @@ public sealed class VideoSourceMonitorManagerTests
             })
             .Build();
         var factory = Substitute.For<IVideoMonitorFactory>();
-        factory.Create(Arg.Any<ManagedVideoSourceOptions>()).Returns(configuredMonitor);
+        _ = factory.Create(Arg.Any<ManagedVideoSourceOptions>()).Returns(configuredMonitor);
 
         var manager = new VideoMonitorManager(configuration, factory, NullLogger<VideoMonitorManager>.Instance);
 
         Assert.That(manager.CameraIds, Is.EqualTo(ExpectedCamera6Ids));
-        factory.Received(1).Create(Arg.Is<ManagedVideoSourceOptions>(options =>
+        _ = factory.Received(1).Create(Arg.Is<ManagedVideoSourceOptions>(options =>
             options != null
             && options.VideoSourceId == "camera-6"
             && options.SourceType == "Camera"
@@ -130,15 +130,15 @@ public sealed class VideoSourceMonitorManagerTests
     private static IVideoMonitor CreateMonitor(string videoSourceId, bool isRunning = false)
     {
         var source = Substitute.For<IVideoSource>();
-        source.VideoSourceId.Returns(videoSourceId);
+        _ = source.VideoSourceId.Returns(videoSourceId);
 
         var monitor = Substitute.For<IVideoMonitor>();
-        monitor.VideoSources.Returns([source]);
-        monitor.IsRunning.Returns(isRunning);
-        monitor.StopAsync().Returns(Task.CompletedTask);
-        monitor.StartAsync(Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
+        _ = monitor.VideoSources.Returns([source]);
+        _ = monitor.IsRunning.Returns(isRunning);
+        _ = monitor.StopAsync().Returns(Task.CompletedTask);
+        _ = monitor.StartAsync(Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
 #pragma warning disable CA2012 // NSubstitute setup — ValueTask is consumed by the Returns extension method
-        monitor.DisposeAsync().Returns(ValueTask.CompletedTask);
+        _ = monitor.DisposeAsync().Returns(ValueTask.CompletedTask);
 #pragma warning restore CA2012
 
         return monitor;

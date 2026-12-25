@@ -9,7 +9,6 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
-using Chishiki.Modbus.Protocol;
 using NUnit.Framework;
 
 namespace Chishiki.Modbus.Protocol.Tests;
@@ -38,7 +37,7 @@ public sealed class Crc16Tests
     public void ComputeEmptyDataReturnsInitialValue()
     {
         // CRC-16/ARC of empty data = 0xFFFF
-        var crc = Crc16.Compute(ReadOnlySpan<byte>.Empty);
+        var crc = Crc16.Compute([]);
 
         Assert.That(crc, Is.EqualTo((ushort)0xFFFF));
     }

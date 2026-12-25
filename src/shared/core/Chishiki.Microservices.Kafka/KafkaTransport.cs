@@ -77,7 +77,7 @@ public sealed class KafkaPublisher(KafkaOptions options) : Disposable
     /// <returns>A task representing acknowledged delivery.</returns>
     public async Task PublishAsync(string key, string value, CancellationToken cancellationToken)
     {
-        await _producer.ProduceAsync(options.Topic, new Message<string, string> { Key = key, Value = value },
+        _ = await _producer.ProduceAsync(options.Topic, new Message<string, string> { Key = key, Value = value },
             cancellationToken).ConfigureAwait(false);
     }
 

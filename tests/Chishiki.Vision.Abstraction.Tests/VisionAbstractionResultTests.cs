@@ -8,7 +8,6 @@
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
-using Chishiki.Vision.Abstraction;
 using Chishiki.Vision.Abstraction.Detectors;
 using Chishiki.Vision.Abstraction.Models;
 using Chishiki.Vision.Abstraction.Recognizers;

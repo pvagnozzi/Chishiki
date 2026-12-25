@@ -12,7 +12,6 @@
 using System.Reflection;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using NUnit.Framework;
 
 namespace Chishiki.MCP.Host.Tests;
@@ -98,7 +97,7 @@ public sealed class ChishikiSystemToolsTests
     {
         try
         {
-            var task = (Task<string>)method.Invoke(instance, new object?[] { cancellationToken })!;
+            var task = (Task<string>)method.Invoke(instance, [cancellationToken])!;
             return await task;
         }
         catch (TargetInvocationException ex) when (ex.InnerException is OperationCanceledException operationCanceledException)

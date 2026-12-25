@@ -36,13 +36,13 @@ public static class ServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
-        services.AddOptions<IngestionOptions>().Bind(configuration.GetSection("Ingestion"))
+        _ = services.AddOptions<IngestionOptions>().Bind(configuration.GetSection("Ingestion"))
             .Validate(settings => settings.ChunkSize > 0 && settings.ChunkOverlap >= 0
                 && settings.ChunkOverlap < settings.ChunkSize, "Chunk overlap must be smaller than a positive chunk size.")
             .ValidateOnStart();
-        services.AddSingleton<DocumentIngestionProcessor>();
-        services.AddSingleton<ChunkingService>();
-        services.AddHostedService<IngestionWorker>();
+        _ = services.AddSingleton<DocumentIngestionProcessor>();
+        _ = services.AddSingleton<ChunkingService>();
+        _ = services.AddHostedService<IngestionWorker>();
         return services;
     }
 
@@ -54,9 +54,9 @@ public static class ServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
-        services.AddMinioObjectStore(configuration.GetSection("ObjectStorage"));
-        services.AddSingleton<TextDocumentExtractor>();
-        services.AddSingleton<IIngestionDocumentStore, ObjectIngestionDocumentStore>();
+        _ = services.AddMinioObjectStore(configuration.GetSection("ObjectStorage"));
+        _ = services.AddSingleton<TextDocumentExtractor>();
+        _ = services.AddSingleton<IIngestionDocumentStore, ObjectIngestionDocumentStore>();
         return services.AddChishikiIngestion(configuration);
     }
 }

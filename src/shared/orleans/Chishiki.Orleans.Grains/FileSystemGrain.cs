@@ -60,7 +60,7 @@ public sealed partial class FileSystemGrain(
     /// <param name="cancellationToken">Token to observe for cancellation.</param>
     public async Task WriteFileAsync(string path, string content, CancellationToken cancellationToken = default)
     {
-        ObjectStoreIdentity.ValidateKey(path);
+        _ = ObjectStoreIdentity.ValidateKey(path);
         ArgumentNullException.ThrowIfNull(content);
         var grainKey = this.GetPrimaryKeyString();
         var bytes = Encoding.UTF8.GetBytes(content);
@@ -87,7 +87,7 @@ public sealed partial class FileSystemGrain(
     /// <exception cref="FileNotFoundException">When no file exists at <paramref name="path"/>.</exception>
     public async Task<string> ReadFileAsync(string path, CancellationToken cancellationToken = default)
     {
-        ObjectStoreIdentity.ValidateKey(path);
+        _ = ObjectStoreIdentity.ValidateKey(path);
         cancellationToken.ThrowIfCancellationRequested();
         if (!state.State.Files.TryGetValue(path, out var entry))
             throw new FileNotFoundException($"File not found in agent virtual FS: '{path}'", path);
@@ -105,7 +105,7 @@ public sealed partial class FileSystemGrain(
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!string.IsNullOrEmpty(prefix))
-            ObjectStoreIdentity.ValidateKey(prefix.TrimEnd('/'));
+            _ = ObjectStoreIdentity.ValidateKey(prefix.TrimEnd('/'));
         IReadOnlyList<FileEntry> result = state.State.Files.Values
             .Where(f => string.IsNullOrEmpty(prefix) || f.Path.StartsWith(prefix, StringComparison.Ordinal))
             .ToList()
@@ -118,13 +118,13 @@ public sealed partial class FileSystemGrain(
     /// <param name="cancellationToken">Token to observe for cancellation.</param>
     public async Task DeleteFileAsync(string path, CancellationToken cancellationToken = default)
     {
-        ObjectStoreIdentity.ValidateKey(path);
+        _ = ObjectStoreIdentity.ValidateKey(path);
         cancellationToken.ThrowIfCancellationRequested();
         if (!state.State.Files.TryGetValue(path, out var entry))
             return;
         await objectStore.DeleteAsync(ObjectStoreIdentity.Scope("agent-session", this.GetPrimaryKeyString()),
             entry.ObjectKey, cancellationToken);
-        state.State.Files.Remove(path);
+        _ = state.State.Files.Remove(path);
         await state.WriteStateAsync(cancellationToken);
         LogFileDeleted(path);
     }
@@ -135,7 +135,7 @@ public sealed partial class FileSystemGrain(
     /// <returns><c>true</c> when the file exists; otherwise <c>false</c>.</returns>
     public Task<bool> ExistsAsync(string path, CancellationToken cancellationToken = default)
     {
-        ObjectStoreIdentity.ValidateKey(path);
+        _ = ObjectStoreIdentity.ValidateKey(path);
         cancellationToken.ThrowIfCancellationRequested();
         return Task.FromResult(state.State.Files.ContainsKey(path));
     }

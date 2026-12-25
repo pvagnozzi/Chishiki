@@ -40,16 +40,16 @@ public sealed class AgentOrchestratorTests
             "stop",
             null,
             10);
-        router.ResolveAsync("default", Arg.Any<CancellationToken>())
+        _ = router.ResolveAsync("default", Arg.Any<CancellationToken>())
             .Returns((provider, "llama3.2"));
-        provider.CompleteAsync(Arg.Any<CompletionRequest>(), Arg.Any<CancellationToken>())
+        _ = provider.CompleteAsync(Arg.Any<CompletionRequest>(), Arg.Any<CancellationToken>())
             .Returns(expectedResponse);
         var orchestrator = new AgentOrchestrator(router, [provider], []);
 
         var response = await orchestrator.CompleteAsync(request);
 
         Assert.That(response, Is.SameAs(expectedResponse));
-        await provider.Received(1).CompleteAsync(
+        _ = await provider.Received(1).CompleteAsync(
             Arg.Is<CompletionRequest>(completion => completion.Model == "llama3.2"),
             Arg.Any<CancellationToken>());
     }

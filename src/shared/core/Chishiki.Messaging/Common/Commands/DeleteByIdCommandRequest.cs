@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        DeleteByIdCommandRequest.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Abstract delete by ID command request implementation.
@@ -9,7 +9,6 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
-using Chishiki.Data.Abstractions;
 using Chishiki.Data.Models;
 using Chishiki.Messaging.Abstractions.Commands;
 

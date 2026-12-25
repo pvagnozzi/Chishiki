@@ -34,8 +34,8 @@ public static class ServiceExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
 
-        services.AddModbusCommon();
-        services.Replace(ServiceDescriptor.Singleton<IModbusFactory, TcpModbusFactory>());
+        _ = services.AddModbusCommon();
+        _ = services.Replace(ServiceDescriptor.Singleton<IModbusFactory, TcpModbusFactory>());
 
         if (options is not null)
         {

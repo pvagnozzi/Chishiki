@@ -10,8 +10,6 @@
 // -----------------------------------------------------------------------------
 
 using Chishiki.BMS.Abstractions;
-using Chishiki.BMS.Common;
-using Chishiki.BMS.Pylontech;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
@@ -109,8 +107,8 @@ public sealed class PylontechBmsMasterTests
     public void AddBmsPylontechRegistersPylontechFactory()
     {
         var services = new ServiceCollection();
-        services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
-        services.AddBmsPylontech();
+        _ = services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
+        _ = services.AddBmsPylontech();
 
         using var provider = services.BuildServiceProvider();
         var factory = provider.GetRequiredService<IBmsFactory>();
@@ -123,9 +121,9 @@ public sealed class PylontechBmsMasterTests
     public void AddBmsPylontechIsIdempotent()
     {
         var services = new ServiceCollection();
-        services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
-        services.AddBmsPylontech();
-        services.AddBmsPylontech();
+        _ = services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
+        _ = services.AddBmsPylontech();
+        _ = services.AddBmsPylontech();
 
         using var provider = services.BuildServiceProvider();
         var factories = provider.GetServices<IBmsFactory>().ToList();
@@ -136,7 +134,7 @@ public sealed class PylontechBmsMasterTests
     /// <summary>Verifies the expected behavior for the “Set Mosfet State Is Noop For Pylontech” scenario.</summary>
     /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
-    public async Task SetMosfetStateIsNoopForPylontech()
+    public Task SetMosfetStateIsNoopForPylontech()
     {
         var transport = CreateMockTransport(BmsProtocol.Pylontech, true);
         using var master = new PylontechBmsMaster(transport);
@@ -145,6 +143,7 @@ public sealed class PylontechBmsMasterTests
         Assert.That(
             async () => await master.SetMosfetStateAsync(BmsMosfetState.BothOn),
             Throws.Nothing);
+        return Task.CompletedTask;
     }
 
     /// <summary>Performs the create mock transport operation using the supplied arguments.</summary>
@@ -154,8 +153,8 @@ public sealed class PylontechBmsMasterTests
     private static IBmsTransport CreateMockTransport(BmsProtocol protocol, bool isConnected)
     {
         var mock = Substitute.For<IBmsTransport>();
-        mock.Protocol.Returns(protocol);
-        mock.IsConnected.Returns(isConnected);
+        _ = mock.Protocol.Returns(protocol);
+        _ = mock.IsConnected.Returns(isConnected);
         return mock;
     }
 }

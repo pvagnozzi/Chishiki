@@ -44,7 +44,7 @@ public abstract partial class OnnxObjectDetector : OpenCVDetector, IObjectDetect
     {
         if (!File.Exists(options.ModelPath))
         {
-            LogModelFileMissing(Logger!, options.ModelPath);
+            LogModelFileMissing(Logger, options.ModelPath);
             throw new FileNotFoundException($"ONNX model file not found: {options.ModelPath}");
         }
 
@@ -60,7 +60,7 @@ public abstract partial class OnnxObjectDetector : OpenCVDetector, IObjectDetect
         }
 
         Session = new InferenceSession(options.ModelPath, sessionOptions);
-        LogSessionCreated(Logger!, options.ModelPath, options.UseGpu);
+        LogSessionCreated(Logger, options.ModelPath, options.UseGpu);
     }
 
     /// <inheritdoc/>

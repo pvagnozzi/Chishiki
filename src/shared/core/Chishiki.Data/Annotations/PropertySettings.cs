@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        PropertySettings.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Record representing resolved property metadata including display, sort, and filter settings.
@@ -8,8 +8,8 @@
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
-using Chishiki.Data.Query;
 using System.Reflection;
+using Chishiki.Data.Query;
 
 namespace Chishiki.Data.Annotations;
 

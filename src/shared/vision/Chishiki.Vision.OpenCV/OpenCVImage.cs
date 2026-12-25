@@ -67,7 +67,7 @@ public static class OpenCVImageExtensions
     public static IImage ToIImage(this Mat openCvImage) => new OpenCVImage(openCvImage);
 
     /// <summary>
-    /// Extension method to convert a <see cref="Chishiki.Vision.Abstraction.Models.Rect"/> to an OpenCV <see cref="Rect"/>.
+    /// Extension method to convert a <see cref="Models.Rect"/> to an OpenCV <see cref="Rect"/>.
     /// This is used to convert bounding boxes from the vision pipeline into a format compatible with OpenCV functions.
     /// </summary>
     /// <param name="rect">The vision bounding rectangle to expand.</param>

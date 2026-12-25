@@ -29,7 +29,7 @@ public sealed class VideoSourceMonitorTests
         var source = new SequenceVideoSource("camera-1", [new TestImage(), new TestImage(isEmpty: true)]);
         var detector = Substitute.For<IMotionDetector>();
         _ = detector.DetectAsync(Arg.Any<IImage>(), Arg.Any<CancellationToken>())
-            .Returns(callInfo => Task.FromResult(new DetectionResult((IImage)callInfo[0]!, detections: [new Detection(new Rect(1, 1, 4, 4))])));
+            .Returns(callInfo => Task.FromResult(new DetectionResult((IImage)callInfo[0], detections: [new Detection(new Rect(1, 1, 4, 4))])));
 
         await using var monitor = new TestVideoSourceMonitor(source, detector, new VideoMonitorOptions
         {
@@ -80,7 +80,7 @@ public sealed class VideoSourceMonitorTests
         var source = new SequenceVideoSource("camera-3", [new TestImage(), new TestImage(isEmpty: true)]);
         var detector = Substitute.For<IMotionDetector>();
         _ = detector.DetectAsync(Arg.Any<IImage>(), Arg.Any<CancellationToken>())
-            .Returns(callInfo => Task.FromResult(new DetectionResult((IImage)callInfo[0]!)));
+            .Returns(callInfo => Task.FromResult(new DetectionResult((IImage)callInfo[0])));
 
         await using var monitor = new TestVideoSourceMonitor(source, detector, new VideoMonitorOptions
         {
@@ -97,7 +97,7 @@ public sealed class VideoSourceMonitorTests
         await monitor.StopAsync();
 
         Assert.That(eventRaised, Is.False);
-        await detector.Received(1).DetectAsync(Arg.Any<IImage>(), Arg.Any<CancellationToken>());
+        _ = await detector.Received(1).DetectAsync(Arg.Any<IImage>(), Arg.Any<CancellationToken>());
     }
 
     /// <summary>Verifies the expected behavior for the Dispose Async Disposes Owned Source And Detector scenario.</summary>

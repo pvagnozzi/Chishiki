@@ -12,7 +12,6 @@
 using System.IO.Ports;
 using System.Reflection;
 using Chishiki.Serial.Abstractions;
-using Chishiki.Serial.Common;
 using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;
 
@@ -175,7 +174,7 @@ public sealed class SerialPortConnectionTests
         var ctor = GetStubConstructor();
 
         Assert.That(
-            () => ctor.Invoke([null!, options, logger]),
+            () => ctor.Invoke([null, options, logger]),
             Throws.TypeOf<TargetInvocationException>()
                   .With.InnerException.TypeOf<ArgumentNullException>());
     }
@@ -188,7 +187,7 @@ public sealed class SerialPortConnectionTests
         var ctor = GetStubConstructor();
 
         Assert.That(
-            () => ctor.Invoke(["COM42", null!, logger]),
+            () => ctor.Invoke(["COM42", null, logger]),
             Throws.TypeOf<TargetInvocationException>()
                   .With.InnerException.TypeOf<ArgumentNullException>());
     }
@@ -201,7 +200,7 @@ public sealed class SerialPortConnectionTests
         var ctor = GetStubConstructor();
 
         Assert.That(
-            () => ctor.Invoke(["COM42", options, null!]),
+            () => ctor.Invoke(["COM42", options, null]),
             Throws.TypeOf<TargetInvocationException>()
                   .With.InnerException.TypeOf<ArgumentNullException>());
     }

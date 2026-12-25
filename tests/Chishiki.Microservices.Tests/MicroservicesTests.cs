@@ -10,7 +10,6 @@
 // -----------------------------------------------------------------------------
 
 using System.Net;
-using Chishiki.Microservices;
 using Chishiki.Security.Vulnerability.Microservices;
 using MassTransit;
 using MassTransit.Testing;

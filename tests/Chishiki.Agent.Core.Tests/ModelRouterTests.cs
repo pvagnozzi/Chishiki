@@ -35,10 +35,10 @@ public sealed class ModelRouterTests
                 ["default"] = new("local", "llama3.2"),
             });
 
-        var result = await router.ResolveAsync("DEFAULT");
+        var (Provider, Model) = await router.ResolveAsync("DEFAULT");
 
-        Assert.That(result.Provider, Is.SameAs(provider));
-        Assert.That(result.Model, Is.EqualTo("llama3.2"));
+        Assert.That(Provider, Is.SameAs(provider));
+        Assert.That(Model, Is.EqualTo("llama3.2"));
     }
 
     /// <summary>Ensures an unavailable route follows its configured fallback alias.</summary>
@@ -56,10 +56,10 @@ public sealed class ModelRouterTests
                 ["fallback-model"] = new("fallback", "small-model"),
             });
 
-        var result = await router.ResolveAsync("primary-model");
+        var (Provider, Model) = await router.ResolveAsync("primary-model");
 
-        Assert.That(result.Provider, Is.SameAs(fallback));
-        Assert.That(result.Model, Is.EqualTo("small-model"));
+        Assert.That(Provider, Is.SameAs(fallback));
+        Assert.That(Model, Is.EqualTo("small-model"));
     }
 
     /// <summary>Ensures a fallback cycle fails with a model-not-found error instead of looping.</summary>
@@ -76,7 +76,7 @@ public sealed class ModelRouterTests
                 ["second"] = new("offline", "model-b", Fallback: "first"),
             });
 
-        await Assert.ThrowsAsync<ModelNotFoundException>(() => router.ResolveAsync("first"));
+        _ = await Assert.ThrowsAsync<ModelNotFoundException>(() => router.ResolveAsync("first"));
     }
 
     /// <summary>Ensures aliases without a configured route fail explicitly.</summary>
@@ -88,7 +88,7 @@ public sealed class ModelRouterTests
             [CreateProvider("local", isAvailable: true)],
             new Dictionary<string, RouteConfig>());
 
-        await Assert.ThrowsAsync<ModelNotFoundException>(() => router.ResolveAsync("unknown"));
+        _ = await Assert.ThrowsAsync<ModelNotFoundException>(() => router.ResolveAsync("unknown"));
     }
 
     /// <summary>Creates a substitute provider with the requested identifier and availability state.</summary>
@@ -98,8 +98,8 @@ public sealed class ModelRouterTests
     private static IProvider CreateProvider(string providerId, bool isAvailable)
     {
         var provider = Substitute.For<IProvider>();
-        provider.Id.Returns(providerId);
-        provider.IsAvailable.Returns(isAvailable);
+        _ = provider.Id.Returns(providerId);
+        _ = provider.IsAvailable.Returns(isAvailable);
         return provider;
     }
 }

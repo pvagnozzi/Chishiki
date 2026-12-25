@@ -26,11 +26,11 @@ internal static class SemanticKernelServiceRegistration
     /// <param name="providerName">The stable provider identifier.</param>
     internal static void RegisterCoreServices(IServiceCollection services, string defaultModelId, string providerName)
     {
-        services.AddTransient<SKChatClient>();
-        services.AddTransient<SKEmbeddingClient>();
-        services.AddTransient<SKRagClient>();
+        _ = services.AddTransient<SKChatClient>();
+        _ = services.AddTransient<SKEmbeddingClient>();
+        _ = services.AddTransient<SKRagClient>();
 
-        services.AddTransient<SKLLMClient>(sp => new SKLLMClient(
+        _ = services.AddTransient(sp => new SKLLMClient(
             sp.GetRequiredService<SKChatClient>(),
             sp.GetRequiredService<SKEmbeddingClient>(),
             () => sp.GetRequiredService<SKRagClient>(),
@@ -38,10 +38,10 @@ internal static class SemanticKernelServiceRegistration
             providerName,
             sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<SKLLMClient>>()));
 
-        services.AddTransient<ILLMClient>(sp => sp.GetRequiredService<SKLLMClient>());
+        _ = services.AddTransient<ILLMClient>(sp => sp.GetRequiredService<SKLLMClient>());
         // Keep narrow interfaces independent: RAG may use chat without recursively resolving the facade.
-        services.AddTransient<ILLMChatClient>(sp => sp.GetRequiredService<SKChatClient>());
-        services.AddTransient<ILLMEmbeddingClient>(sp => sp.GetRequiredService<SKEmbeddingClient>());
-        services.AddTransient<ILLMRagClient>(sp => sp.GetRequiredService<SKRagClient>());
+        _ = services.AddTransient<ILLMChatClient>(sp => sp.GetRequiredService<SKChatClient>());
+        _ = services.AddTransient<ILLMEmbeddingClient>(sp => sp.GetRequiredService<SKEmbeddingClient>());
+        _ = services.AddTransient<ILLMRagClient>(sp => sp.GetRequiredService<SKRagClient>());
     }
 }

@@ -84,7 +84,7 @@ public static class Crc16
 
         for (var i = 0; i < 256; i++)
         {
-            ushort value = (ushort)i;
+            var value = (ushort)i;
 
             for (var j = 0; j < 8; j++)
             {

@@ -21,7 +21,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Minio;
 using Minio.DataModel.Args;
 using NUnit.Framework;
@@ -47,9 +46,9 @@ public sealed class IngestionInfrastructureTests
         var bytes = Encoding.UTF8.GetBytes("actual stored content");
         await store.WriteAsync("scope-a", "documents/test.txt", bytes, "text/plain");
         Assert.That(await store.ReadAsync("scope-a", "documents/test.txt", 1024), Is.EqualTo(bytes));
-        await Assert.ThrowsAsync<FileNotFoundException>(() => store.ReadAsync("scope-b", "documents/test.txt", 1024));
-        await Assert.ThrowsAsync<InvalidDataException>(() => store.ReadAsync("scope-a", "documents/test.txt", 2));
-        await Assert.ThrowsAsync<OperationCanceledException>(() => store.ReadAsync("scope-a", "documents/test.txt", 1024, new(true)));
+        _ = await Assert.ThrowsAsync<FileNotFoundException>(() => store.ReadAsync("scope-b", "documents/test.txt", 1024));
+        _ = await Assert.ThrowsAsync<InvalidDataException>(() => store.ReadAsync("scope-a", "documents/test.txt", 2));
+        _ = await Assert.ThrowsAsync<OperationCanceledException>(() => store.ReadAsync("scope-a", "documents/test.txt", 1024, new(true)));
         var signed = await store.GetDownloadUrlAsync("scope-a", "documents/test.txt", TimeSpan.FromMinutes(1));
         using var http = new HttpClient();
         Assert.That(await http.GetByteArrayAsync(signed), Is.EqualTo(bytes));
@@ -57,7 +56,7 @@ public sealed class IngestionInfrastructureTests
         Assert.That(Encoding.UTF8.GetString(await store.ReadAsync("scope-a", "documents/test.txt", 1024)), Is.EqualTo("replacement"));
         await store.DeleteAsync("scope-a", "documents/test.txt");
         await store.DeleteAsync("scope-a", "documents/test.txt");
-        await Assert.ThrowsAsync<FileNotFoundException>(() => store.ReadAsync("scope-a", "documents/test.txt", 1024));
+        _ = await Assert.ThrowsAsync<FileNotFoundException>(() => store.ReadAsync("scope-a", "documents/test.txt", 1024));
     }
 
     /// <summary>Verifies real Kafka delivery, text/HTML/PDF extraction, durable chunks, retries and malformed-message DLQ.</summary>
@@ -76,7 +75,7 @@ public sealed class IngestionInfrastructureTests
         var bucket = prefix;
         await client.MakeBucketAsync(new MakeBucketArgs().WithBucket(bucket));
         var builder = Host.CreateApplicationBuilder();
-        builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+        _ = builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["ObjectStorage:Endpoint"] = Required("CHISHIKI_TEST_S3"),
             ["ObjectStorage:AccessKey"] = Required("CHISHIKI_TEST_S3_ACCESS"),
@@ -91,7 +90,7 @@ public sealed class IngestionInfrastructureTests
             ["Ingestion:ChunkSize"] = "3",
             ["Ingestion:ChunkOverlap"] = "1"
         });
-        builder.Services.AddMinioChishikiIngestion(builder.Configuration);
+        _ = builder.Services.AddMinioChishikiIngestion(builder.Configuration);
         using var host = builder.Build();
         var store = host.Services.GetRequiredService<IObjectStore>();
         var formats = new[] { "text/plain", "text/html", "application/pdf" };
@@ -114,15 +113,15 @@ public sealed class IngestionInfrastructureTests
             AutoOffsetReset = AutoOffsetReset.Earliest,
             SessionTimeoutMs = 6000
         }).Build();
-        consumer.Subscribe(new[] { completedTopic, dlq });
+        consumer.Subscribe([completedTopic, dlq]);
         using var producer = new ProducerBuilder<Null, string>(new ProducerConfig { BootstrapServers = kafka }).Build();
         await host.StartAsync();
         try
         {
             foreach (var document in events.Append(events[0]))
-                await producer.ProduceAsync(raw, new Message<Null, string> { Value = JsonSerializer.Serialize(document) });
+                _ = await producer.ProduceAsync(raw, new Message<Null, string> { Value = JsonSerializer.Serialize(document) });
             const string malformed = "{ malformed original payload";
-            await producer.ProduceAsync(raw, new Message<Null, string> { Value = malformed });
+            _ = await producer.ProduceAsync(raw, new Message<Null, string> { Value = malformed });
             var completions = new List<IngestionCompletedEvent>();
             string? deadLetter = null;
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(60));

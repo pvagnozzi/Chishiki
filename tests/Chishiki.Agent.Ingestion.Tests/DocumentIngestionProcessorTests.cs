@@ -12,7 +12,6 @@
 using Chishiki.Agent.Ingestion.Models;
 using Chishiki.Agent.Ingestion.Options;
 using Chishiki.Agent.Ingestion.Services;
-using Microsoft.Extensions.Options;
 using NUnit.Framework;
 
 namespace Chishiki.Agent.Ingestion.Tests;
@@ -33,7 +32,7 @@ public sealed class DocumentIngestionProcessorTests
         Assert.That(store.Chunks[0].Text, Is.EqualTo("actual source text"));
         Assert.That(completed.ChunkCount, Is.EqualTo(store.Chunks.Count));
         var ids = store.Chunks.Select(chunk => chunk.ChunkId).ToArray();
-        await processor.ProcessAsync(document);
+        _ = await processor.ProcessAsync(document);
         Assert.That(store.Chunks.Select(chunk => chunk.ChunkId), Is.EqualTo(ids));
         Assert.That(store.Chunks.All(chunk => chunk.TenantId == document.TenantId), Is.True);
     }
@@ -44,7 +43,7 @@ public sealed class DocumentIngestionProcessorTests
     public async Task PersistenceFailureIsPropagated()
     {
         var store = new MemoryDocumentStore { FailStorage = true };
-        await Assert.ThrowsAsync<IOException>(() => Create(store).ProcessAsync(Document()));
+        _ = await Assert.ThrowsAsync<IOException>(() => Create(store).ProcessAsync(Document()));
     }
 
     /// <summary>Rejects failed or empty extraction instead of fabricating document text.</summary>
@@ -53,7 +52,7 @@ public sealed class DocumentIngestionProcessorTests
     public async Task EmptyExtractionIsRejected()
     {
         var store = new MemoryDocumentStore { Text = " " };
-        await Assert.ThrowsAsync<InvalidDataException>(() => Create(store).ProcessAsync(Document()));
+        _ = await Assert.ThrowsAsync<InvalidDataException>(() => Create(store).ProcessAsync(Document()));
         Assert.That(store.Chunks, Is.Empty);
     }
 
@@ -65,7 +64,7 @@ public sealed class DocumentIngestionProcessorTests
         var store = new MemoryDocumentStore();
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        await Assert.ThrowsAsync<OperationCanceledException>(() => Create(store).ProcessAsync(Document(), cancellation.Token));
+        _ = await Assert.ThrowsAsync<OperationCanceledException>(() => Create(store).ProcessAsync(Document(), cancellation.Token));
         Assert.That(store.Chunks, Is.Empty);
     }
 

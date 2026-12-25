@@ -62,12 +62,7 @@ internal sealed class SequenceVideoSource(string videoSourceId, IEnumerable<IIma
         cancellationToken.ThrowIfCancellationRequested();
         GetImageCallCount++;
 
-        if (_frames.Count == 0)
-        {
-            return Task.FromResult<IImage>(new TestImage(isEmpty: true));
-        }
-
-        return Task.FromResult(_frames.Dequeue());
+        return _frames.Count == 0 ? Task.FromResult<IImage>(new TestImage(isEmpty: true)) : Task.FromResult(_frames.Dequeue());
     }
 
     /// <inheritdoc/>

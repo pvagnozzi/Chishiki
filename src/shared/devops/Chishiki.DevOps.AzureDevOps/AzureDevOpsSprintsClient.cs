@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Manages iteration definitions, team sprint assignments, capacity, backlog and boards.
 // Created:     2026-12-13
-// Modified:    2026-12-13
+// Modified:    2026-12-25
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -338,10 +338,6 @@ public sealed class AzureDevOpsSprintsClient(AzureDevOpsClient client)
     public Task<DevOpsResponse<JsonElement>> CreateChildAsync(string project, string path, object request, IReadOnlyDictionary<string, string>? query = null, CancellationToken cancellationToken = default) =>
         client.SendAsync<JsonElement>(HttpMethod.Post, $"{S(project)}/_apis/wit/classificationnodes/iterations/{C(path)}", request, query, cancellationToken: cancellationToken);
 
-    /// <summary>Validates a positive numeric resource identifier.</summary>
-    /// <param name="id">The identifier.</param>
-    /// <returns>Invariant identifier text.</returns>
-    private static string Id(int id) => id > 0 ? id.ToString(System.Globalization.CultureInfo.InvariantCulture) : throw new ArgumentOutOfRangeException(nameof(id));
     /// <summary>Escapes a required resource segment.</summary>
     /// <param name="value">The identifier.</param>
     /// <returns>The escaped segment.</returns>

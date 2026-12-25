@@ -123,7 +123,10 @@ public sealed partial class SKRagClient(
                 var document = ToDocument(hit.Record);
                 if (options.Filters is not null && options.Filters.Any(filter => document.Metadata is null ||
                     !document.Metadata.TryGetValue(filter.Key, out var value) || value != filter.Value))
+                {
                     continue;
+                }
+
                 results.Add(new(document, Math.Clamp(score, 0, 1)));
                 if (results.Count == options.TopK)
                     break;

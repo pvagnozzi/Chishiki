@@ -26,8 +26,8 @@ public static class ServiceExtensions
     public static IServiceCollection AddBmsPylontech(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
-        services.AddBmsCommon();
-        services.Replace(ServiceDescriptor.Singleton<IBmsFactory, PylontechBmsFactory>());
+        _ = services.AddBmsCommon();
+        _ = services.Replace(ServiceDescriptor.Singleton<IBmsFactory, PylontechBmsFactory>());
         return services;
     }
 }

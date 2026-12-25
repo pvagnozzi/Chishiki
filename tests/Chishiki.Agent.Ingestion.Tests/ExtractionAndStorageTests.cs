@@ -85,16 +85,16 @@ public sealed class ExtractionAndStorageTests
     public async Task ManifestArchivesAndIndexesStableDocumentIdentity()
     {
         var store = Substitute.For<IObjectStore>();
-        store.ReadAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+        _ = store.ReadAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromException<byte[]>(new FileNotFoundException()));
         var rag = Substitute.For<ILLMRagClient>();
         var source = Substitute.For<IDocumentationSourceDriver>();
-        source.Vendor.Returns(DocumentationVendor.Nxp);
+        _ = source.Vendor.Returns(DocumentationVendor.Nxp);
         var request = new DocumentationRequest(new("https://mcuxpresso.nxp.com/reference.html"), "GPIO reference", "1.0");
         var content = Encoding.UTF8.GetBytes("<p>Configure GPIO pins</p>");
-        source.ReadAsync(request, Arg.Any<CancellationToken>()).Returns(_ => new IngestedDocument(source.Vendor, request, "text/html", content, "hash", null));
+        _ = source.ReadAsync(request, Arg.Any<CancellationToken>()).Returns(_ => new IngestedDocument(source.Vendor, request, "text/html", content, "hash", null));
         var service = new DocumentationIngestionService(store, new(), rag, NullLogger<DocumentationIngestionService>.Instance);
-        Assert.That(await service.IngestAsync(source, "tenant-corpus", new[] { request }), Is.EqualTo(1));
+        Assert.That(await service.IngestAsync(source, "tenant-corpus", [request]), Is.EqualTo(1));
         var identity = DocumentationIngestionService.DocumentId(source.Vendor, request);
         await rag.Received(1).IngestBatchAsync("tenant-corpus", Arg.Is<IReadOnlyList<LLMRagDocument>>(documents =>
             documents.Single().Id == identity + "-0" && documents.Single().Text == "Configure GPIO pins" &&
@@ -108,15 +108,15 @@ public sealed class ExtractionAndStorageTests
     public async Task ShorterManifestReplayDeletesStaleChunks()
     {
         var store = Substitute.For<IObjectStore>();
-        store.ReadAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int>(), Arg.Any<CancellationToken>()).Returns(Encoding.UTF8.GetBytes("3"));
+        _ = store.ReadAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<int>(), Arg.Any<CancellationToken>()).Returns(Encoding.UTF8.GetBytes("3"));
         var rag = Substitute.For<ILLMRagClient>();
         var source = Substitute.For<IDocumentationSourceDriver>();
-        source.Vendor.Returns(DocumentationVendor.Nxp);
+        _ = source.Vendor.Returns(DocumentationVendor.Nxp);
         var request = new DocumentationRequest(new("https://mcuxpresso.nxp.com/reference.html"), "GPIO", "1");
-        source.ReadAsync(request, Arg.Any<CancellationToken>()).Returns(_ => new IngestedDocument(source.Vendor, request,
+        _ = source.ReadAsync(request, Arg.Any<CancellationToken>()).Returns(_ => new IngestedDocument(source.Vendor, request,
             "text/plain", Encoding.UTF8.GetBytes("short text"), "hash", null));
-        await new DocumentationIngestionService(store, new(), rag, NullLogger<DocumentationIngestionService>.Instance)
-            .IngestAsync(source, "docs", new[] { request });
+        _ = await new DocumentationIngestionService(store, new(), rag, NullLogger<DocumentationIngestionService>.Instance)
+            .IngestAsync(source, "docs", [request]);
         var identity = DocumentationIngestionService.DocumentId(source.Vendor, request);
         await rag.Received(1).DeleteAsync("docs", identity + "-1", Arg.Any<CancellationToken>());
         await rag.Received(1).DeleteAsync("docs", identity + "-2", Arg.Any<CancellationToken>());
@@ -130,7 +130,7 @@ public sealed class ExtractionAndStorageTests
         var builder = new PdfDocumentBuilder();
         var page = builder.AddPage(PageSize.A4);
         var font = builder.AddStandard14Font(Standard14Font.Helvetica);
-        page.AddText(text, 12, new PdfPoint(30, 700), font);
+        _ = page.AddText(text, 12, new PdfPoint(30, 700), font);
         return builder.Build();
     }
 }

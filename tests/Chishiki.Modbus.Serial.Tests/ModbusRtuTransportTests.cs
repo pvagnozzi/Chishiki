@@ -10,8 +10,6 @@
 // -----------------------------------------------------------------------------
 
 using Chishiki.Modbus.Abstractions;
-using Chishiki.Modbus.Protocol;
-using Chishiki.Modbus.Serial;
 using Chishiki.Serial.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -89,10 +87,7 @@ public sealed class ModbusRtuTransportTests
 
     /// <summary>Verifies the expected behavior for the “Constructor With Null Serial Throws” scenario.</summary>
     [Test]
-    public void ConstructorWithNullSerialThrows()
-    {
-        Assert.That(() => new ModbusRtuTransport(null!), Throws.TypeOf<ArgumentNullException>());
-    }
+    public void ConstructorWithNullSerialThrows() => Assert.That(() => new ModbusRtuTransport(null!), Throws.TypeOf<ArgumentNullException>());
 
     /// <summary>Verifies the expected behavior for the “Serial Modbus Factory Constructor Accepts Null Logger Factory” scenario.</summary>
     [Test]
@@ -133,8 +128,8 @@ public sealed class ModbusRtuTransportTests
     public void AddModbusSerialRegistersSerialModbusFactory()
     {
         var services = new ServiceCollection();
-        services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
-        services.AddModbusSerial();
+        _ = services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
+        _ = services.AddModbusSerial();
 
         using var provider = services.BuildServiceProvider();
         var factory = provider.GetRequiredService<IModbusFactory>();
@@ -164,8 +159,8 @@ public sealed class ModbusRtuTransportTests
     private static ISerialConnection CreateMockSerial(bool isOpen)
     {
         var mock = Substitute.For<ISerialConnection>();
-        mock.IsOpen.Returns(isOpen);
-        mock.Options.Returns(new SerialConnectionOptions { PortName = "TEST" });
+        _ = mock.IsOpen.Returns(isOpen);
+        _ = mock.Options.Returns(new SerialConnectionOptions { PortName = "TEST" });
         return mock;
     }
 }

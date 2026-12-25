@@ -214,10 +214,7 @@ public sealed class ModbusMaster : Disposable, IModbusMaster
     #region Dispose
 
     /// <inheritdoc/>
-    protected override void DisposeManaged()
-    {
-        _transport.Dispose();
-    }
+    protected override void DisposeManaged() => _transport.Dispose();
 
     #endregion
 

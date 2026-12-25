@@ -11,7 +11,6 @@
 
 using System.Runtime.Versioning;
 using Chishiki.Serial.Abstractions;
-using Chishiki.Serial.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -35,7 +34,7 @@ public sealed class WindowsSerialConnectionFactoryTests
     public void SetUp()
     {
         _loggerFactory = Substitute.For<ILoggerFactory>();
-        _loggerFactory.CreateLogger(Arg.Any<string>()).Returns(NullLogger.Instance);
+        _ = _loggerFactory.CreateLogger(Arg.Any<string>()).Returns(NullLogger.Instance);
     }
 
     /// <summary>Verifies the expected behavior for the “Create Connection Returns Closed Connection With Correct Options” scenario.</summary>
@@ -143,8 +142,8 @@ public sealed class WindowsSerialConnectionFactoryTests
     public void AddWindowsSerialRegistersFactoryInDI()
     {
         var services = new ServiceCollection();
-        services.AddWindowsSerial();
-        services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
+        _ = services.AddWindowsSerial();
+        _ = services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
 
         using var provider = services.BuildServiceProvider();
         var factory = provider.GetService<ISerialConnectionFactory>();
@@ -158,9 +157,9 @@ public sealed class WindowsSerialConnectionFactoryTests
     public void AddWindowsSerialDoesNotRegisterDuplicate()
     {
         var services = new ServiceCollection();
-        services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
-        services.AddWindowsSerial();
-        services.AddWindowsSerial(); // second call should be a no-op
+        _ = services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
+        _ = services.AddWindowsSerial();
+        _ = services.AddWindowsSerial(); // second call should be a no-op
 
         using var provider = services.BuildServiceProvider();
         var factories = provider.GetServices<ISerialConnectionFactory>().ToList();

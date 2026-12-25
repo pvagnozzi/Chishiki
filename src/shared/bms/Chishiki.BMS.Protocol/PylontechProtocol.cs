@@ -157,13 +157,10 @@ public static class PylontechProtocol
         }
 
         var rtn = frame[7];
-        if (rtn != RtnOk)
-        {
-            throw new BmsException(BmsProtocol.Pylontech,
-                $"Pylontech BMS returned error code 0x{rtn:X2}.");
-        }
-
-        return frame[8..(7 + infoLen)].ToArray();
+        return rtn != RtnOk
+            ? throw new BmsException(BmsProtocol.Pylontech,
+                $"Pylontech BMS returned error code 0x{rtn:X2}.")
+            : frame[8..(7 + infoLen)].ToArray();
     }
 
     #endregion
@@ -172,11 +169,11 @@ public static class PylontechProtocol
 
     /// <summary>Decodes a Pylontech cell voltage: <c>(hi &lt;&lt; 8 | lo)</c> mV → volts.</summary>
     public static float ReadCellVoltage(byte hi, byte lo) =>
-        (float)((hi << 8) | lo) / 1000f;
+        ((hi << 8) | lo) / 1000f;
 
     /// <summary>Decodes Pylontech pack voltage (mV big-endian): → volts.</summary>
     public static float ReadPackVoltage(byte hi, byte lo) =>
-        (float)((hi << 8) | lo) / 1000f;
+        ((hi << 8) | lo) / 1000f;
 
     /// <summary>Decodes Pylontech current (signed 16-bit, 10 mA/LSB): → amperes.</summary>
     public static float ReadCurrent(byte hi, byte lo)
@@ -191,11 +188,11 @@ public static class PylontechProtocol
 
     /// <summary>Decodes Pylontech temperature (unit: 0.1 K offset from 2731.5 K): → °C.</summary>
     public static float ReadTemperature(byte hi, byte lo) =>
-        ((hi << 8) | lo) / 10f - 273.15f;
+        (((hi << 8) | lo) / 10f) - 273.15f;
 
     /// <summary>Decodes Pylontech capacity (10 mAh/LSB): → Ah.</summary>
     public static float ReadCapacity(byte hi, byte lo) =>
-        (float)((hi << 8) | lo) / 100f;
+        ((hi << 8) | lo) / 100f;
 
     #endregion
 }

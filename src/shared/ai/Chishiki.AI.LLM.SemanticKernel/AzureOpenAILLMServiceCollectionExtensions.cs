@@ -30,20 +30,20 @@ public static class AzureOpenAILLMServiceCollectionExtensions
     {
         var options = new AzureOpenAIOptions();
         configure?.Invoke(options);
-        services.AddSingleton(options);
+        _ = services.AddSingleton(options);
 
         var kernelBuilder = services.AddKernel();
 
         if (options.AuthMethod == AzureOpenAIAuthMethod.ManagedIdentity)
         {
             var credential = new DefaultAzureCredential();
-            kernelBuilder.AddAzureOpenAIChatCompletion(options.ChatModelId, options.Endpoint, credential);
-            kernelBuilder.AddAzureOpenAIEmbeddingGenerator(options.EmbeddingModelId, options.Endpoint, credential);
+            _ = kernelBuilder.AddAzureOpenAIChatCompletion(options.ChatModelId, options.Endpoint, credential);
+            _ = kernelBuilder.AddAzureOpenAIEmbeddingGenerator(options.EmbeddingModelId, options.Endpoint, credential);
         }
         else
         {
-            kernelBuilder.AddAzureOpenAIChatCompletion(options.ChatModelId, options.Endpoint, options.ApiKey!);
-            kernelBuilder.AddAzureOpenAIEmbeddingGenerator(options.EmbeddingModelId, options.Endpoint, options.ApiKey!);
+            _ = kernelBuilder.AddAzureOpenAIChatCompletion(options.ChatModelId, options.Endpoint, options.ApiKey!);
+            _ = kernelBuilder.AddAzureOpenAIEmbeddingGenerator(options.EmbeddingModelId, options.Endpoint, options.ApiKey!);
         }
 
         SemanticKernelServiceRegistration.RegisterCoreServices(services, options.ChatModelId, "azure-openai");

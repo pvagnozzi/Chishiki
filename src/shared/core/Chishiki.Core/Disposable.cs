@@ -22,7 +22,10 @@ public abstract class Disposable : IDisposable
 
     /// <summary>Initializes a disposable base class.</summary>
     /// <param name="logger">Optional logger for diagnostics.</param>
-    protected Disposable(ILogger? logger = null) => Logger = logger ?? NullLogger.Instance;
+    protected Disposable(ILogger? logger = null)
+    {
+        Logger = logger ?? NullLogger.Instance;
+    }
 
     /// <summary>Gets a value indicating whether the object has already been disposed. This flag prevents multiple disposal attempts and ensures that disposal logic is executed only once.</summary>
     protected bool DisposedValue { get; private set; }

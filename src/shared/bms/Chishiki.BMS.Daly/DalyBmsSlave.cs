@@ -43,7 +43,9 @@ public sealed class DalyBmsSlave : BmsSlave
             requestFrame[0] != DalyProtocol.StartByte ||
             requestFrame[3] != DalyProtocol.DefaultDataLen ||
             !BmsChecksum.VerifyDaly(requestFrame))
+        {
             return;
+        }
 
         var command = requestFrame[2];
         if (command is DalyProtocol.CmdReadCellVoltages or DalyProtocol.CmdReadTemperatures)
@@ -103,7 +105,7 @@ public sealed class DalyBmsSlave : BmsSlave
     private static byte[] BuildStatusInfo(BmsSnapshot d)
     {
         var voltage = (ushort)(d.PackVoltageV * 10);
-        var current = (ushort)(d.PackCurrentA * 10 + 30000);
+        var current = (ushort)((d.PackCurrentA * 10) + 30000);
         var soc = (ushort)(d.StateOfCharge * 1000);
         return
         [
@@ -137,12 +139,15 @@ public sealed class DalyBmsSlave : BmsSlave
                 var value = values[offset + i];
                 if (!float.IsFinite(value) || (cells && (value < 0 || value > 65.535f)) ||
                     (!cells && (value < -40 || value > 215)))
+                {
                     throw new BmsException(BmsProtocol.Daly, "Snapshot contains an invalid Daly measurement.");
+                }
+
                 if (cells)
                 {
                     var millivolts = (ushort)Math.Round(value * 1000d);
-                    payload[1 + i * 2] = (byte)(millivolts >> 8);
-                    payload[2 + i * 2] = (byte)millivolts;
+                    payload[1 + (i * 2)] = (byte)(millivolts >> 8);
+                    payload[2 + (i * 2)] = (byte)millivolts;
                 }
                 else
                 {
@@ -231,9 +236,9 @@ public sealed class DalyBmsSlave : BmsSlave
     /// <returns>The response payload.</returns>
     private static byte[] BuildCellInfo(BmsSnapshot d)
     {
-        if (d.CellVoltagesV.Count > 48 || d.TemperaturesC.Count > 21)
-            throw new BmsException(BmsProtocol.Daly, "Snapshot contains too many Daly measurements.");
-        return [(byte)d.CellVoltagesV.Count, (byte)d.TemperaturesC.Count, 0, 0, 0, 0, 0, 0];
+        return d.CellVoltagesV.Count > 48 || d.TemperaturesC.Count > 21
+            ? throw new BmsException(BmsProtocol.Daly, "Snapshot contains too many Daly measurements.")
+            : [(byte)d.CellVoltagesV.Count, (byte)d.TemperaturesC.Count, 0, 0, 0, 0, 0, 0];
     }
 
     /// <summary>Encodes MOSFET states and remaining capacity.</summary>
@@ -243,7 +248,10 @@ public sealed class DalyBmsSlave : BmsSlave
     {
         if (!float.IsFinite(d.RemainingCapacityAh) || d.RemainingCapacityAh < 0 ||
             d.RemainingCapacityAh * 1000d > uint.MaxValue)
+        {
             throw new BmsException(BmsProtocol.Daly, "Snapshot contains an invalid remaining capacity.");
+        }
+
         var capacity = (uint)Math.Round(d.RemainingCapacityAh * 1000d);
         var state = d.PackCurrentA > 0 ? (byte)1 : d.PackCurrentA < 0 ? (byte)2 : (byte)0;
         return

@@ -25,11 +25,7 @@ public class Constructor<T1, TResult>
     /// <exception cref="InvalidOperationException">Thrown when constructor not found for the specified type and parameter.</exception>
     public Constructor()
     {
-        var ctor = typeof(TResult).GetConstructor([typeof(T1)]);
-        if (ctor is null)
-        {
-            throw new InvalidOperationException($"Constructor not found for {typeof(TResult).Name} ({(typeof(T1).Name)})");
-        }
+        var ctor = typeof(TResult).GetConstructor([typeof(T1)]) ?? throw new InvalidOperationException($"Constructor not found for {typeof(TResult).Name} ({typeof(T1).Name})");
         var param1 = Expression.Parameter(typeof(T1));
         var body = Expression.New(ctor, param1);
         _func = Expression.Lambda<Func<T1, TResult>>(body, param1).Compile();
@@ -56,11 +52,7 @@ public class Constructor<T1, T2, TResult>
     /// <exception cref="InvalidOperationException">Thrown when constructor not found for the specified type and parameters.</exception>
     public Constructor()
     {
-        var ctor = typeof(TResult).GetConstructor([typeof(T1), typeof(T2)]);
-        if (ctor is null)
-        {
-            throw new InvalidOperationException($"Constructor not found for {typeof(TResult).Name} ({(typeof(T1).Name)} {(typeof(T2).Name)})");
-        }
+        var ctor = typeof(TResult).GetConstructor([typeof(T1), typeof(T2)]) ?? throw new InvalidOperationException($"Constructor not found for {typeof(TResult).Name} ({typeof(T1).Name} {typeof(T2).Name})");
         var param1 = Expression.Parameter(typeof(T1));
         var param2 = Expression.Parameter(typeof(T2));
         var body = Expression.New(ctor, param1, param2);
@@ -90,11 +82,7 @@ public class Constructor<T1, T2, T3, TResult>
     /// <exception cref="InvalidOperationException">Thrown when constructor not found for the specified type and parameters.</exception>
     public Constructor()
     {
-        var ctor = typeof(TResult).GetConstructor([typeof(T1), typeof(T2), typeof(T3)]);
-        if (ctor is null)
-        {
-            throw new InvalidOperationException($"Constructor not found for {typeof(TResult).Name} ({(typeof(T1).Name)} {(typeof(T2).Name)} {(typeof(T3).Name)})");
-        }
+        var ctor = typeof(TResult).GetConstructor([typeof(T1), typeof(T2), typeof(T3)]) ?? throw new InvalidOperationException($"Constructor not found for {typeof(TResult).Name} ({typeof(T1).Name} {typeof(T2).Name} {typeof(T3).Name})");
         var param1 = Expression.Parameter(typeof(T1));
         var param2 = Expression.Parameter(typeof(T2));
         var param3 = Expression.Parameter(typeof(T3));
@@ -127,11 +115,7 @@ public class Constructor<T1, T2, T3, T4, TResult>
     /// <exception cref="InvalidOperationException">Thrown when constructor not found for the specified type and parameters.</exception>
     public Constructor()
     {
-        var ctor = typeof(TResult).GetConstructor([typeof(T1), typeof(T2), typeof(T3), typeof(T4)]);
-        if (ctor is null)
-        {
-            throw new InvalidOperationException($"Constructor not found for {typeof(TResult).Name} ({(typeof(T1).Name)} {(typeof(T2).Name)}, {(typeof(T3).Name)} {(typeof(T4).Name)})");
-        }
+        var ctor = typeof(TResult).GetConstructor([typeof(T1), typeof(T2), typeof(T3), typeof(T4)]) ?? throw new InvalidOperationException($"Constructor not found for {typeof(TResult).Name} ({typeof(T1).Name} {typeof(T2).Name}, {typeof(T3).Name} {typeof(T4).Name})");
         var param1 = Expression.Parameter(typeof(T1));
         var param2 = Expression.Parameter(typeof(T2));
         var param3 = Expression.Parameter(typeof(T3));
@@ -167,11 +151,7 @@ public class Constructor<T1, T2, T3, T4, T5, TResult>
     /// <exception cref="InvalidOperationException">Thrown when constructor not found for the specified type and parameters.</exception>
     public Constructor()
     {
-        var ctor = typeof(TResult).GetConstructor([typeof(T1), typeof(T2), typeof(T3), typeof(T4), typeof(T5)]);
-        if (ctor is null)
-        {
-            throw new InvalidOperationException($"Constructor not found for {typeof(TResult).Name} ({(typeof(T1).Name)} {(typeof(T2).Name)}, {(typeof(T3).Name)} {(typeof(T4).Name)} {(typeof(T5).Name)})");
-        }
+        var ctor = typeof(TResult).GetConstructor([typeof(T1), typeof(T2), typeof(T3), typeof(T4), typeof(T5)]) ?? throw new InvalidOperationException($"Constructor not found for {typeof(TResult).Name} ({typeof(T1).Name} {typeof(T2).Name}, {typeof(T3).Name} {typeof(T4).Name} {typeof(T5).Name})");
         var param1 = Expression.Parameter(typeof(T1));
         var param2 = Expression.Parameter(typeof(T2));
         var param3 = Expression.Parameter(typeof(T3));

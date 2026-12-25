@@ -115,7 +115,7 @@ public sealed class AppHostTests
         finally
         {
             Environment.SetEnvironmentVariable("CHISHIKI_SECURITY_PROFILE", originalValue);
-            EnvironmentLock.Release();
+            _ = EnvironmentLock.Release();
         }
     }
 
@@ -183,7 +183,7 @@ public sealed class AppHostTests
         {
             Environment.SetEnvironmentVariable("CHISHIKI_KEYCLOAK_EXTERNAL_DATABASE", originalExternal);
             Environment.SetEnvironmentVariable("CHISHIKI_DEPLOYMENT_TARGET", originalTarget);
-            EnvironmentLock.Release();
+            _ = EnvironmentLock.Release();
         }
     }
 
@@ -229,7 +229,7 @@ public sealed class AppHostTests
         {
             Environment.SetEnvironmentVariable("CHISHIKI_DEPLOYMENT_TARGET", originalTarget);
             Environment.SetEnvironmentVariable("CHISHIKI_SECURITY_PROFILE", originalProfile);
-            EnvironmentLock.Release();
+            _ = EnvironmentLock.Release();
         }
     }
 
@@ -247,16 +247,15 @@ public sealed class AppHostTests
 
             var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Chishiki_Infrastructure_Aspire_AppHost>();
 
-            return builder.Resources
+            return [.. builder.Resources
                 .Where(resource => resource.Name != "__dotnet-project-build" && resource is not ParameterResource)
                 .Select(resource => resource.Name)
-                .OrderBy(name => name, StringComparer.Ordinal)
-                .ToArray();
+                .OrderBy(name => name, StringComparer.Ordinal)];
         }
         finally
         {
             Environment.SetEnvironmentVariable("CHISHIKI_SECURITY_PROFILE", originalValue);
-            EnvironmentLock.Release();
+            _ = EnvironmentLock.Release();
         }
     }
 }

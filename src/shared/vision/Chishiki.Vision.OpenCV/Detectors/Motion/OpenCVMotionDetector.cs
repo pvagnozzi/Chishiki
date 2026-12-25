@@ -94,7 +94,7 @@ public partial class OpenCVMotionDetector(OpenCVMotionDetectorOptions options, I
             {
                 var rect = Cv2.BoundingRect(contour);
                 detections.Add(new Detection(
-                    new Chishiki.Vision.Abstraction.Models.Rect(rect.X, rect.Y, rect.Width, rect.Height),
+                    new Abstraction.Models.Rect(rect.X, rect.Y, rect.Width, rect.Height),
                     area: area)
                 {
                     Label = "Motion"

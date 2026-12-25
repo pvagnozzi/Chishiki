@@ -43,6 +43,6 @@ public static class IngestionTelemetry
         Operations.Add(1, tags);
         Duration.Record(Stopwatch.GetElapsedTime(started).TotalSeconds, tags);
         if (Activity.Current is { Source.Name: Name } activity)
-            activity.SetStatus(outcome == "success" ? ActivityStatusCode.Ok : ActivityStatusCode.Error);
+            _ = activity.SetStatus(outcome == "success" ? ActivityStatusCode.Ok : ActivityStatusCode.Error);
     }
 }

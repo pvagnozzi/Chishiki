@@ -14,7 +14,6 @@ using System.Net.Sockets;
 using Chishiki.Modbus.Abstractions;
 using Chishiki.Modbus.Common;
 using Chishiki.Modbus.Protocol;
-using Chishiki.Modbus.Tcp;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
@@ -126,7 +125,7 @@ public sealed class ModbusTcpTransportTests
     /// <summary>Verifies the expected behavior for the “Connect Async Throws When Server Not Listening” scenario.</summary>
     /// <returns>A task that represents the asynchronous test.</returns>
     [Test]
-    public async Task ConnectAsyncThrowsWhenServerNotListening()
+    public Task ConnectAsyncThrowsWhenServerNotListening()
     {
         using var transport = new ModbusTcpTransport(
             new ModbusTcpOptions { Host = "127.0.0.1", Port = 59876, ConnectTimeout = TimeSpan.FromMilliseconds(300) });
@@ -134,6 +133,7 @@ public sealed class ModbusTcpTransportTests
         Assert.That(
             async () => await transport.ConnectAsync(),
             Throws.Exception);
+        return Task.CompletedTask;
     }
 
     /// <summary>Verifies the expected behavior for the “Full Tcp Round Trip With Echo Server” scenario.</summary>
@@ -218,8 +218,8 @@ public sealed class ModbusTcpTransportTests
     public void AddModbusTcpRegistersFactory()
     {
         var services = new ServiceCollection();
-        services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
-        services.AddModbusTcp(new ModbusTcpOptions { Host = "localhost", Port = 502 });
+        _ = services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
+        _ = services.AddModbusTcp(new ModbusTcpOptions { Host = "localhost", Port = 502 });
 
         using var provider = services.BuildServiceProvider();
         var factory = provider.GetRequiredService<IModbusFactory>();
@@ -232,9 +232,9 @@ public sealed class ModbusTcpTransportTests
     public void AddModbusTcpIsIdempotent()
     {
         var services = new ServiceCollection();
-        services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
-        services.AddModbusTcp();
-        services.AddModbusTcp();
+        _ = services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
+        _ = services.AddModbusTcp();
+        _ = services.AddModbusTcp();
 
         using var provider = services.BuildServiceProvider();
         var factories = provider.GetServices<IModbusFactory>().ToList();

@@ -45,7 +45,7 @@ public static class ModbusPduDecoder
 
         for (var i = 0; i < requestedCount; i++)
         {
-            result[i] = (response[2 + i / 8] & (1 << (i % 8))) != 0;
+            result[i] = (response[2 + (i / 8)] & (1 << (i % 8))) != 0;
         }
 
         return result;
@@ -81,7 +81,7 @@ public static class ModbusPduDecoder
 
         for (var i = 0; i < requestedCount; i++)
         {
-            result[i] = (ushort)((response[2 + i * 2] << 8) | response[3 + i * 2]);
+            result[i] = (ushort)((response[2 + (i * 2)] << 8) | response[3 + (i * 2)]);
         }
 
         return result;

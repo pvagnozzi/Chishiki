@@ -36,7 +36,7 @@ public sealed class HttpResponseParserTests
     {
         using var response = new HttpResponseMessage { Content = new StringContent("oversized") };
         response.Content.Headers.ContentLength = 1;
-        Assert.ThrowsAsync<InvalidDataException>(async () => await HttpResponseParser.ReadBytesAsync(response, 4));
+        _ = Assert.ThrowsAsync<InvalidDataException>(async () => await HttpResponseParser.ReadBytesAsync(response, 4));
     }
 
     /// <summary>Verifies that document parsing returns caller-owned JSON.</summary>
@@ -79,11 +79,11 @@ public sealed class HttpResponseParserTests
     public void ReadDocumentAsync_InvalidBodyOrCancellation_Throws()
     {
         using var invalid = new HttpResponseMessage { Content = new StringContent("invalid") };
-        Assert.CatchAsync<JsonException>(async () => await HttpResponseParser.ReadDocumentAsync(invalid));
+        _ = Assert.CatchAsync<JsonException>(async () => await HttpResponseParser.ReadDocumentAsync(invalid));
         using var cancelled = new HttpResponseMessage { Content = new StringContent("{}") };
         using var token = new CancellationTokenSource();
         token.Cancel();
-        Assert.CatchAsync<OperationCanceledException>(async () => await HttpResponseParser.ReadDocumentAsync(cancelled, token.Token));
+        _ = Assert.CatchAsync<OperationCanceledException>(async () => await HttpResponseParser.ReadDocumentAsync(cancelled, token.Token));
     }
 
     /// <summary>Represents a test response schema.</summary>

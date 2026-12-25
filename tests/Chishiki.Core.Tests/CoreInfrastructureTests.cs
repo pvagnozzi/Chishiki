@@ -15,7 +15,6 @@ using Chishiki.Reflection;
 using Chishiki.Services;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using NSubstitute;
 using NUnit.Framework;
 
 namespace Chishiki.Core.Tests;
@@ -203,8 +202,8 @@ public sealed class CoreInfrastructureTests
     {
         var sut = new TestDisposable();
 
-        ((IDisposable)sut).Dispose();
-        ((IDisposable)sut).Dispose();
+        sut.Dispose();
+        sut.Dispose();
 
         Assert.Multiple(() =>
         {
@@ -220,7 +219,7 @@ public sealed class CoreInfrastructureTests
     {
         var sut = new TestDisposable(throwOnManagedDispose: true);
 
-        var exception = Assert.Throws<InvalidOperationException>(() => ((IDisposable)sut).Dispose());
+        var exception = Assert.Throws<InvalidOperationException>(sut.Dispose);
 
         Assert.Multiple(() =>
         {

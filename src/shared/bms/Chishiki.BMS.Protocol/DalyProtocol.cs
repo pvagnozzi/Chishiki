@@ -86,10 +86,7 @@ public static class DalyProtocol
         frame[2] = command;
         frame[3] = (byte)dataLen;
 
-        if (data is not null)
-        {
-            data.AsSpan().CopyTo(frame.AsSpan(4));
-        }
+        data?.AsSpan().CopyTo(frame.AsSpan(4));
 
         frame[^1] = BmsChecksum.Daly(frame.AsSpan(0, frame.Length - 1));
         return frame;
@@ -138,13 +135,10 @@ public static class DalyProtocol
         }
 
         var dataLen = frame[3];
-        if (frame.Length != 4 + dataLen + 1)
-        {
-            throw new BmsException(BmsProtocol.Daly,
-                $"Daly response payload length mismatch (declared {dataLen}, got {frame.Length - 5} bytes).");
-        }
-
-        return frame[4..(4 + dataLen)].ToArray();
+        return frame.Length != 4 + dataLen + 1
+            ? throw new BmsException(BmsProtocol.Daly,
+                $"Daly response payload length mismatch (declared {dataLen}, got {frame.Length - 5} bytes).")
+            : frame[4..(4 + dataLen)].ToArray();
     }
 
     #endregion
@@ -153,19 +147,19 @@ public static class DalyProtocol
 
     /// <summary>Decodes a Daly cell voltage: <c>(hi &lt;&lt; 8 | lo) / 1000f</c> → volts.</summary>
     public static float ReadCellVoltage(byte hi, byte lo) =>
-        (float)((hi << 8 | lo)) / 1000f;
+        ((hi << 8) | lo) / 1000f;
 
     /// <summary>Decodes a Daly pack voltage: <c>(hi &lt;&lt; 8 | lo) / 10f</c> → volts.</summary>
     public static float ReadPackVoltage(byte hi, byte lo) =>
-        (float)((hi << 8 | lo)) / 10f;
+        ((hi << 8) | lo) / 10f;
 
     /// <summary>Decodes a Daly current: <c>((hi &lt;&lt; 8 | lo) - 30000) / 10f</c> → amperes.</summary>
     public static float ReadCurrent(byte hi, byte lo) =>
-        ((hi << 8 | lo) - 30000) / 10f;
+        (((hi << 8) | lo) - 30000) / 10f;
 
     /// <summary>Decodes a Daly SOC: <c>(hi &lt;&lt; 8 | lo) / 1000f</c> → 0.0–1.0.</summary>
     public static float ReadSoc(byte hi, byte lo) =>
-        (float)((hi << 8 | lo)) / 1000f;
+        ((hi << 8) | lo) / 1000f;
 
     /// <summary>Decodes a Daly temperature byte with a 40 °C offset.</summary>
     /// <param name="value">The encoded temperature.</param>
@@ -174,7 +168,7 @@ public static class DalyProtocol
 
     /// <summary>Decodes a Daly 16-bit capacity field: <c>(hi &lt;&lt; 8 | lo) / 10f</c> → Ah.</summary>
     public static float ReadCapacity(byte hi, byte lo) =>
-        (float)((hi << 8 | lo)) / 10f;
+        ((hi << 8) | lo) / 10f;
 
     #endregion
 }

@@ -47,14 +47,17 @@ public static class RabbitMqServices
         if (options.Address.Scheme is not ("amqp" or "amqps") || options.Concurrency is < 1 or > 64
             || string.IsNullOrWhiteSpace(options.EndpointPrefix) || !string.IsNullOrEmpty(options.Address.UserInfo)
             || string.IsNullOrWhiteSpace(options.Username) || string.IsNullOrWhiteSpace(options.Password))
+        {
             throw new ArgumentException("Invalid broker address, endpoint prefix or concurrency.", nameof(options));
-        services.AddMassTransit(bus =>
+        }
+
+        _ = services.AddMassTransit(bus =>
         {
             bus.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter(options.EndpointPrefix, false));
             bus.AddDelayedMessageScheduler();
             bus.AddEntityFrameworkOutbox<TContext>(outbox =>
             {
-                outbox.UsePostgres();
+                _ = outbox.UsePostgres();
                 outbox.UseBusOutbox();
                 outbox.DuplicateDetectionWindow = TimeSpan.FromDays(7);
             });
@@ -77,7 +80,7 @@ public static class RabbitMqServices
                 transport.ConfigureEndpoints(context);
             });
         });
-        services.AddOptions<MassTransitHostOptions>().Configure(options =>
+        _ = services.AddOptions<MassTransitHostOptions>().Configure(options =>
         {
             options.WaitUntilStarted = true;
             options.StartTimeout = TimeSpan.FromSeconds(60);

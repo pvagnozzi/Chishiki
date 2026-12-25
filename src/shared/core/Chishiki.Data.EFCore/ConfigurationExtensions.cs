@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        ConfigurationExtensions.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: EF Core extensions for DbContext, UoW factory, and PostgreSQL database configuration.
@@ -10,12 +10,12 @@
 // -----------------------------------------------------------------------------
 
 
+using System.Reflection;
 using Chishiki.Data.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using System.Reflection;
 
 namespace Chishiki.Data.EFCore;
 
@@ -59,7 +59,7 @@ public static class ConfigurationExtensions
         builder.UseNpgsql(
             connectionString,
             opts => opts
-                .MigrationsAssembly(migrationsAssembly.GetName().Name!)
+                .MigrationsAssembly(migrationsAssembly.GetName().Name)
                 .EnableRetryOnFailure(maxRetryCount, TimeSpan.FromSeconds(retryDelaySeconds), null));
 
     /// <summary>Configures PostgreSQL database provider with connection string, retry policy, and DbContext type. .</summary>

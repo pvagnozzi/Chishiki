@@ -32,12 +32,12 @@ public sealed class RabbitMqIntegrationTests
         var user = Required("CHISHIKI_TEST_RABBITMQ_USER");
         var password = Required("CHISHIKI_TEST_RABBITMQ_PASSWORD");
         var services = new ServiceCollection();
-        services.AddSingleton<ProbeAttempts>();
-        services.AddDbContext<IngestionDbContext>(options => options.UseNpgsql(connection));
-        services.AddMassTransitTestHarness(bus =>
+        _ = services.AddSingleton<ProbeAttempts>();
+        _ = services.AddDbContext<IngestionDbContext>(options => options.UseNpgsql(connection));
+        _ = services.AddMassTransitTestHarness(bus =>
         {
             bus.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("test-" + Guid.NewGuid().ToString("N"), false));
-            bus.AddConsumer<RateProbeConsumer>();
+            _ = bus.AddConsumer<RateProbeConsumer>();
             bus.AddDelayedMessageScheduler();
             bus.AddEntityFrameworkOutbox<IngestionDbContext>(outbox => outbox.UsePostgres());
             bus.AddConfigureEndpointsCallback((context, _, endpoint) =>
@@ -54,7 +54,7 @@ public sealed class RabbitMqIntegrationTests
         });
         await using var provider = services.BuildServiceProvider(true);
         await using (var scope = provider.CreateAsyncScope())
-            await scope.ServiceProvider.GetRequiredService<IngestionDbContext>().Database.EnsureCreatedAsync();
+            _ = await scope.ServiceProvider.GetRequiredService<IngestionDbContext>().Database.EnsureCreatedAsync();
         var harness = provider.GetRequiredService<ITestHarness>();
         harness.TestTimeout = TimeSpan.FromSeconds(40);
         await harness.Start();
@@ -95,7 +95,7 @@ public sealed class RateProbeConsumer(ProbeAttempts attempts, ILogger<RateProbeC
     {
         if (attempts.Increment() == 1)
             throw new RateLimitException(TimeSpan.FromSeconds(1));
-        attempts.Completed.TrySetResult();
+        _ = attempts.Completed.TrySetResult();
         return Task.CompletedTask;
     }
 }

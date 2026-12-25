@@ -113,7 +113,7 @@ public sealed class SKChatClientTests
     public async Task CompleteStreamingAsync_StreamsAllChunksAndAppendsFinalChunk()
     {
         var chatService = Substitute.For<IChatCompletionService>();
-        chatService
+        _ = chatService
             .GetStreamingChatMessageContentsAsync(Arg.Any<ChatHistory>(), Arg.Any<PromptExecutionSettings?>(), Arg.Any<Kernel?>(), Arg.Any<CancellationToken>())
             .Returns(CreateStreamingSequence(
                 CreateStreamingChatMessageContent("Hel", "stream-model"),
@@ -137,7 +137,7 @@ public sealed class SKChatClientTests
     public async Task CompleteStreamingAsync_WhenEnumerationFails_PropagatesTheException()
     {
         var chatService = Substitute.For<IChatCompletionService>();
-        chatService
+        _ = chatService
             .GetStreamingChatMessageContentsAsync(Arg.Any<ChatHistory>(), Arg.Any<PromptExecutionSettings?>(), Arg.Any<Kernel?>(), Arg.Any<CancellationToken>())
             .Returns(FailingStreamingSequence(new InvalidOperationException("stream failed")));
 

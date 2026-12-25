@@ -42,13 +42,13 @@ public static class ModbusTcpFrame
     public static byte[] Build(ushort transactionId, byte unitId, ReadOnlySpan<byte> pdu)
     {
         // Length field = Unit ID (1 byte) + PDU length
-        ushort length = (ushort)(1 + pdu.Length);
+        var length = (ushort)(1 + pdu.Length);
 
         var adu = new byte[HeaderSize + pdu.Length];
         adu[0] = (byte)(transactionId >> 8);
         adu[1] = (byte)(transactionId & 0xFF);
-        adu[2] = (byte)(ProtocolId >> 8);
-        adu[3] = (byte)(ProtocolId & 0xFF);
+        adu[2] = ProtocolId >> 8;
+        adu[3] = ProtocolId & 0xFF;
         adu[4] = (byte)(length >> 8);
         adu[5] = (byte)(length & 0xFF);
         adu[6] = unitId;

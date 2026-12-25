@@ -3,14 +3,13 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Modbus slave that serves requests from a single transport channel.
 // Created:     2026-07-14
-// Modified:    2026-11-22
+// Modified:    2026-12-25
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
 using Chishiki.Modbus.Abstractions;
-using Chishiki.Modbus.Protocol;
 using Microsoft.Extensions.Logging;
 
 namespace Chishiki.Modbus.Common;
@@ -25,9 +24,6 @@ public sealed class ModbusSlave : Disposable, IModbusSlave
 
     /// <summary>The transport used to receive requests and send responses.</summary>
     private readonly IModbusTransport _transport;
-    /// <summary>Indicates whether the slave is listening for requests.</summary>
-    private bool _isListening;
-
     #endregion
 
     #region Constructor
@@ -62,12 +58,12 @@ public sealed class ModbusSlave : Disposable, IModbusSlave
     public IModbusSlaveDataStore DataStore { get; }
 
     /// <inheritdoc/>
-    public bool IsListening => _isListening;
+    public bool IsListening { get; private set; }
 
     /// <inheritdoc/>
     public async Task ListenAsync(CancellationToken cancellationToken = default)
     {
-        _isListening = true;
+        IsListening = true;
 
         try
         {
@@ -97,7 +93,7 @@ public sealed class ModbusSlave : Disposable, IModbusSlave
         }
         finally
         {
-            _isListening = false;
+            IsListening = false;
         }
     }
 
@@ -106,10 +102,7 @@ public sealed class ModbusSlave : Disposable, IModbusSlave
     #region Dispose
 
     /// <inheritdoc/>
-    protected override void DisposeManaged()
-    {
-        _transport.Dispose();
-    }
+    protected override void DisposeManaged() => _transport.Dispose();
 
     #endregion
 
@@ -227,7 +220,7 @@ public sealed class ModbusSlave : Disposable, IModbusSlave
         {
             if (values[i])
             {
-                response[2 + i / 8] |= (byte)(1 << (i % 8));
+                response[2 + (i / 8)] |= (byte)(1 << (i % 8));
             }
         }
 
@@ -257,8 +250,8 @@ public sealed class ModbusSlave : Disposable, IModbusSlave
 
         for (var i = 0; i < count; i++)
         {
-            response[2 + i * 2] = (byte)(values[i] >> 8);
-            response[3 + i * 2] = (byte)(values[i] & 0xFF);
+            response[2 + (i * 2)] = (byte)(values[i] >> 8);
+            response[3 + (i * 2)] = (byte)(values[i] & 0xFF);
         }
 
         return response;
@@ -313,7 +306,7 @@ public sealed class ModbusSlave : Disposable, IModbusSlave
         var values = new bool[count];
         for (var i = 0; i < count; i++)
         {
-            var byteIndex = 6 + i / 8;
+            var byteIndex = 6 + (i / 8);
             var bitIndex = i % 8;
             values[i] = (request[byteIndex] & (1 << bitIndex)) != 0;
         }
@@ -340,7 +333,7 @@ public sealed class ModbusSlave : Disposable, IModbusSlave
         var values = new ushort[count];
         for (var i = 0; i < count; i++)
         {
-            values[i] = (ushort)((request[6 + i * 2] << 8) | request[7 + i * 2]);
+            values[i] = (ushort)((request[6 + (i * 2)] << 8) | request[7 + (i * 2)]);
         }
 
         dataStore.HoldingRegisters.SetValues(startAddress, values);

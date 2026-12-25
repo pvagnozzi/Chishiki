@@ -10,8 +10,6 @@
 // -----------------------------------------------------------------------------
 
 using Chishiki.BMS.Abstractions;
-using Chishiki.BMS.Common;
-using Chishiki.BMS.Daly;
 using Chishiki.BMS.Protocol;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -97,7 +95,7 @@ public sealed class DalyBmsMasterTests
             Assert.That(voltages[2], Is.EqualTo(3.200f).Within(0.001f));
             Assert.That(voltages[3], Is.EqualTo(3.100f).Within(0.001f));
         });
-        await transport.Received(1).ExchangeAsync(
+        _ = await transport.Received(1).ExchangeAsync(
             Arg.Is<byte[]>(bytes => bytes.SequenceEqual(DalyProtocol.BuildRequest(0x95, 0x40))),
             Arg.Any<CancellationToken>());
     }
@@ -263,7 +261,7 @@ public sealed class DalyBmsMasterTests
                 BmsProtectionFlags.ChargingOverTemperatureProtection |
                 BmsProtectionFlags.DischargeOverCurrentProtection));
         });
-        await transport.Received(1).ExchangeAsync(
+        _ = await transport.Received(1).ExchangeAsync(
             Arg.Is<byte[]>(bytes => bytes.SequenceEqual(request)), Arg.Any<CancellationToken>());
     }
 
@@ -383,7 +381,7 @@ public sealed class DalyBmsMasterTests
 
         await slave.ListenAsync(cancellation.Token);
 
-        await listener.Received(2).ReceiveAsync(Arg.Any<CancellationToken>());
+        _ = await listener.Received(2).ReceiveAsync(Arg.Any<CancellationToken>());
         await listener.Received(1).SendAsync(Arg.Any<byte[]>(), Arg.Any<CancellationToken>());
     }
 
@@ -440,8 +438,8 @@ public sealed class DalyBmsMasterTests
     public void AddBmsDalyRegistersDalyFactory()
     {
         var services = new ServiceCollection();
-        services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
-        services.AddBmsDaly();
+        _ = services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
+        _ = services.AddBmsDaly();
 
         using var provider = services.BuildServiceProvider();
         var factory = provider.GetRequiredService<IBmsFactory>();
@@ -472,8 +470,8 @@ public sealed class DalyBmsMasterTests
     private static IBmsTransport CreateMockTransport(BmsProtocol protocol, bool isConnected)
     {
         var mock = Substitute.For<IBmsTransport>();
-        mock.Protocol.Returns(protocol);
-        mock.IsConnected.Returns(isConnected);
+        _ = mock.Protocol.Returns(protocol);
+        _ = mock.IsConnected.Returns(isConnected);
         return mock;
     }
 

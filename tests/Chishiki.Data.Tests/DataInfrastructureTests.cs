@@ -11,7 +11,6 @@
 
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
-using Chishiki.Data;
 using Chishiki.Data.Abstractions;
 using Chishiki.Data.Annotations;
 using Chishiki.Data.Audit;
@@ -157,9 +156,9 @@ public sealed class DataInfrastructureTests
     public void RepositoryFactoryUsesMappedRepositoryOrFallsBackToDefaultInstances()
     {
         var mapper = new RepositoryMapper();
-        mapper.Register(typeof(CustomRepository));
+        _ = mapper.Register(typeof(CustomRepository));
         var loggerFactory = Substitute.For<ILoggerFactory>();
-        loggerFactory.CreateLogger(Arg.Any<string>()).Returns(Substitute.For<ILogger>());
+        _ = loggerFactory.CreateLogger(Arg.Any<string>()).Returns(Substitute.For<ILogger>());
 
         var mappedInstance = new CustomRepository();
         var mappedFactory = new TestRepositoryFactory(mapper, loggerFactory, mappedInstance);
@@ -186,7 +185,7 @@ public sealed class DataInfrastructureTests
     public void UnitOfWorkDelegatesRepositoryCreationSaveAndDisposeToSubclassHooks()
     {
         var loggerFactory = Substitute.For<ILoggerFactory>();
-        loggerFactory.CreateLogger(Arg.Any<string>()).Returns(Substitute.For<ILogger>());
+        _ = loggerFactory.CreateLogger(Arg.Any<string>()).Returns(Substitute.For<ILogger>());
         var repositoryMapper = Substitute.For<IRepositoryMapper>();
         var factory = new TestRepositoryFactory(new RepositoryMapper(), loggerFactory, instanceToReturn: null);
         var unitOfWork = new TestUnitOfWork(repositoryMapper, loggerFactory, factory);
@@ -196,7 +195,7 @@ public sealed class DataInfrastructureTests
         var audits = unitOfWork.GetAuditsAsync<TestAudit>(Guid.NewGuid()).Result;
 
         unitOfWork.SaveChangesAsync().GetAwaiter().GetResult();
-        ((IDisposable)unitOfWork).Dispose();
+        unitOfWork.Dispose();
 
         Assert.Multiple(() =>
         {
@@ -216,14 +215,14 @@ public sealed class DataInfrastructureTests
         var loggerFactory = Substitute.For<ILoggerFactory>();
         var serviceProviderWithMapper = Substitute.For<IServiceProvider>();
         var registeredMapper = Substitute.For<IRepositoryMapper>();
-        serviceProviderWithMapper.GetService(typeof(ILoggerFactory)).Returns(loggerFactory);
-        serviceProviderWithMapper.GetService(typeof(IRepositoryMapper)).Returns(registeredMapper);
+        _ = serviceProviderWithMapper.GetService(typeof(ILoggerFactory)).Returns(loggerFactory);
+        _ = serviceProviderWithMapper.GetService(typeof(IRepositoryMapper)).Returns(registeredMapper);
         var factoryWithMapper = new TestUnitOfWorkFactory(serviceProviderWithMapper);
 
         var unitOfWorkWithMapper = factoryWithMapper.CreateUnitOfWork();
 
         var serviceProviderWithoutMapper = Substitute.For<IServiceProvider>();
-        serviceProviderWithoutMapper.GetService(typeof(ILoggerFactory)).Returns(loggerFactory);
+        _ = serviceProviderWithoutMapper.GetService(typeof(ILoggerFactory)).Returns(loggerFactory);
         var factoryWithoutMapper = new TestUnitOfWorkFactory(serviceProviderWithoutMapper);
 
         var unitOfWorkWithoutMapper = factoryWithoutMapper.CreateUnitOfWork();
@@ -460,7 +459,7 @@ public sealed class DataInfrastructureTests
         /// <param name="specification">The specification.</param>
         /// <param name="cancellationToken">The cancellation token to observe.</param>
         /// <returns>A task that represents the asynchronous operation result.</returns>
-        public Task<IPagedList<TEntity>> ListPagedAsync(IPagedSpecification<TKey, TEntity> specification, CancellationToken cancellationToken = default) => Task.FromResult<IPagedList<TEntity>>(new Chishiki.PagedList<TEntity>([], 0, 0, 10));
+        public Task<IPagedList<TEntity>> ListPagedAsync(IPagedSpecification<TKey, TEntity> specification, CancellationToken cancellationToken = default) => Task.FromResult<IPagedList<TEntity>>(new PagedList<TEntity>([], 0, 0, 10));
         /// <summary>Gets by id.</summary>
         /// <param name="key">The key.</param>
         /// <returns>The result of the operation.</returns>
@@ -480,7 +479,7 @@ public sealed class DataInfrastructureTests
         /// <summary>Performs list paged.</summary>
         /// <param name="specification">The specification.</param>
         /// <returns>The result of the operation.</returns>
-        public IPagedList<TEntity> ListPaged(IPagedSpecification<TKey, TEntity> specification) => new Chishiki.PagedList<TEntity>([], 0, 0, 10);
+        public IPagedList<TEntity> ListPaged(IPagedSpecification<TKey, TEntity> specification) => new PagedList<TEntity>([], 0, 0, 10);
         /// <summary>Disposes .</summary>
         public void Dispose() { }
     }

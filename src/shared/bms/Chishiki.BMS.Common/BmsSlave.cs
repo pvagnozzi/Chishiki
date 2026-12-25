@@ -3,7 +3,7 @@
 // Author:      Piergiorgio Vagnozzi
 // Description: Abstract base class for BMS slave implementations.
 // Created:     2026-07-14
-// Modified:    2026-12-12
+// Modified:    2026-12-25
 // -----------------------------------------------------------------------------
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
@@ -27,9 +27,6 @@ public abstract class BmsSlave : Disposable, IBmsSlave
 
     /// <summary>Stores data for this type's operations.</summary>
     private BmsSnapshot _data = new();
-    /// <summary>Stores is listening for this type's operations.</summary>
-    private bool _isListening;
-
     #endregion
 
     #region Constructor
@@ -57,7 +54,7 @@ public abstract class BmsSlave : Disposable, IBmsSlave
     public BmsProtocol Protocol => Transport.Protocol;
 
     /// <inheritdoc/>
-    public bool IsListening => _isListening;
+    public bool IsListening { get; private set; }
 
     /// <inheritdoc/>
     public BmsSnapshot Data
@@ -74,7 +71,7 @@ public abstract class BmsSlave : Disposable, IBmsSlave
             throw new NotSupportedException("The transport does not support BMS slave operations.");
         }
 
-        _isListening = true;
+        IsListening = true;
         try
         {
             if (!Transport.IsConnected)
@@ -100,7 +97,7 @@ public abstract class BmsSlave : Disposable, IBmsSlave
         }
         finally
         {
-            _isListening = false;
+            IsListening = false;
         }
     }
 
@@ -132,10 +129,7 @@ public abstract class BmsSlave : Disposable, IBmsSlave
     #region Dispose
 
     /// <inheritdoc/>
-    protected override void DisposeManaged()
-    {
-        Transport.Dispose();
-    }
+    protected override void DisposeManaged() => Transport.Dispose();
 
     #endregion
 }

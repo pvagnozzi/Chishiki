@@ -42,11 +42,11 @@ public static class AuthPolicies
     /// <returns>The same <see cref="AuthorizationBuilder"/> for chaining.</returns>
     public static AuthorizationBuilder AddChishikiPolicies(this AuthorizationBuilder builder)
     {
-        builder.AddPolicy(Admin, p => p.RequireRole("admin"));
-        builder.AddPolicy(User, p => p.RequireRole("user", "admin"));
-        builder.AddPolicy(AgentOperator, p => p.RequireRole("agent-operator", "admin"));
-        builder.AddPolicy(PluginDeveloper, p => p.RequireRole("plugin-developer", "admin"));
-        builder.AddPolicy(ReadOnly, p => p.RequireRole("readonly", "user", "admin"));
+        _ = builder.AddPolicy(Admin, p => p.RequireRole("admin"));
+        _ = builder.AddPolicy(User, p => p.RequireRole("user", "admin"));
+        _ = builder.AddPolicy(AgentOperator, p => p.RequireRole("agent-operator", "admin"));
+        _ = builder.AddPolicy(PluginDeveloper, p => p.RequireRole("plugin-developer", "admin"));
+        _ = builder.AddPolicy(ReadOnly, p => p.RequireRole("readonly", "user", "admin"));
         return builder;
     }
 

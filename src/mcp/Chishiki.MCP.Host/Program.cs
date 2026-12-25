@@ -15,7 +15,7 @@ builder.AddServiceDefaults();
 
 if (builder.Configuration.GetValue("Ingestion:Enabled", false))
 {
-    Chishiki.Agent.Ingestion.Extensions.ServiceCollectionExtensions.AddMinioChishikiIngestion(
+    _ = Chishiki.Agent.Ingestion.Extensions.ServiceCollectionExtensions.AddMinioChishikiIngestion(
         builder.Services, builder.Configuration);
 }
 

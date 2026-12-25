@@ -64,7 +64,7 @@ public sealed partial class DmsGrain(
     {
         ArgumentNullException.ThrowIfNull(metadata);
         ArgumentException.ThrowIfNullOrWhiteSpace(metadata.FileName);
-        ObjectStoreIdentity.ValidateKey(metadata.ObjectKey);
+        _ = ObjectStoreIdentity.ValidateKey(metadata.ObjectKey);
         ArgumentOutOfRangeException.ThrowIfNegative(metadata.SizeBytes);
         cancellationToken.ThrowIfCancellationRequested();
         var id = Guid.NewGuid();
@@ -85,7 +85,7 @@ public sealed partial class DmsGrain(
         if (state.State.Deleted.Contains(documentId))
             return Task.FromResult<DocumentMetadata?>(null);
 
-        state.State.Documents.TryGetValue(documentId, out var doc);
+        _ = state.State.Documents.TryGetValue(documentId, out var doc);
         if (doc is not null)
             LogDocumentRetrieved(documentId);
         return Task.FromResult(doc);
@@ -112,7 +112,7 @@ public sealed partial class DmsGrain(
         cancellationToken.ThrowIfCancellationRequested();
         if (!state.State.Documents.ContainsKey(documentId))
             return;
-        state.State.Deleted.Add(documentId);
+        _ = state.State.Deleted.Add(documentId);
         await state.WriteStateAsync(cancellationToken);
         LogDocumentDeleted(documentId);
     }
@@ -125,13 +125,10 @@ public sealed partial class DmsGrain(
     public Task<string> GetDownloadUrlAsync(Guid documentId, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (!state.State.Documents.TryGetValue(documentId, out var doc) ||
-            state.State.Deleted.Contains(documentId))
-        {
-            throw new KeyNotFoundException($"Document '{documentId}' not found.");
-        }
-
-        return objectStore.GetDownloadUrlAsync(ObjectStoreIdentity.Scope("dms", this.GetPrimaryKeyString()),
+        return !state.State.Documents.TryGetValue(documentId, out var doc) ||
+            state.State.Deleted.Contains(documentId)
+            ? throw new KeyNotFoundException($"Document '{documentId}' not found.")
+            : objectStore.GetDownloadUrlAsync(ObjectStoreIdentity.Scope("dms", this.GetPrimaryKeyString()),
             doc.ObjectKey, TimeSpan.FromMinutes(5), cancellationToken);
     }
 

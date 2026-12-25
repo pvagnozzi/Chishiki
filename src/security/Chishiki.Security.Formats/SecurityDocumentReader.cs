@@ -53,14 +53,19 @@ public static class SecurityDocumentReader
                 throw new JsonException("OSV requires id and modified.");
             case OsvDocument osv:
                 foreach (var affected in osv.Affected)
+                {
                     foreach (var range in affected.Ranges)
                     {
-                        if (range.Type is not ("SEMVER" or "ECOSYSTEM" or "GIT") || range.Type == "GIT" && string.IsNullOrWhiteSpace(range.Repo))
+                        if (range.Type is not ("SEMVER" or "ECOSYSTEM" or "GIT") || (range.Type == "GIT" && string.IsNullOrWhiteSpace(range.Repo)))
                             throw new JsonException("Invalid OSV range type or repository.");
                         foreach (var boundary in range.Events)
+                        {
                             if (boundary.Count != 1 || boundary.Keys.Any(key => key is not ("introduced" or "fixed" or "last_affected" or "limit")))
                                 throw new JsonException("OSV events require exactly one supported boundary.");
+                        }
                     }
+                }
+
                 break;
             case CycloneDxDocument bom when bom.BomFormat != "CycloneDX" || !tree.RootElement.TryGetProperty("specVersion", out _):
                 throw new JsonException("CycloneDX requires its format and specification version.");
@@ -77,8 +82,11 @@ public static class SecurityDocumentReader
                 {
                     if (statement.Status is not ("affected" or "not_affected" or "fixed" or "under_investigation") || statement.Products.Count == 0
                         || statement.Products.Any(product => string.IsNullOrWhiteSpace(product.Id))
-                        || string.IsNullOrWhiteSpace(statement.Vulnerability.Id) && string.IsNullOrWhiteSpace(statement.Vulnerability.Name))
+                        || (string.IsNullOrWhiteSpace(statement.Vulnerability.Id) && string.IsNullOrWhiteSpace(statement.Vulnerability.Name)))
+                    {
                         throw new JsonException("Invalid product-scoped VEX statement.");
+                    }
+
                     if (statement.Status == "not_affected" && string.IsNullOrWhiteSpace(statement.Justification) && string.IsNullOrWhiteSpace(statement.ImpactStatement))
                         throw new JsonException("A not_affected assertion requires justification or an impact statement.");
                 }
@@ -90,7 +98,10 @@ public static class SecurityDocumentReader
             case SemgrepDocument semgrep:
                 if (!tree.RootElement.TryGetProperty("rules", out _) || semgrep.Rules.Any(rule => string.IsNullOrWhiteSpace(rule.Id) || rule.Languages.Count == 0)
                     || semgrep.Rules.Select(rule => rule.Id).Distinct(StringComparer.Ordinal).Count() != semgrep.Rules.Count)
+                {
                     throw new JsonException("Semgrep requires unique rule IDs and languages.");
+                }
+
                 break;
         }
         return value;
@@ -114,9 +125,7 @@ public static class SecurityDocumentReader
         var budget = 100_000;
         var byteBudget = 8 * 1024 * 1024;
         var bytes = JsonSerializer.SerializeToUtf8Bytes(ConvertYaml(value, ref budget, ref byteBudget), Options);
-        if (bytes.Length > 8 * 1024 * 1024)
-            throw new InvalidDataException("Expanded YAML exceeds 8 MiB.");
-        return bytes;
+        return bytes.Length > 8 * 1024 * 1024 ? throw new InvalidDataException("Expanded YAML exceeds 8 MiB.") : bytes;
     }
 
     /// <summary>Reads bounded OVAL XML with external entities and DTDs disabled.</summary>
@@ -127,9 +136,7 @@ public static class SecurityDocumentReader
         using var input = new StringReader(xml);
         using var reader = XmlReader.Create(input, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 8 * 1024 * 1024 });
         var document = XDocument.Load(reader);
-        if (document.Root?.Name.LocalName != "oval_definitions")
-            throw new InvalidDataException("Expected OVAL definitions.");
-        return document;
+        return document.Root?.Name.LocalName != "oval_definitions" ? throw new InvalidDataException("Expected OVAL definitions.") : document;
     }
 
     /// <summary>Serializes a typed security document without losing extension fields.</summary>
@@ -169,8 +176,10 @@ public static class SecurityDocumentReader
             }
         }
         else if (value.ValueKind == JsonValueKind.Array)
+        {
             foreach (var item in value.EnumerateArray())
                 ValidateKeys(item);
+        }
     }
 
     /// <summary>Writes stable JSON without treating an ordered range/event array as a set.</summary>
@@ -186,9 +195,13 @@ public static class SecurityDocumentReader
         else if (value.ValueKind == JsonValueKind.Array)
         { writer.WriteStartArray(); foreach (var item in value.EnumerateArray()) WriteCanonical(writer, item); writer.WriteEndArray(); }
         else if (value.ValueKind == JsonValueKind.Number && value.TryGetDecimal(out var number))
+        {
             writer.WriteRawValue(number.ToString("G29", CultureInfo.InvariantCulture));
+        }
         else
+        {
             value.WriteTo(writer);
+        }
     }
 
     /// <summary>Converts YAML collections with a strict expansion budget.</summary>
@@ -201,9 +214,7 @@ public static class SecurityDocumentReader
         if (value is string text)
         {
             byteBudget -= Encoding.UTF8.GetByteCount(text);
-            if (byteBudget < 0)
-                throw new InvalidDataException("Expanded YAML byte budget exceeded.");
-            return text;
+            return byteBudget < 0 ? throw new InvalidDataException("Expanded YAML byte budget exceeded.") : (object)text;
         }
         if (value is IDictionary<object, object> mapping)
         {

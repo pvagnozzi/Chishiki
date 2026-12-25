@@ -9,7 +9,6 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
-using Chishiki.AI.LLM.Abstractions;
 using NUnit.Framework;
 
 namespace Chishiki.AI.LLM.Abstractions.Tests;

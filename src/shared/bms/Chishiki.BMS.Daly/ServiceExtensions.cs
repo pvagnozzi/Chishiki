@@ -26,8 +26,8 @@ public static class ServiceExtensions
     public static IServiceCollection AddBmsDaly(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
-        services.AddBmsCommon();
-        services.Replace(ServiceDescriptor.Singleton<IBmsFactory, DalyBmsFactory>());
+        _ = services.AddBmsCommon();
+        _ = services.Replace(ServiceDescriptor.Singleton<IBmsFactory, DalyBmsFactory>());
         return services;
     }
 }

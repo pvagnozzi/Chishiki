@@ -320,7 +320,7 @@ public sealed class AzureDevOpsWorkItemsClient(AzureDevOpsClient client)
     private static Dictionary<string, string> CommentsQuery(IReadOnlyDictionary<string, string>? query)
     {
         var values = query is null ? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) : new Dictionary<string, string>(query, StringComparer.OrdinalIgnoreCase);
-        values.TryAdd("api-version", "7.1-preview.4");
+        _ = values.TryAdd("api-version", "7.1-preview.4");
         return values;
     }
 

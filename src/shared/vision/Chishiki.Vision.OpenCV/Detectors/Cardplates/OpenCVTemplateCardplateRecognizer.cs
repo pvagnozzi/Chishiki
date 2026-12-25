@@ -124,7 +124,7 @@ public partial class OpenCVTemplateCardplateRecognizer(OpenCVTemplateCardplateRe
     {
         using var imageMat = image.ToMat();
         var detection = new Detection(
-            new Chishiki.Vision.Abstraction.Models.Rect(0, 0, imageMat.Width, imageMat.Height));
+            new Abstraction.Models.Rect(0, 0, imageMat.Width, imageMat.Height));
         return new Recognition(detection, labelId, score, distance: labelId is null ? null : 0.0);
     }
 
@@ -234,7 +234,7 @@ public partial class OpenCVTemplateCardplateRecognizer(OpenCVTemplateCardplateRe
             var textSize = Cv2.GetTextSize(candidate.ToString(), HersheyFonts.HersheySimplex, options.FontScale, options.FontThickness, out var baseline);
             var origin = new Point(
                 Math.Max(0, (options.TemplateWidth - textSize.Width) / 2),
-                Math.Max(textSize.Height, (options.TemplateHeight + textSize.Height) / 2 - baseline));
+                Math.Max(textSize.Height, ((options.TemplateHeight + textSize.Height) / 2) - baseline));
 
             Cv2.PutText(template, candidate.ToString(), origin, HersheyFonts.HersheySimplex, options.FontScale, Scalar.White, options.FontThickness, LineTypes.AntiAlias);
             _ = Cv2.Threshold(template, template, 0, 255, ThresholdTypes.Binary | ThresholdTypes.Otsu);

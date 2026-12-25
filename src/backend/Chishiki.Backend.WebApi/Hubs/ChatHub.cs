@@ -25,7 +25,10 @@ public sealed class ChatHub : Hub
 
     /// <summary>Initializes a new instance of the <see cref="ChatHub"/> class.</summary>
     /// <param name="orchestrator">The agent orchestrator used to generate completions.</param>
-    public ChatHub(IOrchestrator orchestrator) => _orchestrator = orchestrator;
+    public ChatHub(IOrchestrator orchestrator)
+    {
+        _orchestrator = orchestrator;
+    }
 
     /// <summary>
     /// Accepts a chat request from the client, streams completion chunks back via

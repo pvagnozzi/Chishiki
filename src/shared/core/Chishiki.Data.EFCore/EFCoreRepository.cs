@@ -15,7 +15,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Chishiki.Data.EFCore;
 
-/// <summary>EF Core full CRUD repository that tracks entity changes within the current <see cref="Microsoft.EntityFrameworkCore.DbContext"/>.</summary>
+/// <summary>EF Core full CRUD repository that tracks entity changes within the current <see cref="DbContext"/>.</summary>
 /// <typeparam name="TKey">The type of the entity primary key.</typeparam>
 /// <typeparam name="TEntity">The entity type.</typeparam>
 /// <remarks>All write operations register changes in the EF Core change tracker; the Unit of Work must call

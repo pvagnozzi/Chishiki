@@ -259,10 +259,7 @@ internal sealed class FakeSerialConnection(SerialConnectionOptions options) : IS
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        IsOpen = false;
-    }
+    public void Dispose() => IsOpen = false;
 }
 
 /// <summary>Provides a queue-backed factory for fake serial connections.</summary>
@@ -288,11 +285,6 @@ internal sealed class FakeSerialConnectionFactory : ISerialConnectionFactory
     {
         CreatedOptions.Add(options);
 
-        if (_connections.Count == 0)
-        {
-            return new FakeSerialConnection(options);
-        }
-
-        return _connections.Dequeue();
+        return _connections.Count == 0 ? new FakeSerialConnection(options) : _connections.Dequeue();
     }
 }

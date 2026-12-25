@@ -55,6 +55,7 @@ public static class SecurityAnalysisCoordinator
             }
             var candidates = byName[name].ToArray();
             if (candidates.Length == 0)
+            {
                 findings.Add(new()
                 {
                     RuleId = rule.RuleId,
@@ -64,6 +65,8 @@ public static class SecurityAnalysisCoordinator
                     Outcome = inventoryComplete ? EvaluationOutcome.NoMatch : EvaluationOutcome.Unknown,
                     Reason = inventoryComplete ? "The complete inventory does not contain this package." : "The inventory may be incomplete."
                 });
+            }
+
             foreach (var component in candidates)
             {
                 var finding = DependencyRuleEvaluator.Evaluate(rule, component);

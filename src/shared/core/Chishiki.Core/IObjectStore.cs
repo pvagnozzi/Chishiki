@@ -70,9 +70,9 @@ public static class ObjectStoreIdentity
     public static string ValidateKey(string key)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
-        if (key.Length > 768 || key.Contains('\\') || key.Any(char.IsControl) ||
-            key.Split('/').Any(segment => segment is "" or "." or ".."))
-            throw new ArgumentException("Object keys must be bounded relative paths without traversal.", nameof(key));
-        return key;
+        return key.Length > 768 || key.Contains('\\') || key.Any(char.IsControl) ||
+            key.Split('/').Any(segment => segment is "" or "." or "..")
+            ? throw new ArgumentException("Object keys must be bounded relative paths without traversal.", nameof(key))
+            : key;
     }
 }

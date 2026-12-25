@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        AnnotationExtensions.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Extension methods for reading annotation attributes and building property settings metadata.
@@ -8,13 +8,13 @@
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
-using Chishiki.Reflection;
-using Chishiki.Data.Query;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
+using Chishiki.Data.Query;
+using Chishiki.Reflection;
 
 namespace Chishiki.Data.Annotations;
 

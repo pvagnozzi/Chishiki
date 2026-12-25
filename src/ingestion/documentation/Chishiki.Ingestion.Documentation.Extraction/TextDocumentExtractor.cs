@@ -71,7 +71,7 @@ public sealed partial class TextDocumentExtractor
                     foreach (var page in pdf.GetPages())
                     {
                         cancellationToken.ThrowIfCancellationRequested();
-                        builder.AppendLine(ContentOrderTextExtractor.GetText(page));
+                        _ = builder.AppendLine(ContentOrderTextExtractor.GetText(page));
                         if (builder.Length > MaximumCharacters)
                             throw new InvalidDataException("Extracted text exceeds its character limit.");
                     }
@@ -84,9 +84,7 @@ public sealed partial class TextDocumentExtractor
                 throw new NotSupportedException("Only UTF-8 text, Markdown, HTML and text-bearing PDF are supported.");
         }
         cancellationToken.ThrowIfCancellationRequested();
-        if (text.Length > MaximumCharacters)
-            throw new InvalidDataException("Extracted text exceeds its character limit.");
-        return text;
+        return text.Length > MaximumCharacters ? throw new InvalidDataException("Extracted text exceeds its character limit.") : text;
     }
 
     /// <summary>Normalizes whitespace in visible HTML text with a bounded regex execution time.</summary>

@@ -11,7 +11,6 @@
 
 using System.Net;
 using System.Security.Cryptography;
-using Chishiki;
 using Chishiki.Ingestion.Documentation.Abstractions;
 using NUnit.Framework;
 
@@ -51,7 +50,7 @@ public sealed class DocumentationDriverTests
         using var handler = new ResponseHandler(HttpStatusCode.OK, "guide", "text/html");
         using var driver = new HttpDocumentationSourceDriver(DocumentationVendor.Espressif, handler);
         var request = new DocumentationRequest(new Uri(address, UriKind.RelativeOrAbsolute), "Guide", "1.0");
-        await Assert.ThrowsAsync<ArgumentException>(() => driver.ReadAsync(request));
+        _ = await Assert.ThrowsAsync<ArgumentException>(() => driver.ReadAsync(request));
         Assert.That(handler.Calls, Is.Zero);
     }
 
@@ -64,7 +63,7 @@ public sealed class DocumentationDriverTests
     {
         using var driver = new HttpDocumentationSourceDriver(DocumentationVendor.Nordic,
             new ResponseHandler(status, "error", "text/html"));
-        await Assert.ThrowsAsync<HttpRequestException>(() => driver.ReadAsync(Request(DocumentationVendor.Nordic)));
+        _ = await Assert.ThrowsAsync<HttpRequestException>(() => driver.ReadAsync(Request(DocumentationVendor.Nordic)));
     }
 
     /// <summary>Rejects oversized, empty and unexpected bodies, including missing content length.</summary>
@@ -76,7 +75,7 @@ public sealed class DocumentationDriverTests
     {
         using var driver = new HttpDocumentationSourceDriver(DocumentationVendor.Microchip,
             new ResponseHandler(HttpStatusCode.OK, body, mediaType), maximumBytes);
-        await Assert.ThrowsAsync<InvalidDataException>(() => driver.ReadAsync(Request(DocumentationVendor.Microchip)));
+        _ = await Assert.ThrowsAsync<InvalidDataException>(() => driver.ReadAsync(Request(DocumentationVendor.Microchip)));
     }
 
     /// <summary>Observes caller cancellation before accessing the network.</summary>
@@ -88,7 +87,7 @@ public sealed class DocumentationDriverTests
         using var driver = new HttpDocumentationSourceDriver(DocumentationVendor.SiliconLabs, handler);
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
-        await Assert.ThrowsAsync<OperationCanceledException>(() => driver.ReadAsync(Request(DocumentationVendor.SiliconLabs), cancellation.Token));
+        _ = await Assert.ThrowsAsync<OperationCanceledException>(() => driver.ReadAsync(Request(DocumentationVendor.SiliconLabs), cancellation.Token));
         Assert.That(handler.Calls, Is.Zero);
     }
 
@@ -127,9 +126,9 @@ public sealed class DocumentationDriverTests
         Assert.That(TextChunker.Split("one\ttwo\nthree four five", 3, 1),
             Is.EqualTo(ExpectedChunks));
         Assert.That(TextChunker.Split("  \n\t", 3, 0), Is.Empty);
-        Assert.Throws<ArgumentOutOfRangeException>(() => TextChunker.Split("one", 0, 0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => TextChunker.Split("one", 3, 3));
-        Assert.Throws<ArgumentOutOfRangeException>(() => TextChunker.Split("one", 3, -1));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => TextChunker.Split("one", 0, 0));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => TextChunker.Split("one", 3, 3));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => TextChunker.Split("one", 3, -1));
     }
 
     /// <summary>Applies the request deadline to response body reads, not only response headers.</summary>

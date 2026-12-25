@@ -119,7 +119,7 @@ public partial class OpenCVLBPHFaceRecognizer(OpenCVLBPHFaceRecognizerOptions op
     private static Recognition CreateRecognition(IImage image, string? labelId, float score, double? distance)
     {
         using var imageMat = image.ToMat();
-        var rect = new Chishiki.Vision.Abstraction.Models.Rect(0, 0, imageMat.Width, imageMat.Height);
+        var rect = new Abstraction.Models.Rect(0, 0, imageMat.Width, imageMat.Height);
         return new Recognition(new Detection(rect), labelId, score, distance);
     }
 
@@ -149,12 +149,9 @@ public partial class OpenCVLBPHFaceRecognizer(OpenCVLBPHFaceRecognizerOptions op
     /// <returns>The operation result as float.</returns>
     private static float NormalizeScore(double distance, double maximumDistance)
     {
-        if (maximumDistance > 0.0)
-        {
-            return (float)Math.Clamp(1.0 - (distance / maximumDistance), 0.0, 1.0);
-        }
-
-        return (float)(1.0 / (1.0 + Math.Max(0.0, distance)));
+        return maximumDistance > 0.0
+            ? (float)Math.Clamp(1.0 - (distance / maximumDistance), 0.0, 1.0)
+            : (float)(1.0 / (1.0 + Math.Max(0.0, distance)));
     }
     #endregion
 

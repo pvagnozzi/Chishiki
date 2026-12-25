@@ -15,7 +15,7 @@ using InnerMapper = MapsterMapper.IMapper;
 
 namespace Chishiki.Mapping.Tests;
 
-/// <summary>Provides focused tests for <see cref="Chishiki.Mapping.MapsterMapper"/>.</summary>
+/// <summary>Provides focused tests for <see cref="MapsterMapper"/>.</summary>
 [TestFixture]
 public sealed class MapsterMapperTests
 {
@@ -26,8 +26,8 @@ public sealed class MapsterMapperTests
         var innerMapper = Substitute.For<InnerMapper>();
         var source = new SourceModel { Name = "Ada" };
         var expected = new DestinationModel { Name = "Ada" };
-        innerMapper.Map<SourceModel, DestinationModel>(source).Returns(expected);
-        var sut = new Chishiki.Mapping.MapsterMapper(innerMapper, NullLogger<Chishiki.Mapping.MapsterMapper>.Instance);
+        _ = innerMapper.Map<SourceModel, DestinationModel>(source).Returns(expected);
+        var sut = new MapsterMapper(innerMapper, NullLogger<MapsterMapper>.Instance);
 
         var result = sut.MapTo<DestinationModel, SourceModel>(source);
 
@@ -42,10 +42,10 @@ public sealed class MapsterMapperTests
         var innerMapper = Substitute.For<InnerMapper>();
         var source = new SourceModel { Name = "Grace" };
         var destination = new DestinationModel { Name = "Old" };
-        innerMapper.Map(source, destination).Returns(destination);
-        var sut = new Chishiki.Mapping.MapsterMapper(innerMapper, NullLogger<Chishiki.Mapping.MapsterMapper>.Instance);
+        _ = innerMapper.Map(source, destination).Returns(destination);
+        var sut = new MapsterMapper(innerMapper, NullLogger<MapsterMapper>.Instance);
 
-        var result = sut.MapTo<DestinationModel, SourceModel>(source, destination);
+        var result = sut.MapTo(source, destination);
 
         Assert.That(result, Is.SameAs(destination));
         _ = innerMapper.Received(1).Map(source, destination);
@@ -57,8 +57,8 @@ public sealed class MapsterMapperTests
     {
         var innerMapper = Substitute.For<InnerMapper>();
         var source = new SourceModel { Name = "Ada" };
-        innerMapper.Map<SourceModel, DestinationModel>(source).Returns(_ => throw new InvalidOperationException("boom"));
-        var sut = new Chishiki.Mapping.MapsterMapper(innerMapper, NullLogger<Chishiki.Mapping.MapsterMapper>.Instance);
+        _ = innerMapper.Map<SourceModel, DestinationModel>(source).Returns(_ => throw new InvalidOperationException("boom"));
+        var sut = new MapsterMapper(innerMapper, NullLogger<MapsterMapper>.Instance);
 
         Assert.That(
             () => sut.MapTo<DestinationModel, SourceModel>(source),

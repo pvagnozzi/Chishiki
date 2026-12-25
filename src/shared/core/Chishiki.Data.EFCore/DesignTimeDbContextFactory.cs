@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        DesignTimeDbContextFactory.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: EF Core implementation of a design-time DbContext factory.
@@ -42,7 +42,7 @@ public abstract class DesignTimeDbContextFactory<T>(string connectionString, str
     /// <param name="builder">The DbContext options builder to configure.</param>
     /// <param name="connectionString">The connection string to use for the DbContext.</param>
     /// <returns>The configured DbContext options builder.</returns>
-    protected abstract DbContextOptionsBuilder<T> BuildDbContextOptionsBuilder(DbContextOptionsBuilder<T> builder,string connectionString);
+    protected abstract DbContextOptionsBuilder<T> BuildDbContextOptionsBuilder(DbContextOptionsBuilder<T> builder, string connectionString);
 
     /// <summary>Creates an instance of the DbContext using the provided options. This method must be implemented by derived classes to create an instance of the DbContext using the configured options. The implementation should return a new instance of the DbContext, passing the options to its constructor. .</summary>
     /// <param name="options">The DbContext options to use for the DbContext.</param>

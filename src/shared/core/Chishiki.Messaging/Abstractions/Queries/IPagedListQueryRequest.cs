@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        IPagedListQueryRequest.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Paged list query interface for retrieving paginated results.
@@ -8,8 +8,6 @@
 // Copyright (c) Piergiorgio Vagnozzi. All rights reserved.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
-
-using Chishiki;
 
 namespace Chishiki.Messaging.Abstractions.Queries;
 

@@ -51,11 +51,8 @@ public sealed partial class MinioObjectStore(IMinioClient client, IOptions<Minio
         byte[]? result = null;
         try
         {
-            await client.GetObjectAsync(new GetObjectArgs().WithBucket(options.Value.Bucket).WithObject(objectKey)
-                .WithCallbackStream(async (stream, token) =>
-                {
-                    result = await BoundedStreamReader.ReadAsync(stream, maximumBytes, token).ConfigureAwait(false);
-                }), cancellationToken).ConfigureAwait(false);
+            _ = await client.GetObjectAsync(new GetObjectArgs().WithBucket(options.Value.Bucket).WithObject(objectKey)
+                .WithCallbackStream(async (stream, token) => result = await BoundedStreamReader.ReadAsync(stream, maximumBytes, token).ConfigureAwait(false)), cancellationToken).ConfigureAwait(false);
         }
         catch (global::Minio.Exceptions.ObjectNotFoundException exception)
         {
@@ -72,7 +69,7 @@ public sealed partial class MinioObjectStore(IMinioClient client, IOptions<Minio
         ArgumentException.ThrowIfNullOrWhiteSpace(contentType);
         cancellationToken.ThrowIfCancellationRequested();
         using var stream = new MemoryStream(content.ToArray(), writable: false);
-        await client.PutObjectAsync(new PutObjectArgs().WithBucket(options.Value.Bucket).WithObject(objectKey)
+        _ = await client.PutObjectAsync(new PutObjectArgs().WithBucket(options.Value.Bucket).WithObject(objectKey)
             .WithStreamData(stream).WithObjectSize(content.Length).WithContentType(contentType), cancellationToken).ConfigureAwait(false);
         ObjectWritten(logger, content.Length);
     }
@@ -90,9 +87,9 @@ public sealed partial class MinioObjectStore(IMinioClient client, IOptions<Minio
     {
         var objectKey = Key(scope, key);
         cancellationToken.ThrowIfCancellationRequested();
-        if (lifetime.TotalSeconds is < 1 or > 604800)
-            throw new ArgumentOutOfRangeException(nameof(lifetime));
-        return client.PresignedGetObjectAsync(new PresignedGetObjectArgs().WithBucket(options.Value.Bucket)
+        return lifetime.TotalSeconds is < 1 or > 604800
+            ? throw new ArgumentOutOfRangeException(nameof(lifetime))
+            : client.PresignedGetObjectAsync(new PresignedGetObjectArgs().WithBucket(options.Value.Bucket)
             .WithObject(objectKey).WithExpiry((int)lifetime.TotalSeconds));
     }
 
@@ -103,7 +100,7 @@ public sealed partial class MinioObjectStore(IMinioClient client, IOptions<Minio
     public static string Key(string scope, string key)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(scope);
-        ObjectStoreIdentity.ValidateKey(key);
+        _ = ObjectStoreIdentity.ValidateKey(key);
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(scope))) + "/" + key;
     }
 
@@ -123,17 +120,17 @@ public static class MinioObjectStoreServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
-        services.AddOptions<MinioObjectStoreOptions>().Bind(configuration)
+        _ = services.AddOptions<MinioObjectStoreOptions>().Bind(configuration)
             .Validate(settings => !string.IsNullOrWhiteSpace(settings.Endpoint) && !string.IsNullOrWhiteSpace(settings.Bucket)
                 && !string.IsNullOrWhiteSpace(settings.AccessKey) && !string.IsNullOrWhiteSpace(settings.SecretKey),
                 "ObjectStorage requires endpoint, bucket and credentials.").ValidateOnStart();
-        services.AddSingleton<IMinioClient>(provider =>
+        _ = services.AddSingleton(provider =>
         {
             var settings = provider.GetRequiredService<IOptions<MinioObjectStoreOptions>>().Value;
             return new MinioClient().WithEndpoint(settings.Endpoint).WithCredentials(settings.AccessKey, settings.SecretKey)
                 .WithSSL(settings.UseSsl).Build();
         });
-        services.AddSingleton<IObjectStore, MinioObjectStore>();
+        _ = services.AddSingleton<IObjectStore, MinioObjectStore>();
         return services;
     }
 }

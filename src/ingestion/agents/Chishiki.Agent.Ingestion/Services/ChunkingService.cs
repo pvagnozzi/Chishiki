@@ -28,8 +28,5 @@ internal sealed class ChunkingService
         string text,
         int chunkSize,
         int overlap,
-        CancellationToken cancellationToken = default)
-    {
-        return Task.FromResult(TextChunker.Split(text, chunkSize, overlap, cancellationToken));
-    }
+        CancellationToken cancellationToken = default) => Task.FromResult(TextChunker.Split(text, chunkSize, overlap, cancellationToken));
 }

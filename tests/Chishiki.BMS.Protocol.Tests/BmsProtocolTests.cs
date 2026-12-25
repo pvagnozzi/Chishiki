@@ -11,7 +11,6 @@
 
 using System.Text;
 using Chishiki.BMS.Abstractions;
-using Chishiki.BMS.Protocol;
 using NUnit.Framework;
 
 namespace Chishiki.BMS.Protocol.Tests;
@@ -75,10 +74,7 @@ public sealed class BmsChecksumTests
     /// <param name="length">The invalid INFO length.</param>
     [TestCase(-1)]
     [TestCase(4096)]
-    public void PylontechLenId_OutOfRange_Throws(int length)
-    {
-        Assert.That(() => BmsChecksum.PylontechLenId(length), Throws.TypeOf<ArgumentOutOfRangeException>());
-    }
+    public void PylontechLenId_OutOfRange_Throws(int length) => Assert.That(() => BmsChecksum.PylontechLenId(length), Throws.TypeOf<ArgumentOutOfRangeException>());
 
     /// <summary>Verifies the expected behavior for the “Sum32 Sums All Bytes” scenario.</summary>
     [Test]
@@ -95,10 +91,7 @@ public sealed class DalyProtocolTests
 {
     /// <summary>Verifies that an oversized request is rejected instead of silently truncated.</summary>
     [Test]
-    public void BuildRequest_OversizedPayload_ThrowsArgumentException()
-    {
-        Assert.That(() => DalyProtocol.BuildRequest(0x90, data: new byte[9]), Throws.TypeOf<ArgumentException>());
-    }
+    public void BuildRequest_OversizedPayload_ThrowsArgumentException() => Assert.That(() => DalyProtocol.BuildRequest(0x90, data: new byte[9]), Throws.TypeOf<ArgumentException>());
 
     /// <summary>Verifies that an echoed host request is not accepted as a BMS response.</summary>
     [Test]
@@ -196,26 +189,19 @@ public sealed class DalyProtocolTests
     [Test]
     [TestCase((byte)0x10, (byte)0x00, 4.096f)]  // 0x1000 = 4096 mV = 4.096 V
     [TestCase((byte)0x0C, (byte)0xC4, 3.268f)]  // 0x0CC4 = 3268 mV
-    public void ReadCellVoltageConvertsMillivolts(byte hi, byte lo, float expectedV)
-    {
-        Assert.That(DalyProtocol.ReadCellVoltage(hi, lo), Is.EqualTo(expectedV).Within(0.001f));
-    }
+    public void ReadCellVoltageConvertsMillivolts(byte hi, byte lo, float expectedV) => Assert.That(DalyProtocol.ReadCellVoltage(hi, lo), Is.EqualTo(expectedV).Within(0.001f));
 
     /// <summary>Verifies the expected behavior for the “Read Current With Offset30000 Is Zero Amperes” scenario.</summary>
     [Test]
-    public void ReadCurrentWithOffset30000IsZeroAmperes()
-    {
+    public void ReadCurrentWithOffset30000IsZeroAmperes() =>
         // 30000 raw = 0 A
         Assert.That(DalyProtocol.ReadCurrent(0x75, 0x30), Is.EqualTo(0f).Within(0.01f));
-    }
 
     /// <summary>Verifies the expected behavior for the “Read Soc Maps To Fraction” scenario.</summary>
     [Test]
-    public void ReadSocMapsToFraction()
-    {
+    public void ReadSocMapsToFraction() =>
         // 0x01F4 = 500 → 500/1000 = 0.5 = 50%
         Assert.That(DalyProtocol.ReadSoc(0x01, 0xF4), Is.EqualTo(0.5f).Within(0.001f));
-    }
 }
 
 /// <summary>Contains tests for Jk Protocol.</summary>
@@ -253,11 +239,9 @@ public sealed class JkProtocolTests
 
     /// <summary>Verifies the expected behavior for the “Read Cell Voltage Converts Millivolts” scenario.</summary>
     [Test]
-    public void ReadCellVoltageConvertsMillivolts()
-    {
+    public void ReadCellVoltageConvertsMillivolts() =>
         // 0x0CE4 = 3300 mV = 3.300 V
         Assert.That(JkProtocol.ReadCellVoltage(0x0C, 0xE4), Is.EqualTo(3.300f).Within(0.001f));
-    }
 }
 
 /// <summary>Contains tests for Pylontech Protocol.</summary>
@@ -391,15 +375,9 @@ public sealed class SeplosProtocolTests
     [TestCase(0x00, 0x64, 1f)]
     [TestCase(0xFF, 0x9C, -1f)]
     [TestCase(0x00, 0x00, 0f)]
-    public void ReadCurrent_SignedValue_DecodesAmperes(byte high, byte low, float expected)
-    {
-        Assert.That(SeplosProtocol.ReadCurrent(high, low), Is.EqualTo(expected));
-    }
+    public void ReadCurrent_SignedValue_DecodesAmperes(byte high, byte low, float expected) => Assert.That(SeplosProtocol.ReadCurrent(high, low), Is.EqualTo(expected));
 
     /// <summary>Verifies the expected behavior for the “Read Cell Voltage Converts Millivolts” scenario.</summary>
     [Test]
-    public void ReadCellVoltageConvertsMillivolts()
-    {
-        Assert.That(SeplosProtocol.ReadCellVoltage(0x0C, 0xE4), Is.EqualTo(3.300f).Within(0.001f));
-    }
+    public void ReadCellVoltageConvertsMillivolts() => Assert.That(SeplosProtocol.ReadCellVoltage(0x0C, 0xE4), Is.EqualTo(3.300f).Within(0.001f));
 }

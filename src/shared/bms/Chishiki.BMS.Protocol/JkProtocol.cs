@@ -163,12 +163,7 @@ public static class JkProtocol
         // Data = bytes 11 .. endByteIndex - 4 (recNo bytes)
         var dataStart = HeaderSize;
         var dataEnd = endByteIndex - 4;
-        if (dataEnd <= dataStart)
-        {
-            return [];
-        }
-
-        return frame[dataStart..dataEnd].ToArray();
+        return dataEnd <= dataStart ? [] : frame[dataStart..dataEnd].ToArray();
     }
 
     #endregion

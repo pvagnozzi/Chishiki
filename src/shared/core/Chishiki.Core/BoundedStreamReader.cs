@@ -34,7 +34,7 @@ public static class BoundedStreamReader
             while (true)
             {
                 // Read one byte past the remaining budget to detect oversized/chunked responses.
-                var count = (int)Math.Min(buffer.Length, (long)maximumBytes - destination.Length + 1);
+                var count = (int)Math.Min(buffer.Length, maximumBytes - destination.Length + 1);
                 var read = await source.ReadAsync(buffer.AsMemory(0, count), cancellationToken).ConfigureAwait(false);
                 if (read == 0)
                 {

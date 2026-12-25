@@ -9,7 +9,6 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
-using Chishiki.Vision.Abstraction;
 using Chishiki.Vision.Abstraction.Detectors;
 using Chishiki.Vision.OpenCV.Detectors.Objects;
 using Microsoft.Extensions.Logging;

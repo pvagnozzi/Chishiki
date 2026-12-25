@@ -47,7 +47,7 @@ public static class RetryPolicy
     {
         ArgumentOutOfRangeException.ThrowIfNegative(attempt);
         var backoff = TimeSpan.FromSeconds(Math.Min(3600, 5 * Math.Pow(2, Math.Min(attempt, 10)))
-            + Random.Shared.NextDouble() * 5);
+            + (Random.Shared.NextDouble() * 5));
         return exception is RateLimitException limit && limit.RetryAfter > backoff ? limit.RetryAfter : backoff;
     }
 }

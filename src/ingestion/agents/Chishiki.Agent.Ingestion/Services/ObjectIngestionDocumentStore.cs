@@ -9,7 +9,6 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
-using System.Text.Json;
 using Chishiki.Agent.Ingestion.Models;
 using Chishiki.Ingestion.Documentation.Extraction;
 
@@ -25,7 +24,7 @@ public sealed class ObjectIngestionDocumentStore(IObjectStore objectStore, TextD
     public async Task<string> ReadTextAsync(IngestionEvent document, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(document);
-        ObjectStoreIdentity.ValidateKey(document.SourceUri);
+        _ = ObjectStoreIdentity.ValidateKey(document.SourceUri);
         if (!document.SourceUri.StartsWith("documents/", StringComparison.Ordinal))
             throw new ArgumentException("SourceUri must be a relative documents/ object key.", nameof(document));
         var content = await objectStore.ReadAsync(Scope(document), document.SourceUri,
@@ -42,7 +41,10 @@ public sealed class ObjectIngestionDocumentStore(IObjectStore objectStore, TextD
         if (document.RequestId == Guid.Empty || chunks.Any(chunk => chunk.TenantId != document.TenantId ||
             chunk.CorpusId != document.CorpusId || chunk.DocumentId != document.RequestId) ||
             chunks.Select(chunk => chunk.ChunkId).Distinct(StringComparer.Ordinal).Count() != chunks.Count)
+        {
             throw new ArgumentException("Chunks must have unique IDs and belong to the source tenant, corpus and document.", nameof(chunks));
+        }
+
         var content = JsonSerializer.SerializeToUtf8Bytes(chunks);
         if (content.Length > 64 * 1024 * 1024)
             throw new InvalidDataException("Serialized chunks exceed 64 MiB.");

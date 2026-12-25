@@ -26,8 +26,8 @@ public static class ServiceExtensions
     public static IServiceCollection AddBmsSeplos(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
-        services.AddBmsCommon();
-        services.Replace(ServiceDescriptor.Singleton<IBmsFactory, SeplosBmsFactory>());
+        _ = services.AddBmsCommon();
+        _ = services.Replace(ServiceDescriptor.Singleton<IBmsFactory, SeplosBmsFactory>());
         return services;
     }
 }

@@ -79,7 +79,7 @@ public sealed partial class HttpDocumentationSourceDriver : Disposable, IDocumen
         {
             using var response = await _client.GetAsync(request.Uri, HttpCompletionOption.ResponseHeadersRead,
                 deadline.Token).ConfigureAwait(false);
-            response.EnsureSuccessStatusCode();
+            _ = response.EnsureSuccessStatusCode();
             var mediaType = response.Content.Headers.ContentType?.MediaType?.ToLowerInvariant();
             if (mediaType is not ("text/html" or "application/xhtml+xml" or "text/plain" or "application/pdf"))
             {

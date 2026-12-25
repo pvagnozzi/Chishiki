@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        SortableAttribute.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Attribute marking properties as sortable in query specifications.
@@ -11,7 +11,7 @@
 namespace Chishiki.Data.Annotations;
 
 /// <summary>Sortable attribute.</summary>
-/// <seealso cref="System.Attribute" />
+/// <seealso cref="Attribute" />
 [AttributeUsage(AttributeTargets.Property)]
 public class SortableAttribute(bool sortable = false, string? sortExpression = null) : Attribute
 {

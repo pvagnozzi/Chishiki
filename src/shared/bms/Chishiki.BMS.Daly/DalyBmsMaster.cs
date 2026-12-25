@@ -112,7 +112,9 @@ public sealed class DalyBmsMaster : BmsMaster
             throw new BmsException(BmsProtocol.Daly, "Daly alarm response must contain eight data bytes.");
         if ((data[2] & 0xB0) != 0 || (data[3] & 0xFE) != 0 || (data[4] & 0xFC) != 0 ||
             (data[5] & 0x3F) != 0 || data[6] != 0 || data[7] != 0)
+        {
             throw new BmsException(BmsProtocol.Daly, "Daly reported faults not represented by the alarm model.");
+        }
 
         var alarms = ParseAlarms(data);
         var protections = ParseProtections(data);
@@ -150,7 +152,7 @@ public sealed class DalyBmsMaster : BmsMaster
         foreach (var frame in frames)
         {
             for (var i = 0; i < 3 && voltages.Count < count; i++)
-                voltages.Add(DalyProtocol.ReadCellVoltage(frame[1 + i * 2], frame[2 + i * 2]));
+                voltages.Add(DalyProtocol.ReadCellVoltage(frame[1 + (i * 2)], frame[2 + (i * 2)]));
         }
         return voltages;
     }
@@ -243,9 +245,9 @@ public sealed class DalyBmsMaster : BmsMaster
     private static byte[] UnwrapSingleResponse(byte[] response, byte command)
     {
         var data = DalyProtocol.UnwrapResponse(response, command);
-        if (data.Length != DalyProtocol.DefaultDataLen)
-            throw new BmsException(BmsProtocol.Daly, "Daly response must contain eight data bytes.");
-        return data;
+        return data.Length != DalyProtocol.DefaultDataLen
+            ? throw new BmsException(BmsProtocol.Daly, "Daly response must contain eight data bytes.")
+            : data;
     }
 
     /// <summary>Decodes supported Daly level-one alarms.</summary>

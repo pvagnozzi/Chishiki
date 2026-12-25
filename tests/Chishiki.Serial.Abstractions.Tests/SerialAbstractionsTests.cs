@@ -9,7 +9,6 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 using System.Text;
-using Chishiki.Serial.Abstractions;
 using NUnit.Framework;
 
 namespace Chishiki.Serial.Abstractions.Tests;

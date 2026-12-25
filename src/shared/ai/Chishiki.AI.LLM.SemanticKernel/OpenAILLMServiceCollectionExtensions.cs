@@ -29,11 +29,11 @@ public static class OpenAILLMServiceCollectionExtensions
     {
         var options = new OpenAIOptions();
         configure?.Invoke(options);
-        services.AddSingleton(options);
+        _ = services.AddSingleton(options);
 
         var kernelBuilder = services.AddKernel();
-        kernelBuilder.AddOpenAIChatCompletion(options.ChatModelId, options.ApiKey, options.OrganizationId);
-        kernelBuilder.AddOpenAIEmbeddingGenerator(options.EmbeddingModelId, options.ApiKey, options.OrganizationId);
+        _ = kernelBuilder.AddOpenAIChatCompletion(options.ChatModelId, options.ApiKey, options.OrganizationId);
+        _ = kernelBuilder.AddOpenAIEmbeddingGenerator(options.EmbeddingModelId, options.ApiKey, options.OrganizationId);
 
         SemanticKernelServiceRegistration.RegisterCoreServices(services, options.ChatModelId, "openai");
         return services;

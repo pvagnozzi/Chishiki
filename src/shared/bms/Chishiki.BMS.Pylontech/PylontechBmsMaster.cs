@@ -132,7 +132,7 @@ public sealed class PylontechBmsMaster : BmsMaster
             return result;
 
         var cellCount = data[0];
-        var tempOffset = 1 + cellCount * 2;
+        var tempOffset = 1 + (cellCount * 2);
         if (tempOffset >= data.Length)
             return result;
 
@@ -158,8 +158,8 @@ public sealed class PylontechBmsMaster : BmsMaster
         var cells = ParseCellVoltages(analog);
         var temps = ParseTemperatures(analog);
         var cellCount = analog.Length > 0 ? analog[0] : 0;
-        var tempCount = analog.Length > cellCount * 2 + 1 ? analog[cellCount * 2 + 1] : 0;
-        var packOffset = 1 + cellCount * 2 + 1 + tempCount * 2;
+        var tempCount = analog.Length > (cellCount * 2) + 1 ? analog[(cellCount * 2) + 1] : 0;
+        var packOffset = 1 + (cellCount * 2) + 1 + (tempCount * 2);
 
         float packV = 0f, curr = 0f, soc = 0f, remainAh = 0f;
 

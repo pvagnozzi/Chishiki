@@ -26,7 +26,7 @@ public sealed class ProviderRetryPolicy : IRetryPolicy
         new PolicyContext<T>(this, context);
 
     private sealed class PolicyContext<T>(ProviderRetryPolicy policy, T context)
-        : Chishiki.Disposable, RetryPolicyContext<T> where T : class, PipeContext
+        : Disposable, RetryPolicyContext<T> where T : class, PipeContext
     {
         private readonly CancellationTokenSource _cancellation =
             CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken);

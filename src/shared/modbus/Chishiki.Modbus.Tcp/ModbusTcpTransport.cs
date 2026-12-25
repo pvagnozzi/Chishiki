@@ -9,8 +9,6 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
-using System.Buffers.Binary;
-using System.Net;
 using System.Net.Sockets;
 using Chishiki.Modbus.Abstractions;
 using Chishiki.Modbus.Protocol;
@@ -122,16 +120,11 @@ public sealed class ModbusTcpTransport : Disposable, IModbusTransport
             await stream.WriteAsync(adu.AsMemory(), cancellationToken).ConfigureAwait(false);
 
             // Broadcast — no response.
-            if (slaveAddress == 0)
-            {
-                return [];
-            }
-
-            return await ReadResponseAsync(stream, txId, cancellationToken).ConfigureAwait(false);
+            return slaveAddress == 0 ? [] : await ReadResponseAsync(stream, txId, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
-            _lock.Release();
+            _ = _lock.Release();
         }
     }
 

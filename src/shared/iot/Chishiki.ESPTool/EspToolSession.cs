@@ -363,12 +363,9 @@ public sealed class EspToolSession : Disposable
         ArgumentOutOfRangeException.ThrowIfZero(length);
         EnsureSynchronized();
 
-        if (!IsStubLoaderActive)
-        {
-            throw CreateReadFlashWithoutStubException();
-        }
-
-        return await ReadFlashThroughStubAsync(flashOffset, length, cancellationToken).ConfigureAwait(false);
+        return !IsStubLoaderActive
+            ? throw CreateReadFlashWithoutStubException()
+            : await ReadFlashThroughStubAsync(flashOffset, length, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Reads the MD5 digest reported by the target for a specific flash region.</summary>
@@ -384,12 +381,9 @@ public sealed class EspToolSession : Disposable
         ArgumentOutOfRangeException.ThrowIfZero(length);
         EnsureSynchronized();
 
-        if (!IsStubLoaderActive)
-        {
-            throw CreateReadFlashWithoutStubException();
-        }
-
-        return await ReadFlashMd5ThroughStubAsync(flashOffset, length, cancellationToken).ConfigureAwait(false);
+        return !IsStubLoaderActive
+            ? throw CreateReadFlashWithoutStubException()
+            : await ReadFlashMd5ThroughStubAsync(flashOffset, length, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Verifies a flash region by comparing the target MD5 digest against the local firmware image.</summary>
@@ -569,13 +563,13 @@ public sealed class EspToolSession : Disposable
     {
         if (payload.Length == 12)
         {
-            var flags = BinaryPrimitives.ReadUInt32LittleEndian(payload.Slice(0, 4));
+            var flags = BinaryPrimitives.ReadUInt32LittleEndian(payload[..4]);
             return new SecurityInfo(flags, chipId: null);
         }
 
         if (payload.Length == 20)
         {
-            var flags = BinaryPrimitives.ReadUInt32LittleEndian(payload.Slice(0, 4));
+            var flags = BinaryPrimitives.ReadUInt32LittleEndian(payload[..4]);
             var chipId = BinaryPrimitives.ReadUInt32LittleEndian(payload.Slice(12, 4));
             return new SecurityInfo(flags, chipId);
         }
@@ -645,12 +639,9 @@ public sealed class EspToolSession : Disposable
 #pragma warning disable CA5351 // Do Not Use Broken Cryptographic Algorithms
         var actualDigest = Convert.ToHexStringLower(MD5.HashData(data));
 #pragma warning restore CA5351
-        if (!string.Equals(expectedDigest, actualDigest, StringComparison.OrdinalIgnoreCase))
-        {
-            throw new EspToolException($"Digest mismatch: expected {expectedDigest}, got {actualDigest}.");
-        }
-
-        return data;
+        return !string.Equals(expectedDigest, actualDigest, StringComparison.OrdinalIgnoreCase)
+            ? throw new EspToolException($"Digest mismatch: expected {expectedDigest}, got {actualDigest}.")
+            : data;
     }
 
     /// <summary>Reads the MD5 digest reported by the target for a specific flash region through the active stub loader.</summary>
@@ -669,17 +660,11 @@ public sealed class EspToolSession : Disposable
     /// <returns>The exception describing the unsupported no-stub flash-read state.</returns>
     private EspToolException CreateReadFlashWithoutStubException()
     {
-        if (ChipIdentity.IsSecureDownloadMode)
-        {
-            return new EspToolException($"The requested operation requires an active stub loader. Chip target '{ChipTarget}' is in secure download mode and no ROM flash-read fallback is available.");
-        }
-
-        if (EspToolEmbeddedStubCatalog.SupportedTargets.Contains(ChipTarget))
-        {
-            return new EspToolException($"The requested operation requires an active stub loader. No ROM flash-read fallback is available for chip target '{ChipTarget}'. Call LoadEmbeddedStubAsync() before reading flash.");
-        }
-
-        return new EspToolException($"The requested operation requires an active stub loader. No ROM flash-read fallback or embedded stub artifact is available for chip target '{ChipTarget}'.");
+        return ChipIdentity.IsSecureDownloadMode
+            ? new EspToolException($"The requested operation requires an active stub loader. Chip target '{ChipTarget}' is in secure download mode and no ROM flash-read fallback is available.")
+            : EspToolEmbeddedStubCatalog.SupportedTargets.Contains(ChipTarget)
+            ? new EspToolException($"The requested operation requires an active stub loader. No ROM flash-read fallback is available for chip target '{ChipTarget}'. Call LoadEmbeddedStubAsync() before reading flash.")
+            : new EspToolException($"The requested operation requires an active stub loader. No ROM flash-read fallback or embedded stub artifact is available for chip target '{ChipTarget}'.");
     }
 
     /// <summary>Writes a raw firmware image using the ROM flash commands.</summary>

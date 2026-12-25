@@ -9,11 +9,11 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
-using System.Linq.Expressions;
-using Chishiki.Data.Specifications;
 using System.Data;
 using System.Diagnostics;
+using System.Linq.Expressions;
 using Chishiki.Data.Models;
+using Chishiki.Data.Specifications;
 using Chishiki.Reflection;
 
 namespace Chishiki.Data;

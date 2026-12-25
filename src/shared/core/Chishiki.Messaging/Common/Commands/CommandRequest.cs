@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        CommandRequest.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Base record for command requests.
@@ -10,7 +10,6 @@
 // -----------------------------------------------------------------------------
 
 using Chishiki.Messaging.Abstractions.Commands;
-using Chishiki.Messaging.Common;
 
 namespace Chishiki.Messaging.Common.Commands;
 

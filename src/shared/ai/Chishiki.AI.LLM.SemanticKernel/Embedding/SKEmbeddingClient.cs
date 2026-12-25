@@ -20,11 +20,11 @@ namespace Chishiki.AI.LLM.SemanticKernel.Embedding;
 /// <param name="embeddingGenerator">The Microsoft.Extensions.AI embedding generator.</param>
 /// <param name="logger">Logger instance.</param>
 public sealed partial class SKEmbeddingClient(
-    IEmbeddingGenerator<string, Microsoft.Extensions.AI.Embedding<float>> embeddingGenerator,
+    IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
     ILogger<SKEmbeddingClient> logger) : Service(logger), ILLMEmbeddingClient
 {
     /// <summary>Gets the underlying embedding generator for use by other components.</summary>
-    internal IEmbeddingGenerator<string, Microsoft.Extensions.AI.Embedding<float>> Generator => embeddingGenerator;
+    internal IEmbeddingGenerator<string, Embedding<float>> Generator => embeddingGenerator;
 
     /// <inheritdoc/>
     public async Task<ReadOnlyMemory<float>> GenerateEmbeddingAsync(

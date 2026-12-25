@@ -82,7 +82,7 @@ public sealed class JkBmsMaster : BmsMaster
     {
         var data = new byte[] { 0x00, register, value };
         var req = JkProtocol.BuildRequest(JkProtocol.CmdSetValue, data, source: JkProtocol.SourceRs485);
-        await SendWithRetryAsync(req, ct).ConfigureAwait(false);
+        _ = await SendWithRetryAsync(req, ct).ConfigureAwait(false);
     }
 
     /// <summary>Performs the parse jk data operation using the supplied arguments.</summary>
@@ -95,7 +95,7 @@ public sealed class JkBmsMaster : BmsMaster
         // JK BMS info frame contains cells then pack info
         // Simplified: parse first cells, then pack voltage / current / SOC
         var offset = 0;
-        var cellCount = data.Length > 0 ? (int)data[offset++] : 0;
+        var cellCount = data.Length > 0 ? data[offset++] : 0;
         var cells = new List<float>();
         for (var i = 0; i < cellCount && offset + 1 < data.Length; i++, offset += 2)
             cells.Add(JkProtocol.ReadCellVoltage(data[offset], data[offset + 1]));

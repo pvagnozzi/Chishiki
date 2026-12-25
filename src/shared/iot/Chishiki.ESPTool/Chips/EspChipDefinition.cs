@@ -77,12 +77,9 @@ internal abstract class EspChipDefinition
     /// <exception cref="EspToolException">Thrown when the target is not supported.</exception>
     public static EspChipDefinition Create(EspChipTarget target)
     {
-        if (Definitions.TryGetValue(target, out var definition))
-        {
-            return definition;
-        }
-
-        throw new EspToolException($"The chip target '{target}' is not supported by this version of Chishiki.ESPTool.");
+        return Definitions.TryGetValue(target, out var definition)
+            ? definition
+            : throw new EspToolException($"The chip target '{target}' is not supported by this version of Chishiki.ESPTool.");
     }
 
     /// <summary>Attempts to resolve a chip definition from a ROM chip identifier.</summary>
@@ -322,7 +319,7 @@ internal abstract class EspChipDefinition
     /// <param name="value">The value to align.</param>
     /// <param name="alignment">The required alignment.</param>
     /// <returns>The aligned value.</returns>
-    protected static uint AlignUp(uint value, uint alignment) => ((value + alignment - 1) / alignment) * alignment;
+    protected static uint AlignUp(uint value, uint alignment) => (value + alignment - 1) / alignment * alignment;
 
     /// <summary>Provides the current generic ROM bootloader implementation.</summary>
     private sealed class GenericRomChipDefinition : EspChipDefinition

@@ -120,11 +120,11 @@ public sealed class WorkManagementTests
     public async Task WorkItemValidationRejectsInvalidMutations()
     {
         using var client = new AzureDevOpsClient(new DevOpsClientOptions { BaseUri = new Uri("https://dev.azure.com/org/") }, new Handler((_, _) => throw new AssertionException("No I/O expected.")));
-        await Assert.ThrowsAsync<ArgumentException>(async () => await client.WorkItems.UpdateAsync("proj", 12, []));
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async () => await client.WorkItems.GetBatchAsync("proj", Enumerable.Range(1, 201).ToArray()));
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async () => await client.WorkItems.GetAsync("proj", 0));
-        await Assert.ThrowsAsync<ArgumentException>(async () => await client.Sprints.UpdateAsync("proj", "safe/../escape", new { name = "Invalid" }));
-        await Assert.ThrowsAsync<NotSupportedException>(async () => await client.SecurityNamespaces().CreateAsync(new { name = "Invalid" }));
+        _ = await Assert.ThrowsAsync<ArgumentException>(async () => await client.WorkItems.UpdateAsync("proj", 12, []));
+        _ = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async () => await client.WorkItems.GetBatchAsync("proj", [.. Enumerable.Range(1, 201)]));
+        _ = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(async () => await client.WorkItems.GetAsync("proj", 0));
+        _ = await Assert.ThrowsAsync<ArgumentException>(async () => await client.Sprints.UpdateAsync("proj", "safe/../escape", new { name = "Invalid" }));
+        _ = await Assert.ThrowsAsync<NotSupportedException>(async () => await client.SecurityNamespaces().CreateAsync(new { name = "Invalid" }));
     }
 
     /// <summary>Verifies named GraphQL project mutations and retained creation IDs.</summary>
@@ -201,7 +201,7 @@ public sealed class WorkManagementTests
         }));
         var upload = await client.WorkItems.UploadAttachmentAsync("proj", "design notes.txt", (byte[])[1, 2, 3]);
         Assert.That(upload.Value.GetProperty("id").GetString(), Is.EqualTo("attachment"));
-        await Assert.ThrowsAsync<InvalidDataException>(async () => await client.WorkItems.UploadAttachmentAsync("proj", "large", new byte[5]));
+        _ = await Assert.ThrowsAsync<InvalidDataException>(async () => await client.WorkItems.UploadAttachmentAsync("proj", "large", new byte[5]));
         var item = await client.WorkItems.GetAsync("proj", 12);
         Assert.That(item.Value!.Fields["Custom.Value"].GetInt32(), Is.EqualTo(42));
         Assert.That(item.Value.AdditionalFields["futureField"].GetBoolean(), Is.True);

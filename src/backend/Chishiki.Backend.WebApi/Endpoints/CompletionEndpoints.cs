@@ -9,7 +9,6 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
-using System.Text;
 using System.Text.Json;
 using Chishiki.Agent.Abstractions.Interfaces;
 using Chishiki.Agent.Abstractions.Models;
@@ -34,7 +33,7 @@ public static class CompletionEndpoints
         var api = app.MapGroup("/v1").RequireAuthorization();
 
         // ── GET /v1/models ────────────────────────────────────────────────
-        api.MapGet("/models", async (IOrchestrator orchestrator, CancellationToken ct) =>
+        _ = api.MapGet("/models", async (IOrchestrator orchestrator, CancellationToken ct) =>
         {
             var models = await orchestrator.ListModelsAsync(ct);
             return Results.Ok(new
@@ -53,7 +52,7 @@ public static class CompletionEndpoints
         .WithSummary("Lists all available models across configured providers.");
 
         // ── POST /v1/chat/completions ──────────────────────────────────────
-        api.MapPost("/chat/completions", async (
+        _ = api.MapPost("/chat/completions", async (
             HttpContext http,
             IOrchestrator orchestrator,
             CompletionRequest request,
@@ -89,7 +88,7 @@ public static class CompletionEndpoints
         .WithSummary("Creates a chat completion. Supports streaming via SSE when stream=true.");
 
         // ── GET /v1/plugins ────────────────────────────────────────────────
-        api.MapGet("/plugins", (IOrchestrator orchestrator) =>
+        _ = api.MapGet("/plugins", (IOrchestrator orchestrator) =>
             Results.Ok(orchestrator.Plugins.Select(p => new
             {
                 p.Id,
@@ -102,7 +101,7 @@ public static class CompletionEndpoints
         .WithSummary("Lists all currently loaded plugins and their capabilities.");
 
         // ── POST /v1/plugins/{id}/capabilities/{cap} ──────────────────────
-        api.MapPost("/plugins/{pluginId}/capabilities/{capabilityName}",
+        _ = api.MapPost("/plugins/{pluginId}/capabilities/{capabilityName}",
             async (string pluginId, string capabilityName, IOrchestrator orchestrator,
                    CapabilityRequest request, CancellationToken ct) =>
             {

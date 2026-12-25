@@ -31,8 +31,8 @@ public static class ServiceExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
 
-        services.AddModbusCommon();
-        services.Replace(ServiceDescriptor.Singleton<IModbusFactory, SerialModbusFactory>());
+        _ = services.AddModbusCommon();
+        _ = services.Replace(ServiceDescriptor.Singleton<IModbusFactory, SerialModbusFactory>());
 
         return services;
     }

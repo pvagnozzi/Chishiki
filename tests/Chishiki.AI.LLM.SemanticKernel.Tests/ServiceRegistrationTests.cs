@@ -39,13 +39,13 @@ public sealed class ServiceRegistrationTests
         switch (provider)
         {
             case "openai":
-                services.AddOpenAILLMClient(options => { options.ApiKey = "test-key"; options.ChatModelId = "chat"; options.EmbeddingModelId = "embedding"; });
+                _ = services.AddOpenAILLMClient(options => { options.ApiKey = "test-key"; options.ChatModelId = "chat"; options.EmbeddingModelId = "embedding"; });
                 break;
             case "azure-openai":
-                services.AddAzureOpenAILLMClient(options => { options.ApiKey = "test-key"; options.Endpoint = "https://test.openai.azure.com"; options.ChatModelId = "chat"; options.EmbeddingModelId = "embedding"; });
+                _ = services.AddAzureOpenAILLMClient(options => { options.ApiKey = "test-key"; options.Endpoint = "https://test.openai.azure.com"; options.ChatModelId = "chat"; options.EmbeddingModelId = "embedding"; });
                 break;
             case "ollama":
-                services.AddOllamaLLMClient(options => { options.ChatModelId = "chat"; options.EmbeddingModelId = "embedding"; });
+                _ = services.AddOllamaLLMClient(options => { options.ChatModelId = "chat"; options.EmbeddingModelId = "embedding"; });
                 break;
         }
 
@@ -62,8 +62,8 @@ public sealed class ServiceRegistrationTests
     public async Task ChatAndFacadeResolveWithoutVectorStore()
     {
         var services = new ServiceCollection();
-        services.AddLogging();
-        services.AddOllamaLLMClient(_ => { });
+        _ = services.AddLogging();
+        _ = services.AddOllamaLLMClient(_ => { });
         await using var provider = services.BuildServiceProvider();
         Assert.That(provider.GetRequiredService<ILLMChatClient>(), Is.TypeOf<SKChatClient>());
         Assert.That(provider.GetRequiredService<ILLMClient>(), Is.TypeOf<SKLLMClient>());
@@ -74,10 +74,10 @@ public sealed class ServiceRegistrationTests
     public async Task RagResolvesWithConfiguredVectorStoreWithoutFacadeCycle()
     {
         var services = new ServiceCollection();
-        services.AddLogging();
-        services.AddOllamaLLMClient(_ => { });
-        services.AddSingleton(Substitute.For<VectorStore>());
-        services.AddSingleton(Substitute.For<IEmbeddingGenerator<string, Embedding<float>>>());
+        _ = services.AddLogging();
+        _ = services.AddOllamaLLMClient(_ => { });
+        _ = services.AddSingleton(Substitute.For<VectorStore>());
+        _ = services.AddSingleton(Substitute.For<IEmbeddingGenerator<string, Embedding<float>>>());
         await using var provider = services.BuildServiceProvider();
         Assert.That(provider.GetRequiredService<ILLMRagClient>(), Is.TypeOf<SKRagClient>());
     }

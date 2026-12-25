@@ -87,9 +87,9 @@ public sealed partial class GitHubClient : DevOpsClientBase
         string? itemsProperty = null, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var firstQuery = query is null ? new Dictionary<string, string>() : new Dictionary<string, string>(query);
-        firstQuery.TryAdd("per_page", "100");
+        _ = firstQuery.TryAdd("per_page", "100");
         var visited = new HashSet<string>(StringComparer.Ordinal);
-        string? path = relativePath;
+        var path = relativePath;
         for (var page = 0; path is not null; page++)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -112,10 +112,16 @@ public sealed partial class GitHubClient : DevOpsClientBase
             }
             path = null;
             if (response.Headers.TryGetValue("Link", out var links))
+            {
                 foreach (var link in links)
+                {
                     foreach (Match match in LinkPattern().Matches(link))
+                    {
                         if (match.Groups["rel"].Value.Split(' ').Contains("next", StringComparer.Ordinal))
                             path = RelativeContinuation(new Uri(match.Groups["url"].Value, UriKind.Absolute));
+                    }
+                }
+            }
         }
     }
 

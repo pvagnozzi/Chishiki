@@ -106,8 +106,8 @@ public sealed class SeplosBmsMaster : BmsMaster
         if (data.Length < 3)
             throw new BmsException(BmsProtocol.Seplos, "Telemetry header is truncated.");
         var cellCount = data[2];
-        int offset = 3;
-        if (data.Length < offset + cellCount * 2 + 1)
+        var offset = 3;
+        if (data.Length < offset + (cellCount * 2) + 1)
             throw new BmsException(BmsProtocol.Seplos, "Cell voltage data is truncated.");
         for (var i = 0; i < cellCount; i++, offset += 2)
             result.Add(SeplosProtocol.ReadCellVoltage(data[offset], data[offset + 1]));
@@ -121,9 +121,9 @@ public sealed class SeplosBmsMaster : BmsMaster
     {
         var result = new List<float>();
         _ = ParseCellVoltages(data);
-        var offset = 3 + data[2] * 2;
+        var offset = 3 + (data[2] * 2);
         var tempCount = data[offset++];
-        if (data.Length < offset + tempCount * 2)
+        if (data.Length < offset + (tempCount * 2))
             throw new BmsException(BmsProtocol.Seplos, "Temperature data is truncated.");
         for (var i = 0; i < tempCount; i++, offset += 2)
             result.Add(SeplosProtocol.ReadTemperature(data[offset], data[offset + 1]));
@@ -139,8 +139,8 @@ public sealed class SeplosBmsMaster : BmsMaster
     {
         var cells = ParseCellVoltages(tele);
         var temps = ParseTemperatures(tele);
-        var offset = 3 + tele[2] * 2;
-        offset += 1 + tele[offset] * 2;
+        var offset = 3 + (tele[2] * 2);
+        offset += 1 + (tele[offset] * 2);
         if (tele.Length < offset + 17 || tele[offset + 6] < 5)
             throw new BmsException(BmsProtocol.Seplos, "Telemetry measurements are truncated.");
         var curr = SeplosProtocol.ReadCurrent(tele[offset], tele[offset + 1]);
@@ -182,7 +182,10 @@ public sealed class SeplosBmsMaster : BmsMaster
         offset += 1 + data[offset];
         if (data.Length < offset + 8 || data[offset + 2] < 5 ||
             data.Length < offset + 3 + data[offset + 2])
+        {
             throw new BmsException(BmsProtocol.Seplos, "Alarm flags are truncated.");
+        }
+
         var voltage = data[offset + 4];
         var temperature = data[offset + 5];
         var current = data[offset + 7];

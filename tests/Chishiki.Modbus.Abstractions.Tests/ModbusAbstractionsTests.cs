@@ -9,7 +9,6 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
-using Chishiki.Modbus.Abstractions;
 using NUnit.Framework;
 
 namespace Chishiki.Modbus.Abstractions.Tests;

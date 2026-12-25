@@ -10,7 +10,6 @@
 // -----------------------------------------------------------------------------
 
 using Microsoft.Extensions.Logging;
-using Orleans.Concurrency;
 
 namespace Chishiki.Orleans.Grains;
 
@@ -134,7 +133,7 @@ public sealed partial class WikiGrain(
     public async Task DeletePageAsync(Guid pageId, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        state.State.Pages.Remove(pageId);
+        _ = state.State.Pages.Remove(pageId);
         await state.WriteStateAsync(cancellationToken);
         LogPageDeleted(this.GetPrimaryKeyString(), pageId);
     }

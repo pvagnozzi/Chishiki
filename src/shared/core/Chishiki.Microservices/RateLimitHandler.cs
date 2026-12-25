@@ -28,7 +28,10 @@ public sealed class RateLimitHandler : DelegatingHandler
             && remaining.Any(value => value == "0");
         if (response.StatusCode != HttpStatusCode.TooManyRequests
             && !(response.StatusCode == HttpStatusCode.Forbidden && exhausted))
+        {
             return response;
+        }
+
         var delay = GetCooldown(response, DateTimeOffset.UtcNow);
         response.Dispose();
         throw new RateLimitException(delay);

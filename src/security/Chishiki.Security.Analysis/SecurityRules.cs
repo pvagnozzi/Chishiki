@@ -175,12 +175,18 @@ public static class DependencyRuleEvaluator
             return Result(EvaluationOutcome.Unknown, "The installed version is missing or invalid.");
         if (purlIdentity.Length > 1 && (!NuGetVersion.TryParse(purlIdentity[1], out var purlVersion)
             || !VersionComparer.VersionRelease.Equals(version, purlVersion)))
+        {
             return Result(EvaluationOutcome.Unknown, "Package version and purl disagree.");
+        }
+
         if (product.PackageUrl is not null && !product.PackageUrl.StartsWith("pkg:nuget/", StringComparison.OrdinalIgnoreCase))
             return Result(EvaluationOutcome.Unknown, "The source package URL disagrees with its ecosystem.");
         if (product.PackageUrl is not null && !string.Equals(Uri.UnescapeDataString(product.PackageUrl["pkg:nuget/".Length..].Split('?', '#', '@')[0]),
             product.Name, StringComparison.OrdinalIgnoreCase))
+        {
             return Result(EvaluationOutcome.Unknown, "The source package name and package URL disagree.");
+        }
+
         if (product.KnownAffectedVersions.Any(value => !NuGetVersion.TryParse(value, out _)))
             return Result(EvaluationOutcome.Unsupported, "An explicit affected version cannot be interpreted as NuGet.");
         if (product.KnownAffectedVersions.Any(value => NuGetVersion.TryParse(value, out var known) && VersionComparer.VersionRelease.Equals(version, known)))
@@ -218,7 +224,9 @@ public static class DependencyRuleEvaluator
                     open = false;
                 }
                 else
+                {
                     return Result(EvaluationOutcome.Unsupported, "Unknown range event.");
+                }
             }
             if (open)
             { matches |= start is null || VersionComparer.VersionRelease.Compare(version, start) >= 0; evaluated = true; }

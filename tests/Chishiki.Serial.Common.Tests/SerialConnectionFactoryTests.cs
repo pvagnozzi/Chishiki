@@ -10,7 +10,6 @@
 // -----------------------------------------------------------------------------
 
 using Chishiki.Serial.Abstractions;
-using Chishiki.Serial.Common;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -31,7 +30,7 @@ public sealed class SerialConnectionFactoryTests
     public void SetUp()
     {
         _loggerFactory = Substitute.For<ILoggerFactory>();
-        _loggerFactory.CreateLogger(Arg.Any<string>()).Returns(NullLogger.Instance);
+        _ = _loggerFactory.CreateLogger(Arg.Any<string>()).Returns(NullLogger.Instance);
     }
 
     /// <summary>Verifies the expected behavior for the “Create Connection Returns Closed Connection With Supplied Options” scenario.</summary>
@@ -89,7 +88,7 @@ public sealed class SerialConnectionFactoryTests
     {
         var services = new ServiceCollection();
 
-        services.AddSerialCommon();
+        _ = services.AddSerialCommon();
 
         var provider = services.BuildServiceProvider();
         var ex = Assert.Throws<InvalidOperationException>(() =>

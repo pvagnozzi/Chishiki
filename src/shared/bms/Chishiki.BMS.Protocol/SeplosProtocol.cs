@@ -67,16 +67,9 @@ public static class SeplosProtocol
     {
         _ = expectedCid2;
         var (address, status, info) = ParseFrame(frame);
-        if (expectedAddress.HasValue && address != expectedAddress.Value)
-        {
-            throw new BmsException(BmsProtocol.Seplos, "Seplos response address does not match the request.");
-        }
-        if (status != RtnOk)
-        {
-            throw new BmsException(BmsProtocol.Seplos, $"Seplos BMS returned error code 0x{status:X2}.");
-        }
-
-        return info;
+        return expectedAddress.HasValue && address != expectedAddress.Value
+            ? throw new BmsException(BmsProtocol.Seplos, "Seplos response address does not match the request.")
+            : status != RtnOk ? throw new BmsException(BmsProtocol.Seplos, $"Seplos BMS returned error code 0x{status:X2}.") : info;
     }
 
     /// <summary>Validates a request frame and returns its address, command, and decoded INFO.</summary>
@@ -118,12 +111,9 @@ public static class SeplosProtocol
         }
 
         var checksum = (ushort)((fields[^2] << 8) | fields[^1]);
-        if (checksum != BmsChecksum.Pylontech(frame[1..^5]))
-        {
-            throw new BmsException(BmsProtocol.Seplos, "Seplos frame checksum is invalid.");
-        }
-
-        return (fields[1], fields[3], fields[6..^2]);
+        return checksum != BmsChecksum.Pylontech(frame[1..^5])
+            ? throw new BmsException(BmsProtocol.Seplos, "Seplos frame checksum is invalid.")
+            : ((byte Address, byte Command, byte[] Info))(fields[1], fields[3], fields[6..^2]);
     }
 
     /// <summary>Decodes cell voltage in volts.</summary>

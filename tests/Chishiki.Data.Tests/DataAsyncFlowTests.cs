@@ -221,7 +221,7 @@ public sealed class DataAsyncFlowTests
         Assert.Multiple(() =>
         {
             Assert.That(result, Is.Not.Null);
-            var seeded = result!;
+            var seeded = result;
             Assert.That(seeded.Select(entity => entity.Id), Is.EqualTo([1, 2]));
             Assert.That(seeded[0].Name, Is.EqualTo("Ada"));
             Assert.That(seeded[1].Name, Is.EqualTo("Grace"));

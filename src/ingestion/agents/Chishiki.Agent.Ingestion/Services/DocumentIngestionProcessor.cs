@@ -11,7 +11,6 @@
 
 using Chishiki.Agent.Ingestion.Models;
 using Chishiki.Agent.Ingestion.Options;
-using Microsoft.Extensions.Options;
 
 namespace Chishiki.Agent.Ingestion.Services;
 

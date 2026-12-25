@@ -13,7 +13,6 @@ using Chishiki.Agent.Core.Extensions;
 using Chishiki.Agent.WebApi.Auth;
 using Chishiki.Agent.WebApi.Endpoints;
 using Chishiki.Agent.WebApi.Hubs;
-using Keycloak.AuthServices.Authentication;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
@@ -62,7 +61,7 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    _ = app.MapOpenApi();
 }
 app.MapHub<ChatHub>("/ws/chat");
 app.MapAgentEndpoints();

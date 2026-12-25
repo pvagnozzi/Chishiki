@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        CreateCommandRequest.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Abstract create command request implementation.
@@ -10,7 +10,6 @@
 // -----------------------------------------------------------------------------
 
 using Chishiki.Messaging.Abstractions.Commands;
-using Chishiki.Messaging.Common.Commands;
 
 namespace Chishiki.Messaging.Common.Commands;
 

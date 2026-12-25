@@ -34,7 +34,7 @@ public sealed class EspToolSessionTests
 
         var session = CreateSession(factory, connection, EspChipTarget.GenericRom);
         await session.EnterBootloaderAsync();
-        await session.SynchronizeAsync();
+        _ = await session.SynchronizeAsync();
 
         var identity = await session.DetectChipAsync();
 
@@ -58,7 +58,7 @@ public sealed class EspToolSessionTests
 
         var session = CreateSession(factory, connection, EspChipTarget.Esp32);
         await session.EnterBootloaderAsync();
-        await session.SynchronizeAsync();
+        _ = await session.SynchronizeAsync();
 
         var stubImage = new EspStubImage
         {
@@ -78,7 +78,7 @@ public sealed class EspToolSessionTests
 
         Assert.That(session.IsStubLoaderActive, Is.True);
         Assert.That(session.LoadedStubImage, Is.SameAs(stubImage));
-        Assert.That(commands, Is.EqualTo(new[] { EspCommandCode.Sync, EspCommandCode.MemoryBegin, EspCommandCode.MemoryData, EspCommandCode.MemoryEnd }));
+        Assert.That(commands, Is.EqualTo([EspCommandCode.Sync, EspCommandCode.MemoryBegin, EspCommandCode.MemoryData, EspCommandCode.MemoryEnd]));
     }
 
     /// <summary>Verifies the expected behavior for the “Load Stub Async Without Segments Throws Clear Exception” scenario.</summary>
@@ -93,7 +93,7 @@ public sealed class EspToolSessionTests
 
         var session = CreateSession(factory, connection, EspChipTarget.Esp32);
         await session.EnterBootloaderAsync();
-        await session.SynchronizeAsync();
+        _ = await session.SynchronizeAsync();
 
         var exception = await Assert.ThrowsAsync<EspToolException>(async () => await session.LoadStubAsync(new EspStubImage { EntryPoint = 0x40000000, Segments = [] }));
 
@@ -117,7 +117,7 @@ public sealed class EspToolSessionTests
 
         var session = CreateSession(factory, initialConnection, EspChipTarget.Esp32);
         await session.EnterBootloaderAsync();
-        await session.SynchronizeAsync();
+        _ = await session.SynchronizeAsync();
 
         await session.ChangeBaudRateAsync(921600);
 
@@ -140,13 +140,13 @@ public sealed class EspToolSessionTests
 
         var session = CreateSession(factory, connection, EspChipTarget.Esp32);
         await session.EnterBootloaderAsync();
-        await session.SynchronizeAsync();
+        _ = await session.SynchronizeAsync();
 
         await session.ChangeBaudRateAsync(115200);
 
         Assert.That(session.Connection, Is.SameAs(connection));
         Assert.That(factory.CreatedOptions, Is.Empty);
-        Assert.That(DecodeWrittenCommands(connection.WrittenBuffers), Is.EqualTo(new[] { EspCommandCode.Sync }));
+        Assert.That(DecodeWrittenCommands(connection.WrittenBuffers), Is.EqualTo([EspCommandCode.Sync]));
     }
 
     /// <summary>Verifies the expected behavior for the “Load Stub Async Large Segment Splits Into Multiple Memory Data Commands” scenario.</summary>
@@ -165,7 +165,7 @@ public sealed class EspToolSessionTests
 
         var session = CreateSession(factory, connection, EspChipTarget.Esp32);
         await session.EnterBootloaderAsync();
-        await session.SynchronizeAsync();
+        _ = await session.SynchronizeAsync();
 
         var stubImage = new EspStubImage
         {
@@ -175,7 +175,7 @@ public sealed class EspToolSessionTests
                 new EspStubSegment
                 {
                     LoadAddress = 0x3FFAE000,
-                    Data = Enumerable.Range(0, 0x1800 + 17).Select(static value => (byte)(value % 256)).ToArray()
+                    Data = [.. Enumerable.Range(0, 0x1800 + 17).Select(static value => (byte)(value % 256))]
                 }
             ]
         };
@@ -208,7 +208,7 @@ public sealed class EspToolSessionTests
 
         var session = CreateSession(factory, connection, EspChipTarget.Esp32);
         await session.EnterBootloaderAsync();
-        await session.SynchronizeAsync();
+        _ = await session.SynchronizeAsync();
         await session.LoadStubAsync(CreateStubImage());
 
         await session.EraseRegionAsync(0x1000, 0x2000);
@@ -235,7 +235,7 @@ public sealed class EspToolSessionTests
 
         var session = CreateSession(factory, connection, EspChipTarget.Esp32);
         await session.EnterBootloaderAsync();
-        await session.SynchronizeAsync();
+        _ = await session.SynchronizeAsync();
         await session.LoadStubAsync(CreateStubImage());
 
         await session.FlashAsync(new EspFlashRequest
@@ -270,7 +270,7 @@ public sealed class EspToolSessionTests
 
         var session = CreateSession(factory, connection, EspChipTarget.Esp32);
         await session.EnterBootloaderAsync();
-        await session.SynchronizeAsync();
+        _ = await session.SynchronizeAsync();
 
         var imageData = Enumerable.Range(0, 1025).Select(static value => (byte)(value % 256)).ToArray();
         await session.FlashAsync(new EspFlashRequest
@@ -306,7 +306,7 @@ public sealed class EspToolSessionTests
 
         var session = CreateSession(factory, connection, EspChipTarget.Esp32);
         await session.EnterBootloaderAsync();
-        await session.SynchronizeAsync();
+        _ = await session.SynchronizeAsync();
 
         await session.WriteRegisterAsync(0x3FF40014, 0x00000001, mask: 0xFFFFFFFF, delayUs: 5);
 
@@ -330,7 +330,7 @@ public sealed class EspToolSessionTests
 
         var session = CreateSession(factory, connection, EspChipTarget.Esp32);
         await session.EnterBootloaderAsync();
-        await session.SynchronizeAsync();
+        _ = await session.SynchronizeAsync();
         await session.LoadStubAsync(CreateStubImage());
 
         var digest = await session.ReadFlashMd5Async(0x1000, 0x1000);
@@ -350,7 +350,7 @@ public sealed class EspToolSessionTests
 
         var session = CreateSession(factory, connection, EspChipTarget.Esp32);
         await session.EnterBootloaderAsync();
-        await session.SynchronizeAsync();
+        _ = await session.SynchronizeAsync();
 
         var exception = await Assert.ThrowsAsync<EspToolException>(async () => await session.ReadFlashAsync(0x2000, 4));
 
@@ -371,7 +371,7 @@ public sealed class EspToolSessionTests
 
         var session = CreateSession(factory, connection, EspChipTarget.Esp32);
         await session.EnterBootloaderAsync();
-        await session.SynchronizeAsync();
+        _ = await session.SynchronizeAsync();
 
         var exception = await Assert.ThrowsAsync<EspToolException>(async () => await session.ReadFlashMd5Async(0x2000, 4));
 
@@ -401,7 +401,7 @@ public sealed class EspToolSessionTests
 
         var session = CreateSession(factory, connection, EspChipTarget.Esp32);
         await session.EnterBootloaderAsync();
-        await session.SynchronizeAsync();
+        _ = await session.SynchronizeAsync();
         await session.LoadStubAsync(CreateStubImage());
 
         var result = await session.VerifyFlashAsync(new EspFlashRequest
@@ -439,7 +439,7 @@ public sealed class EspToolSessionTests
 
         var session = CreateSession(factory, connection, EspChipTarget.Esp32);
         await session.EnterBootloaderAsync();
-        await session.SynchronizeAsync();
+        _ = await session.SynchronizeAsync();
         await session.LoadStubAsync(CreateStubImage());
 
         var result = await session.ReadFlashAsync(0x2000, (uint)flashData.Length);
@@ -468,7 +468,7 @@ public sealed class EspToolSessionTests
 
         var session = CreateSession(factory, connection, EspChipTarget.Esp32);
         await session.EnterBootloaderAsync();
-        await session.SynchronizeAsync();
+        _ = await session.SynchronizeAsync();
 
         var stubImage = await session.LoadEmbeddedStubAsync();
 
@@ -496,10 +496,10 @@ public sealed class EspToolSessionTests
 
         var session = CreateSession(factory, connection, EspChipTarget.Esp32);
         await session.EnterBootloaderAsync();
-        await session.SynchronizeAsync();
+        _ = await session.SynchronizeAsync();
         await session.LoadStubAsync(CreateStubImage());
 
-        await Assert.ThrowsAsync<EspToolException>(async () => await session.ReadFlashAsync(0x2000, 4));
+        _ = await Assert.ThrowsAsync<EspToolException>(async () => await session.ReadFlashAsync(0x2000, 4));
     }
 
     /// <summary>Verifies the expected behavior for the “Read Flash Async Throws When Intermediate Stub Packet Is Short” scenario.</summary>
@@ -519,7 +519,7 @@ public sealed class EspToolSessionTests
 
         var session = CreateSession(factory, connection, EspChipTarget.Esp32);
         await session.EnterBootloaderAsync();
-        await session.SynchronizeAsync();
+        _ = await session.SynchronizeAsync();
         await session.LoadStubAsync(CreateStubImage());
 
         var exception = await Assert.ThrowsAsync<EspToolException>(async () => await session.ReadFlashAsync(0x2000, 0x1001));
@@ -539,7 +539,7 @@ public sealed class EspToolSessionTests
 
         var session = CreateSession(factory, connection, EspChipTarget.GenericRom);
         await session.EnterBootloaderAsync();
-        await session.SynchronizeAsync();
+        _ = await session.SynchronizeAsync();
 
         var exception = await Assert.ThrowsAsync<EspToolException>(async () => await session.LoadEmbeddedStubAsync());
         Assert.That(exception, Is.Not.Null);
@@ -653,9 +653,7 @@ public sealed class EspToolSessionTests
     /// <param name="command">The command argument.</param>
     /// <returns>The operation result as List&lt;byte[]&gt;.</returns>
     private static List<byte[]> GetCommandFrames(IEnumerable<byte[]> writtenBuffers, EspCommandCode command) =>
-        DecodeWrittenFrames(writtenBuffers)
-            .Where(frame => frame.Length >= 2 && frame[1] == (byte)command)
-            .ToList();
+        [.. DecodeWrittenFrames(writtenBuffers).Where(frame => frame.Length >= 2 && frame[1] == (byte)command)];
 
     /// <summary>Performs the read block length operation using the supplied arguments.</summary>
     /// <param name="frame">The frame argument.</param>

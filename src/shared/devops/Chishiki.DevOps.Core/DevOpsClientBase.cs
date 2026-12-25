@@ -66,7 +66,7 @@ public abstract partial class DevOpsClientBase : Disposable
             PooledConnectionLifetime = TimeSpan.FromMinutes(10)
         };
         handler.DisableAutomaticRedirects();
-        client = new HttpClient(handler, disposeHandler: true) { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
+        client = new HttpClient(handler, disposeHandler: true) { Timeout = Timeout.InfiniteTimeSpan };
         this.logger = logger ?? NullLogger.Instance;
     }
 
@@ -338,10 +338,7 @@ public abstract partial class DevOpsClientBase : Disposable
     /// <param name="response">The HTTP response.</param>
     /// <param name="cancellationToken">The whole-request cancellation token.</param>
     /// <returns>The bounded response bytes.</returns>
-    private async Task<byte[]> ReadBodyAsync(HttpResponseMessage response, CancellationToken cancellationToken)
-    {
-        return await HttpResponseParser.ReadBytesAsync(response, Options.MaximumResponseBytes, cancellationToken).ConfigureAwait(false);
-    }
+    private async Task<byte[]> ReadBodyAsync(HttpResponseMessage response, CancellationToken cancellationToken) => await HttpResponseParser.ReadBytesAsync(response, Options.MaximumResponseBytes, cancellationToken).ConfigureAwait(false);
 
     /// <summary>Records status and rejects failures, including redirects, without replaying writes.</summary>
     /// <param name="response">The response whose status must be checked.</param>

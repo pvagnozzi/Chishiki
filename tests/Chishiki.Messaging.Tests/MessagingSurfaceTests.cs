@@ -71,8 +71,8 @@ public sealed class MessagingSurfaceTests
         var mapper = Substitute.For<IMapper>();
         var unitOfWork = Substitute.For<IUnitOfWork>();
         var serviceProvider = Substitute.For<IServiceProvider>();
-        serviceProvider.GetService(typeof(IMapper)).Returns(mapper);
-        serviceProvider.GetService(typeof(IUnitOfWork)).Returns(unitOfWork);
+        _ = serviceProvider.GetService(typeof(IMapper)).Returns(mapper);
+        _ = serviceProvider.GetService(typeof(IUnitOfWork)).Returns(unitOfWork);
         var context = new RequestMessageHandlerContext(serviceProvider);
 
         var firstMapper = context.Mapper;
@@ -84,8 +84,8 @@ public sealed class MessagingSurfaceTests
         Assert.That(secondMapper, Is.SameAs(mapper));
         Assert.That(firstUnitOfWork, Is.SameAs(unitOfWork));
         Assert.That(secondUnitOfWork, Is.SameAs(unitOfWork));
-        serviceProvider.Received(1).GetService(typeof(IMapper));
-        serviceProvider.Received(1).GetService(typeof(IUnitOfWork));
+        _ = serviceProvider.Received(1).GetService(typeof(IMapper));
+        _ = serviceProvider.Received(1).GetService(typeof(IUnitOfWork));
     }
 
     /// <summary>Verifies the expected behavior for the “Add Request Message Context Registers Handler Context Only Once” scenario.</summary>
@@ -107,8 +107,8 @@ public sealed class MessagingSurfaceTests
         var dependency = new MarkerService();
         var serviceProvider = Substitute.For<IServiceProvider>();
         var context = Substitute.For<IRequestMessageHandlerContext>();
-        context.ServiceProvider.Returns(serviceProvider);
-        serviceProvider.GetService(typeof(MarkerService)).Returns(dependency);
+        _ = context.ServiceProvider.Returns(serviceProvider);
+        _ = serviceProvider.GetService(typeof(MarkerService)).Returns(dependency);
 
         var required = context.GetRequiredService<MarkerService>();
         var optional = context.GetService<MarkerService>();

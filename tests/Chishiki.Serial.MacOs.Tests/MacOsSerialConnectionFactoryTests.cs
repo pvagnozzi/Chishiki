@@ -12,7 +12,6 @@
 using System.Runtime.Versioning;
 using Chishiki.Serial.Abstractions;
 using Chishiki.Serial.Common;
-using Chishiki.Serial.MacOs;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;
@@ -102,8 +101,8 @@ public sealed class MacOsSerialConnectionFactoryTests
     public void AddMacOsSerialRegistersFactoryInDI()
     {
         var services = new ServiceCollection();
-        services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
-        services.AddMacOsSerial();
+        _ = services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
+        _ = services.AddMacOsSerial();
 
         using var provider = services.BuildServiceProvider();
         var factory = provider.GetService<ISerialConnectionFactory>();
@@ -117,9 +116,9 @@ public sealed class MacOsSerialConnectionFactoryTests
     public void AddMacOsSerialIsIdempotent()
     {
         var services = new ServiceCollection();
-        services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
-        services.AddMacOsSerial();
-        services.AddMacOsSerial();
+        _ = services.AddSingleton<Microsoft.Extensions.Logging.ILoggerFactory>(NullLoggerFactory.Instance);
+        _ = services.AddMacOsSerial();
+        _ = services.AddMacOsSerial();
 
         using var provider = services.BuildServiceProvider();
         var factories = provider.GetServices<ISerialConnectionFactory>().ToList();

@@ -10,7 +10,6 @@
 // -----------------------------------------------------------------------------
 
 using Chishiki.Modbus.Abstractions;
-using Chishiki.Modbus.Protocol;
 using NUnit.Framework;
 
 namespace Chishiki.Modbus.Protocol.Tests;

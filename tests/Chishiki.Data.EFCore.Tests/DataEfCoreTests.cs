@@ -119,8 +119,8 @@ public sealed class DataEfCoreTests
         Assert.That(entityType, Is.Not.Null);
         Assert.That(entityType!.FindPrimaryKey()!.Properties.Select(x => x.Name), Is.EqualTo([nameof(EFBaseEntity<>.Id)]));
         Assert.That(entityType.FindProperty(name: nameof(EFBaseEntity<>.Id))!.GetMaxLength(), Is.EqualTo(64));
-        Assert.That(entityType.FindProperty(nameof(EFBaseEntity<Guid>.CreatedAt))!.IsNullable, Is.False);
-        Assert.That(entityType.FindProperty(nameof(EFBaseEntity<Guid>.UpdatedAt))!.IsNullable, Is.False);
+        Assert.That(entityType.FindProperty(nameof(EFBaseEntity<>.CreatedAt))!.IsNullable, Is.False);
+        Assert.That(entityType.FindProperty(nameof(EFBaseEntity<>.UpdatedAt))!.IsNullable, Is.False);
     }
 
     /// <summary>Verifies the expected behavior for the “Add EF Unit Of Work Factory Registers Scoped Unit Of Work That Persists Entities” scenario.</summary>

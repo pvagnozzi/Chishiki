@@ -122,10 +122,7 @@ public abstract class BmsMaster : Disposable, IBmsMaster
     #region Dispose
 
     /// <inheritdoc/>
-    protected override void DisposeManaged()
-    {
-        Transport.Dispose();
-    }
+    protected override void DisposeManaged() => Transport.Dispose();
 
     #endregion
 }

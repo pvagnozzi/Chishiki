@@ -65,7 +65,7 @@ public static class DetectionResultExtensions
         IImage? annotatedFrame,
         IEnumerable<Detection> detections,
         DateTimeOffset? timestamp = null) =>
-        new DetectionResult(originalFrame, detections.ToArray(), timestamp ?? DateTimeOffset.UtcNow)
+        new(originalFrame, detections.ToArray(), timestamp ?? DateTimeOffset.UtcNow)
         {
             AnnotatedFrame = annotatedFrame
         };

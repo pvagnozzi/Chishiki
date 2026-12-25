@@ -88,7 +88,7 @@ public sealed class BmsSerialTransport : Disposable, IBmsTransport, IBmsListener
         }
         finally
         {
-            _lock.Release();
+            _ = _lock.Release();
         }
     }
 
@@ -102,7 +102,7 @@ public sealed class BmsSerialTransport : Disposable, IBmsTransport, IBmsListener
         }
         finally
         {
-            _lock.Release();
+            _ = _lock.Release();
         }
     }
 
@@ -117,7 +117,7 @@ public sealed class BmsSerialTransport : Disposable, IBmsTransport, IBmsListener
         }
         finally
         {
-            _lock.Release();
+            _ = _lock.Release();
         }
     }
 
@@ -191,12 +191,9 @@ public sealed class BmsSerialTransport : Disposable, IBmsTransport, IBmsListener
             }
         }
 
-        if (totalRead == buffer.Length)
-        {
-            throw new BmsException(Protocol, "BMS response exceeds the maximum supported size.");
-        }
-
-        return buffer[..totalRead];
+        return totalRead == buffer.Length
+            ? throw new BmsException(Protocol, "BMS response exceeds the maximum supported size.")
+            : buffer[..totalRead];
     }
 
     #endregion

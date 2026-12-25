@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        ResourceExtensions.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Extension methods for Assembly resource management and embedded text retrieval.
@@ -21,7 +21,7 @@ public static class ResourceExtensions
     /// <returns>An array of resource names in the assembly, optionally filtered by folder.</returns>
     public static string[] ListResources(this Assembly assembly, string? folderName = null)
     {
-        string[] items = assembly.GetManifestResourceNames();
+        var items = assembly.GetManifestResourceNames();
         if (!string.IsNullOrEmpty(folderName))
         {
             items = items.Where(x => x.StartsWith(folderName, StringComparison.OrdinalIgnoreCase)).ToArray();
@@ -37,11 +37,7 @@ public static class ResourceExtensions
     /// <exception cref="FileNotFoundException">Thrown when the specified resource is not found in the assembly.</exception>
     public static string GetResourceText(this Assembly assembly, string resourceName)
     {
-        using Stream? stream = assembly.GetManifestResourceStream(resourceName);
-        if (stream is null)
-        {
-            throw new FileNotFoundException($"Resource '{resourceName}' not found in assembly '{assembly}'");
-        }
+        using var stream = assembly.GetManifestResourceStream(resourceName) ?? throw new FileNotFoundException($"Resource '{resourceName}' not found in assembly '{assembly}'");
 
         using StreamReader reader = new(stream);
         return reader.ReadToEnd();

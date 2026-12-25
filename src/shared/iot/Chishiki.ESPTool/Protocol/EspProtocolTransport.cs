@@ -224,7 +224,7 @@ internal sealed class EspProtocolTransport(ISerialConnection connection, int sta
         var command = (EspCommandCode)frame[1];
         var payloadLength = BinaryPrimitives.ReadUInt16LittleEndian(frame.Slice(2, 2));
         var value = BinaryPrimitives.ReadUInt32LittleEndian(frame.Slice(4, 4));
-        var payloadWithStatus = frame.Slice(8);
+        var payloadWithStatus = frame[8..];
 
         if (payloadWithStatus.Length != payloadLength)
         {

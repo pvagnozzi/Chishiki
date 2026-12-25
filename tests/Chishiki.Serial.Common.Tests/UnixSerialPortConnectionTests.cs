@@ -10,8 +10,6 @@
 // -----------------------------------------------------------------------------
 
 using Chishiki.Serial.Abstractions;
-using Chishiki.Serial.Common;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;
 
@@ -32,10 +30,7 @@ public sealed class UnixSerialPortConnectionTests
 
     /// <summary>Verifies the expected behavior for the “Unix Serial Port Connection Is Abstract” scenario.</summary>
     [Test]
-    public void UnixSerialPortConnectionIsAbstract()
-    {
-        Assert.That(typeof(UnixSerialPortConnection).IsAbstract, Is.True);
-    }
+    public void UnixSerialPortConnectionIsAbstract() => Assert.That(typeof(UnixSerialPortConnection).IsAbstract, Is.True);
 
     /// <summary>Verifies the expected behavior for the “Unix Serial Port Connection Inherits From Serial Port Connection” scenario.</summary>
     [Test]
@@ -112,7 +107,7 @@ public sealed class UnixSerialPortConnectionTests
         await Task.Run(() =>
         {
             var conn = new StubUnixConnection();
-            ((IDisposable)conn).Dispose();
+            conn.Dispose();
         }, cts.Token).ConfigureAwait(false);
 
         Assert.That(cts.IsCancellationRequested, Is.False,

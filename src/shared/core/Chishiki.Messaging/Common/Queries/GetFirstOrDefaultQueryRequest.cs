@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        GetFirstOrDefaultQueryRequest.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Get first or default query request implementation.
@@ -9,7 +9,6 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
-using Chishiki.Data.Abstractions;
 using Chishiki.Data.Models;
 using Chishiki.Data.Specifications;
 using Chishiki.Messaging.Abstractions.Queries;

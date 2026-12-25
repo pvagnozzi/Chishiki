@@ -25,7 +25,7 @@ public sealed class IngestionTelemetryTests
         using var activities = new ActivityListener
         {
             ShouldListenTo = source => source.Name == IngestionTelemetry.Name,
-            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllData
+            Sample = (ref _) => ActivitySamplingResult.AllData
         };
         ActivitySource.AddActivityListener(activities);
         var measurements = new List<KeyValuePair<string, object?>[]>();

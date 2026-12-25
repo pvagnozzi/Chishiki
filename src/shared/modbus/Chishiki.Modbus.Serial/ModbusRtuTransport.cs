@@ -99,7 +99,7 @@ public sealed class ModbusRtuTransport : Disposable, IModbusTransport
         }
         finally
         {
-            _lock.Release();
+            _ = _lock.Release();
         }
     }
 
@@ -196,12 +196,9 @@ public sealed class ModbusRtuTransport : Disposable, IModbusTransport
             }
         }
 
-        if (bytesRead < ModbusRtuFrame.MinFrameLength)
-        {
-            throw new ModbusException($"RTU frame too short ({bytesRead} bytes).");
-        }
-
-        return buffer[..bytesRead];
+        return bytesRead < ModbusRtuFrame.MinFrameLength
+            ? throw new ModbusException($"RTU frame too short ({bytesRead} bytes).")
+            : buffer[..bytesRead];
     }
 
     #endregion

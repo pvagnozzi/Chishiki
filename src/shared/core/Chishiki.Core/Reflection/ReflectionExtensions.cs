@@ -1,4 +1,4 @@
-﻿// -----------------------------------------------------------------------------
+// -----------------------------------------------------------------------------
 // File:        ReflectionExtensions.cs
 // Author:      Piergiorgio Vagnozzi
 // Description: Extension methods for reflection-based type inspection, type classification, and method invocation.
@@ -113,12 +113,8 @@ public static class ReflectionExtensions
     [DebuggerStepThrough]
     public static void InvokeStaticMethod(this Type type, string methodName, Type parameterType, object value)
     {
-        var method = type.GetMethod(methodName, BindingFlags.Public | BindingFlags.Static, [parameterType]);
-        if (method is null)
-        {
-            throw new InvalidCastException($"{type} has no method {methodName}({parameterType})");
-        }
+        var method = type.GetMethod(methodName, BindingFlags.Public | BindingFlags.Static, [parameterType]) ?? throw new InvalidCastException($"{type} has no method {methodName}({parameterType})");
 
-        method.Invoke(null, [value]);
+        _ = method.Invoke(null, [value]);
     }
 }

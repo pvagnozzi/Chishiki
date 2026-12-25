@@ -9,7 +9,6 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 // -----------------------------------------------------------------------------
 
-using Chishiki.AI.LLM.Abstractions;
 using NUnit.Framework;
 
 namespace Chishiki.AI.LLM.Abstractions.Tests;
@@ -114,12 +113,12 @@ public sealed class LLMContractSurfaceTests
     {
         var values = Enum.GetValues<LLMChatRole>();
 
-        Assert.That(values, Is.EquivalentTo(new[]
-        {
+        Assert.That(values, Is.EquivalentTo(
+        [
             LLMChatRole.System,
             LLMChatRole.User,
             LLMChatRole.Assistant,
             LLMChatRole.Tool,
-        }));
+        ]));
     }
 }

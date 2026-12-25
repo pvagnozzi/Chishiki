@@ -14,7 +14,6 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
-using Chishiki.DevOps;
 using Chishiki.DevOps.AzureDevOps;
 using Chishiki.DevOps.GitHub;
 using NUnit.Framework;
@@ -79,7 +78,7 @@ public sealed class DevOpsClientTests
     {
         var calls = 0;
         using var client = new DevOpsHttpClient(Options(), new Handler((_, _) => { calls++; return Task.FromResult(Json("{}")); }));
-        await Assert.ThrowsAsync<ArgumentException>(async () => await client.SendAsync<JsonElement>(HttpMethod.Get, path));
+        _ = await Assert.ThrowsAsync<ArgumentException>(async () => await client.SendAsync<JsonElement>(HttpMethod.Get, path));
         Assert.That(calls, Is.Zero);
     }
 
@@ -95,7 +94,7 @@ public sealed class DevOpsClientTests
     public async Task ForbiddenHeadersFail(string header)
     {
         using var client = new DevOpsHttpClient(Options(), new Handler((_, _) => Task.FromResult(Json("{}"))));
-        await Assert.ThrowsAsync<ArgumentException>(async () => await client.SendAsync<JsonElement>(HttpMethod.Get, "repos",
+        _ = await Assert.ThrowsAsync<ArgumentException>(async () => await client.SendAsync<JsonElement>(HttpMethod.Get, "repos",
             headers: new Dictionary<string, string> { [header] = "override" }));
     }
 
@@ -133,7 +132,7 @@ public sealed class DevOpsClientTests
             response.Headers.Add("Link", "<https://evil.example/token>; rel=\"next\"");
             return Task.FromResult(response);
         }));
-        await Assert.ThrowsAsync<InvalidDataException>(async () => { await foreach (var _ in client.EnumerateAsync<JsonElement>("repos")) { } });
+        _ = await Assert.ThrowsAsync<InvalidDataException>(async () => { await foreach (var _ in client.EnumerateAsync<JsonElement>("repos")) { } });
         Assert.That(calls, Is.EqualTo(1));
     }
 
@@ -147,7 +146,7 @@ public sealed class DevOpsClientTests
             response.Headers.Add("Link", "<https://api.github.com/repos?page=1>; rel=\"next\"");
             return Task.FromResult(response);
         }));
-        await Assert.ThrowsAsync<InvalidDataException>(async () => { await foreach (var _ in client.EnumerateAsync<JsonElement>("repos")) { } });
+        _ = await Assert.ThrowsAsync<InvalidDataException>(async () => { await foreach (var _ in client.EnumerateAsync<JsonElement>("repos")) { } });
     }
 
     /// <summary>Verifies PAT authentication, explicit API versions and escaped continuation tokens.</summary>
@@ -269,9 +268,9 @@ public sealed class DevOpsClientTests
         var calls = 0;
         using var client = new DevOpsHttpClient(Options() with { MaximumRequestBytes = 4, MaximumResponseBytes = 4 },
             new Handler((_, _) => { calls++; return Task.FromResult(Json("12345")); }));
-        await Assert.ThrowsAsync<InvalidDataException>(async () => await client.SendAsync<JsonElement>(HttpMethod.Post, "items", new { title = "too large" }));
+        _ = await Assert.ThrowsAsync<InvalidDataException>(async () => await client.SendAsync<JsonElement>(HttpMethod.Post, "items", new { title = "too large" }));
         Assert.That(calls, Is.Zero);
-        await Assert.ThrowsAsync<InvalidDataException>(async () => await client.DownloadAsync("items"));
+        _ = await Assert.ThrowsAsync<InvalidDataException>(async () => await client.DownloadAsync("items"));
         Assert.That(calls, Is.EqualTo(1));
     }
 
@@ -282,7 +281,7 @@ public sealed class DevOpsClientTests
         using var client = new DevOpsHttpClient(Options(), new Handler((_, _) => throw new AssertionException("Transport must not run.")));
         using var source = new CancellationTokenSource();
         source.Cancel();
-        await Assert.ThrowsAsync<OperationCanceledException>(async () => await client.SendAsync<JsonElement>(HttpMethod.Get, "items", cancellationToken: source.Token));
+        _ = await Assert.ThrowsAsync<OperationCanceledException>(async () => await client.SendAsync<JsonElement>(HttpMethod.Get, "items", cancellationToken: source.Token));
     }
 
     /// <summary>Renews credentials independently for each request and handles empty successful responses.</summary>
@@ -296,7 +295,7 @@ public sealed class DevOpsClientTests
             Assert.That(request.Headers.Authorization!.Parameter, Is.EqualTo(count.ToString(CultureInfo.InvariantCulture)));
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NoContent));
         }));
-        await client.SendAsync<JsonElement>(HttpMethod.Delete, "items/1");
+        _ = await client.SendAsync<JsonElement>(HttpMethod.Delete, "items/1");
         var response = await client.SendAsync<JsonElement>(HttpMethod.Delete, "items/2");
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
         Assert.That(response.Value.ValueKind, Is.EqualTo(JsonValueKind.Undefined));
@@ -318,7 +317,7 @@ public sealed class DevOpsClientTests
         var result = await client.GetDownloadLocationAsync("artifacts/1/zip");
         Assert.That(result.Value!.Host, Is.EqualTo("storage.example"));
         Assert.That(calls, Is.EqualTo(1));
-        await Assert.ThrowsAsync<DevOpsApiException>(async () => await client.DownloadAsync("artifacts/1/zip"));
+        _ = await Assert.ThrowsAsync<DevOpsApiException>(async () => await client.DownloadAsync("artifacts/1/zip"));
     }
 
     /// <summary>Bounds response bodies even when the server supplies no Content-Length.</summary>
@@ -327,7 +326,7 @@ public sealed class DevOpsClientTests
     {
         using var client = new DevOpsHttpClient(Options() with { MaximumResponseBytes = 4 }, new Handler((_, _) =>
             Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new TestContent(false) })));
-        await Assert.ThrowsAsync<InvalidDataException>(async () => await client.DownloadAsync("items"));
+        _ = await Assert.ThrowsAsync<InvalidDataException>(async () => await client.DownloadAsync("items"));
     }
 
     /// <summary>Applies the request deadline to response-body consumption, not just headers.</summary>
@@ -336,7 +335,7 @@ public sealed class DevOpsClientTests
     {
         using var client = new DevOpsHttpClient(Options() with { Timeout = TimeSpan.FromMilliseconds(40) }, new Handler((_, _) =>
             Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new TestContent(true) })));
-        await Assert.ThrowsAsync<TaskCanceledException>(async () => await client.DownloadAsync("items"));
+        _ = await Assert.ThrowsAsync<TaskCanceledException>(async () => await client.DownloadAsync("items"));
     }
 
     /// <summary>Supplies an unknown-length body or a cancellation-aware stalled body.</summary>

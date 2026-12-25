@@ -79,9 +79,6 @@ public sealed class McpHostIntegrationTests
     {
         /// <inheritdoc />
         /// <param name="builder">The builder argument.</param>
-        protected override void ConfigureWebHost(IWebHostBuilder builder)
-        {
-            builder.UseEnvironment(environmentName);
-        }
+        protected override void ConfigureWebHost(IWebHostBuilder builder) => _ = builder.UseEnvironment(environmentName);
     }
 }

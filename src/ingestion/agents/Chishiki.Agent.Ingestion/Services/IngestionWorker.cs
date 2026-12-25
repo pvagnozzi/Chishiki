@@ -117,7 +117,7 @@ internal sealed partial class IngestionWorker(
                 catch (JsonException ex)
                 {
                     LogEventFailed(Guid.Empty, ex.GetType().Name);
-                    await dlqProducer.ProduceAsync(_options.DlqTopic,
+                    _ = await dlqProducer.ProduceAsync(_options.DlqTopic,
                         new Message<Null, string> { Value = result.Message.Value }, stoppingToken);
                     consumer.Commit(result);
                     continue;
@@ -126,7 +126,7 @@ internal sealed partial class IngestionWorker(
                 if (evt is null)
                 {
                     LogEventFailed(Guid.Empty, "NullPayload");
-                    await dlqProducer.ProduceAsync(_options.DlqTopic,
+                    _ = await dlqProducer.ProduceAsync(_options.DlqTopic,
                         new Message<Null, string> { Value = result.Message.Value }, stoppingToken);
                     consumer.Commit(result);
                     continue;
@@ -139,7 +139,7 @@ internal sealed partial class IngestionWorker(
                 try
                 {
                     var completed = await processor.ProcessAsync(evt, stoppingToken);
-                    await dlqProducer.ProduceAsync(_options.CompletedTopic,
+                    _ = await dlqProducer.ProduceAsync(_options.CompletedTopic,
                         new Message<Null, string> { Value = JsonSerializer.Serialize(completed) }, stoppingToken);
                     consumer.Commit(result);
                     IngestionTelemetry.Record("kafka-document", "success", started);
@@ -152,7 +152,7 @@ internal sealed partial class IngestionWorker(
 
                     // Forward to DLQ so the message is not silently lost.
                     var dlqPayload = result.Message.Value;
-                    await dlqProducer.ProduceAsync(
+                    _ = await dlqProducer.ProduceAsync(
                         _options.DlqTopic,
                         new Message<Null, string> { Value = dlqPayload },
                         stoppingToken);

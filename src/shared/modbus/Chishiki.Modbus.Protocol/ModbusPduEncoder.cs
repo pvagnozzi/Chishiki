@@ -59,7 +59,7 @@ public static class ModbusPduEncoder
     /// <param name="value"><c>true</c> = ON (0xFF00); <c>false</c> = OFF (0x0000).</param>
     public static byte[] WriteSingleCoil(ushort coilAddress, bool value)
     {
-        ushort coilValue = value ? (ushort)0xFF00 : (ushort)0x0000;
+        var coilValue = value ? (ushort)0xFF00 : (ushort)0x0000;
         return
         [
             (byte)ModbusFunctionCode.WriteSingleCoil,
@@ -84,7 +84,7 @@ public static class ModbusPduEncoder
     public static byte[] WriteMultipleCoils(ushort startAddress, bool[] values)
     {
         ArgumentNullException.ThrowIfNull(values);
-        if (values.Length == 0 || values.Length > 1968)
+        if (values.Length is 0 or > 1968)
         {
             throw new ArgumentOutOfRangeException(nameof(values), "FC15 supports 1–1968 coils.");
         }
@@ -102,7 +102,7 @@ public static class ModbusPduEncoder
         {
             if (values[i])
             {
-                pdu[6 + i / 8] |= (byte)(1 << (i % 8));
+                pdu[6 + (i / 8)] |= (byte)(1 << (i % 8));
             }
         }
 
@@ -113,7 +113,7 @@ public static class ModbusPduEncoder
     public static byte[] WriteMultipleRegisters(ushort startAddress, ushort[] values)
     {
         ArgumentNullException.ThrowIfNull(values);
-        if (values.Length == 0 || values.Length > 123)
+        if (values.Length is 0 or > 123)
         {
             throw new ArgumentOutOfRangeException(nameof(values), "FC16 supports 1–123 registers.");
         }
@@ -129,8 +129,8 @@ public static class ModbusPduEncoder
 
         for (var i = 0; i < values.Length; i++)
         {
-            pdu[6 + i * 2] = (byte)(values[i] >> 8);
-            pdu[7 + i * 2] = (byte)(values[i] & 0xFF);
+            pdu[6 + (i * 2)] = (byte)(values[i] >> 8);
+            pdu[7 + (i * 2)] = (byte)(values[i] & 0xFF);
         }
 
         return pdu;
@@ -158,7 +158,7 @@ public static class ModbusPduEncoder
     {
         ArgumentNullException.ThrowIfNull(writeValues);
         ValidateRegisterCount(readCount, 125);
-        if (writeValues.Length == 0 || writeValues.Length > 121)
+        if (writeValues.Length is 0 or > 121)
         {
             throw new ArgumentOutOfRangeException(nameof(writeValues), "FC23 supports 1–121 write registers.");
         }
@@ -178,8 +178,8 @@ public static class ModbusPduEncoder
 
         for (var i = 0; i < writeValues.Length; i++)
         {
-            pdu[10 + i * 2] = (byte)(writeValues[i] >> 8);
-            pdu[11 + i * 2] = (byte)(writeValues[i] & 0xFF);
+            pdu[10 + (i * 2)] = (byte)(writeValues[i] >> 8);
+            pdu[11 + (i * 2)] = (byte)(writeValues[i] & 0xFF);
         }
 
         return pdu;
